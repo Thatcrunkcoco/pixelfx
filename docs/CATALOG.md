@@ -1,6 +1,6 @@
 # Catalog
 
-272 effects in 24 categories. Every one is a file in
+272 effects in 23 categories. Every one is a file in
 `src/fx/<category>/<name>.js`; render any of them with `node tools/render.mjs <id> --gif`.
 
 ## moves
@@ -30,7 +30,6 @@ sliding, dashing, jumping, rolling: the basics of getting around.
 | effect | id | | size | what it does |
 |---|---|---|---|---|
 | Boogie woogie | `movement/boogie-woogie` | loop 2.3s | 320×190 | He claps his hands, an impact frame snaps the room white, and he and the training dummy have traded places; he claps again and they snap back. |
-| Dash & blink (Sprite Fusion) | `movement/sf-movement` | one-shot 0.6s | 289×80 | Imported from Sprite Fusion's open-source library: the published movement effect, unchanged, drawn around its own ground plane. |
 | Slide | `movement/slide` | one-shot 1.62s | 372×116 | He coils, throws himself flat and skids on his trailing boot: the ground tears past in streaks, dust sprays back in a wedge, and the skid leaves scuffs he climbs out of. |
 
 ## fire
@@ -49,7 +48,6 @@ torches, breath, pillars, walls of flame.
 | Flame pillar | `fire/flame-pillar` | one-shot 5s | 184×256 | The floor cracks and glows, a column of fire erupts white-hot and roars, spewing embers and shedding flame, then collapses into rolling smoke. |
 | Flamethrower | `fire/flamethrower` | loop 1.6s | 184×104 | A pressurised jet shooting right: a blue pilot at the nozzle, a tight stream with surges racing down it, a sputter, burning drops falling off, a tip that curls up into smoke. |
 | Meteor | `fire/meteor` | one-shot 5s | 272×232 | A burning rock streaks in from the upper left in a comet of fire and smashes into the floor: a white flash, a fireball, rocks and brands thrown, a glowing crater that cools. |
-| Fire (Sprite Fusion) | `fire/sf-fire` | loop 2s | 98×88 | Imported from Sprite Fusion's open-source library: the published fire effect, unchanged, drawn around its own ground plane. |
 | Spirit flame | `fire/spirit-flame` | loop 3s | 80×124 | A cold blue-teal ghost fire floating in the air: a bright rim round a hollow dark heart, a wave climbing its wispy tail, curls breaking off, cold sparks rising. |
 | Torch | `fire/torch` | loop 2s | 72×120 | A wall torch on an iron bracket: a licking flame leaping off a pitch-soaked wrap, licks and puffs torn off its tips, smoke, embers, a flickering light on the wall. |
 
@@ -69,7 +67,6 @@ blasts, smoke, fireworks, mushroom clouds.
 | Implosion | `explosions/implosion` | one-shot 1.65s | 208×184 | Everything is sucked in: streaks and grit rush inward, rings contract and a dark sphere collapses onto a crushed white point; a beat of stillness, then a sharp pop. |
 | Nuke | `explosions/nuke` | one-shot 9s | 400×320 | A blinding white frame, then a fireball lifts on a thin stem into a wide rolling cap that glows from inside; a white skirt flashes and a dust surge sweeps the floor. |
 | Plasma explosion | `explosions/plasma-explosion` | one-shot 1.7s | 224×200 | A blue-violet energy blast with no smoke: a white flash, a ball of plasma swelling into a thinning shell, shock rings in and out of depth, lightning arcs crackling off it. |
-| Explosion (Sprite Fusion) | `explosions/sf-explosion` | one-shot 3s | 360×480 | Imported from Sprite Fusion's open-source library: the published explosion effect, unchanged, drawn around its own ground plane. |
 | Explosion | `explosions/small-explosion` | one-shot 5.4s | 300×240 | A ground blast: a white flash and shock rings, fire that cools into a rolling smoke column, sparks, burning brands that land and keep burning, tumbling rocks and a glowing scorch. |
 | Smoke bomb | `explosions/smoke-bomb` | one-shot 5s | 260×176 | A round canister clinks down, fuse sparking, and pops: thick grey-violet smoke gushes out, rolls along the floor, billows into a cloud that hides all, then thins to wisps. |
 
@@ -85,7 +82,6 @@ splashes, falls, fountains, waves.
 | Geyser | `water/geyser` | one-shot 5s | 184×168 | A pool heaves and burbles faster and faster, then blasts a white column of water skyward with a churning foam head; it rains back down in drops and steam, slumps and sputters out. |
 | Rain splash | `water/rain-splash` | loop 2.4s | 176×80 | A low close-up on one puddle in the rain: big drops land in crowns that throw beads and a rebound jet, rings spread and interfere, a lamp's reflection wobbles on the water. |
 | Ripples | `water/ripples` | loop 2s | 136×52 | A drop plinks on still dark water and rings spread out across it at a low angle: the swell of each ring catches the light, crests glint, and they fade into the calm. |
-| Bubbles (Sprite Fusion) | `water/sf-bubbles` | loop 1.6s | 338×190 | Imported from Sprite Fusion's open-source library: the published bubbles effect, unchanged, drawn around its own ground plane. |
 | Splash | `water/splash` | one-shot 2.5s | 176×100 | A stone drops into still water: a white hit, a crown that tears into droplets arcing out to plink down with rings, a jet that bounces back, foam and drifting mist. |
 | Water jet | `water/water-jet` | loop 1s | 188×80 | A pressurised stream blasts right: a tight glassy rod with surges running down it that swells, roughens, bends under its weight and breaks into chunks, spray and mist. |
 | Water orb | `water/water-orb` | loop 3s | 100×108 | A sphere of water floats and wobbles: a current circles inside it, the floor shows upside down through it, it shines, light gathers on the floor under it, and drips fall and plink. |
@@ -108,7 +104,6 @@ spikes, novas, freezing, shattering.
 | Ice shatter | `ice/ice-shatter` | one-shot 2.8s | 224×112 | A block of ice takes a hit from the left: it jolts, cracks race over its faces, it flashes white and bursts into chunks that tumble, bounce and skid off in a roll of ice dust. |
 | Ice spikes | `ice/ice-spikes` | one-shot 3s | 264×112 | A frost line races along the floor and clusters of jagged ice blades burst up behind it in a rising wave, glint, flash white together and shatter into toppling shards. |
 | Icicle fall | `ice/icicle-fall` | one-shot 2.6s | 152×120 | An icicle drips and trembles, snaps off its frosted root, drops, stabs the floor and bursts into skidding shards, splinters and rolling frost. |
-| Ice (Sprite Fusion) | `ice/sf-ice` | one-shot 3.5s | 319×130 | Imported from Sprite Fusion's open-source library: the published ice effect, unchanged, drawn around its own ground plane. |
 | Snowflake burst | `ice/snowflake-burst` | one-shot 3.2s | 140×120 | A cold pop: frost gathers and flashes white in a ring, then crisp six-armed snowflakes spin out, slow, twinkle and drift down to settle and melt. |
 
 ## lightning
@@ -123,7 +118,6 @@ strikes, arcs, coils, storms.
 | Electrified | `lightning/electrified` | loop 2s | 108×92 | Current runs through a character: arcs crawl over and leap across the body, sparks spit off, the body flares to an electric silhouette on each jolt, and the feet ground out. |
 | Lightning strike | `lightning/lightning-strike` | one-shot 3s | 240×264 | A targeted strike: a sigil charges on the floor, the scene darkens, a thick bolt slams into it, arcs race out along the cracks it splits, the channel crumbles to a scorch. |
 | Plasma ball | `lightning/plasma-ball` | loop 3s | 112×104 | A glass globe on a dark pedestal: wandering plasma tendrils reach from the core to the glass and fan out in bright feet where they touch it, lighting the stand and floor. |
-| Lightning (Sprite Fusion) | `lightning/sf-lightning` | one-shot 1.9s | 296×339 | Imported from Sprite Fusion's open-source library: the published lightning effect, unchanged, drawn around its own ground plane. |
 | Spark arc | `lightning/spark-arc` | loop 2s | 124×120 | A climbing arc between two rods: it strikes white at their narrow foot, climbs on rising heat as it stretches and bows, sputters and snaps at the top, then strikes again. |
 | Storm cloud | `lightning/storm-cloud` | loop 3s | 168×176 | A storm cloud boils overhead, billows lit from inside by flickering discharges, ragged scud under its flat dark base; rain slants down and once a loop a bolt cracks to the floor. |
 | Tesla coil | `lightning/tesla-coil` | loop 2.4s | 224×136 | A copper coil under a steel torus throws branching arcs that lash out in volleys and now and then strike the floor in a spray of sparks, lighting the metal and the ground. |
@@ -144,7 +138,6 @@ holograms, shields, scanners, warps.
 | Jetpack | `scifi/jetpack` | loop 2s | 96×116 | Twin thrusters fire straight down: white-hot cores with shock diamonds inside ragged flames, puffs that cool into smoke billowing below, lit by the fire. |
 | Laser grid | `scifi/laser-grid` | loop 3s | 128×84 | Security lasers between two steel posts: red beams slide and scissor across, dust and haze light up only where they cut through, and the floor sweepers scorch and spark. |
 | Scanner | `scifi/scanner` | loop 3.2s | 112×78 | Brackets snap onto the hero, a scan line sweeps head to toe leaving a cooling outline, and a readout counts up to OK before it all lets go. |
-| Shield (Sprite Fusion) | `scifi/sf-shield` | one-shot 3.9s | 256×108 | Imported from Sprite Fusion's open-source library: the published shield effect, unchanged, drawn around its own ground plane. |
 | Teleporter pad | `scifi/teleporter-pad` | loop 2.4s | 96×104 | A steel pad glows on the floor, its rings rippling outward; a soft column of light rises off it and rings of light lift away, sparkles drifting up through them. |
 | Tractor beam | `scifi/tractor-beam` | loop 3s | 120×132 | A hovering pod projects a cone of light to the floor; rocks tear loose in puffs of dust and spiral up spinning into the lens while rings of light climb the beam. |
 | Warp in | `scifi/warp-in` | one-shot 3s | 192×168 | A beam slams down, rings run down it and a scanline paints the hero in from head to toe, white-hot pixels cooling to their own colors; the beam pinches shut in sparks. |
@@ -162,7 +155,6 @@ slashes, smears, cleaves, combos.
 | Hammer smash | `melee/hammer-smash` | one-shot 2s | 208×112 | A hammer drops in front in a wedge of motion: a white slam with rays, a dome of force, a dent with cracks, rocks thrown up that bounce and settle, and dust. |
 | Heavy cleave | `melee/heavy-cleave` | one-shot 1.9s | 208×116 | A glint over the head, then a thick ember arc accelerates over the top into the floor: a white slam, glowing cracks, dust rolling both ways, grit and rising embers. |
 | Scythe reap | `melee/scythe-reap` | one-shot 2.1s | 184×116 | A slow, huge dark crescent reaps round the front with a pale ghostly edge; it hangs, then tears away from the tail into curling wisps and cold vapour. |
-| Slash (Sprite Fusion) | `melee/sf-slash` | one-shot 0.4s | 153×142 | Imported from Sprite Fusion's open-source library: the published slash effect, unchanged, drawn around its own ground plane. |
 | Spear sweep | `melee/spear-sweep` | one-shot 1.5s | 216×84 | A wide low sweep at shin height: a long flat crescent swings from behind the legs round the front, and the wind of it kicks a wake of dust and grit along the floor. |
 | Spin slash | `melee/spin-slash` | one-shot 0.8s | 208×104 | The blade whirls once round the waist on a tilted plane, behind the body and back in front; the closed ring flares white, dissolves into a dotted trace and throws sparks. |
 | Sword slash | `melee/sword-slash` | one-shot 0.75s | 136×104 | A tilted crescent whips round in two frames, cools from white to deep blue as it trails off, glints at the tip and throws sparks. |
@@ -186,24 +178,7 @@ hit sparks, shockwaves, landings.
 | Impact frame | `impacts/impact-frame` | one-shot 0.3s | 320×180 | An anime impact: two frames of white with black burst lines rushing at the hit, two frames inverted, then the lines pull out past the edges and vanish. |
 | Parry | `impacts/parry` | one-shot 1s | 200×112 | Two blades clash: their edges flash in an X, a white four-point star rings out, a ring breaks into arcs and a fan of gold sparks sprays up and rains down. |
 | Ricochet | `impacts/ricochet` | one-shot 1.1s | 232×84 | A tracer streaks down onto the floor, glances off with a white-hot star and skips away at an angle, leaving a glowing skid while sparks skitter along the ground. |
-| Impact (Sprite Fusion) | `impacts/sf-impact` | one-shot 0.3s | 135×104 | Imported from Sprite Fusion's open-source library: the published impact effect, unchanged, drawn around its own ground plane. |
 | Shield block | `impacts/shield-block` | one-shot 1.1s | 148×104 | A blow is caught on a half-dome of energy in front of the character: its diamond lattice flashes, a ripple runs over it, sparks glance off, then it blinks out cell by cell. |
-
-## muzzle flash
-
-gun flashes, barrel smoke, spent casings.
-
-| effect | id | | size | what it does |
-|---|---|---|---|---|
-| Muzzle flash (Sprite Fusion) | `muzzleflash/sf-muzzle-flash` | one-shot 0.6s | 72×56 | Imported from Sprite Fusion's open-source library: the published muzzle-flash effect, unchanged, drawn around its own ground plane. |
-
-## blood
-
-hit sprays, strands, mist, stains.
-
-| effect | id | | size | what it does |
-|---|---|---|---|---|
-| Blood (Sprite Fusion) | `blood/sf-blood` | one-shot 1.3s | 450×480 | Imported from Sprite Fusion's open-source library: the published blood effect, unchanged, drawn around its own ground plane. |
 
 ## projectiles
 
@@ -257,7 +232,6 @@ portals, runes, missiles, beams.
 | Mana burst | `arcane/mana-burst` | one-shot 1.8s | 208×150 | Energy rushes into a point and blows out in a white flash and rings, flinging glowing runes that flare and pop into sparks one after another. |
 | Portal | `arcane/portal` | loop 2.4s | 152×116 | An upright rift: fibrous spiral arms wind down into the dark, a lit rim wobbles, motes and streaks are pulled in, the floor glows. |
 | Rune circle | `arcane/rune-circle` | loop 4s | 136×100 | A rune circle turns on the floor in perspective: a carousel of runes lit by chasing light, a turning square, ticks, motes rising off it. |
-| Energy (Sprite Fusion) | `arcane/sf-energy` | one-shot 3.5s | 190×178 | Imported from Sprite Fusion's open-source library: the published energy effect, unchanged, drawn around its own ground plane. |
 | Spell charge | `arcane/spell-charge` | loop 1.6s | 120×86 | Energy gathers in the caster's hand: streaks and motes spiral in, rings collapse into a swelling orb that crackles with arcs, ready to fire. |
 | Star fall | `arcane/star-fall` | one-shot 2.5s | 232×172 | Stars streak down on long trails across an area, each landing with a white flash, a ring across the floor and a kick of sparks. |
 | Time stop | `arcane/time-stop` | one-shot 3.6s | 196×136 | A clock face springs open, ticks slower and slower, freezes drained of colour, cracks, then shatters into falling shards. |
@@ -276,8 +250,6 @@ heals, halos, pillars of light.
 | Healing ring | `holy/heal-aoe` | one-shot 2.9s | 256×136 | A seed of green light sinks into the floor and a soft ring rolls out from it; the floor glows where it passes and plus signs sprout and float up. |
 | Holy pillar | `holy/holy-pillar` | one-shot 3.5s | 192×232 | Light breaks through from above: a sun opens at the top and a fan of shafts converges on the mark, pulsing, while a sigil burns on the floor; then the fan folds shut. |
 | Resurrection | `holy/resurrection` | one-shot 4.8s | 192×160 | Light pours down on the fallen and life climbs back up the body; wings of light unfold, a halo forms, one great wingbeat, then the wings scatter into feathers. |
-| Heal (Sprite Fusion) | `holy/sf-heal` | one-shot 2.6s | 90×130 | Imported from Sprite Fusion's open-source library: the published heal effect, unchanged, drawn around its own ground plane. |
-| Holy light (Sprite Fusion) | `holy/sf-holy-light` | one-shot 3.7s | 272×297 | Imported from Sprite Fusion's open-source library: the published holy-light effect, unchanged, drawn around its own ground plane. |
 | Smite | `holy/smite` | one-shot 2.8s | 224×176 | A glint marks the spot, then a bolt of light drops like a hammer: a white flash, a shockwave over the floor, stone chips flying and cracks that glow and cool. |
 | Sunburst | `holy/sunburst` | loop 4s | 128×128 | A white-hot core in a gold corona; long and short rays turn slowly round it, breathing, with glints running out along them that wink at the tips. |
 
@@ -295,7 +267,6 @@ curses, voids, tendrils, souls.
 | Hex sigil | `shadow/hex-sigil` | one-shot 4.2s | 168×128 | A burning pen traces a cursed sigil in the air, its glyphs pop in one by one, then it flares white and crumbles into falling embers. |
 | Life steal | `shadow/life-steal` | one-shot 2.2s | 184×100 | A target on the right is struck and bleeds red orbs; they hang a moment, then whip home as comet streaks and flood the caster crimson. |
 | Necro skulls | `shadow/necro-skulls` | loop 3s | 136×116 | Spectral skulls circle a cold green flame on a tilted orbit, passing behind and before it, eyes lit, trailing curls of ghost smoke. |
-| Black hole (Sprite Fusion) | `shadow/sf-black-hole` | one-shot 5.5s | 480×480 | Imported from Sprite Fusion's open-source library: the published black-hole effect, unchanged, drawn around its own ground plane. |
 | Shadow flames | `shadow/shadow-flames` | loop 2.4s | 104×112 | Inside-out fire on the floor: a black heart wrapped in violet flame with pale skin and tips, shedding embers and dark smoke. |
 | Shadow tendrils | `shadow/shadow-tendrils` | one-shot 3.2s | 208×130 | A dark pool opens on the floor; tentacles with lit rims and hooked tips lash up out of it with a splash, writhe, and sink back as it closes. |
 | Soul drain | `shadow/soul-drain` | loop 3.2s | 208×120 | Pale souls are torn loose on the right and dragged down a funnel of streaks into a black crystal vessel, which flares violet as each one lands. |
@@ -317,7 +288,6 @@ burning, frozen, poisoned, asleep.
 | Petrified | `status/petrified` | one-shot 3.8s | 120×74 | Turned to stone: grey creeps up from the feet behind a crackling edge that spits grit, the statue holds, cracks run through it, and it bursts into tumbling chunks and dust. |
 | Poisoned | `status/poisoned` | loop 1.6s | 72×64 | Sick to the bone: green rolls up the body in waves, dark veins creep from a wound, toxic sweat drips and hisses; every 0.8 s it wobbles, blisters pop and a ring pulses out. |
 | Rage | `status/rage` | loop 1.2s | 80×80 | Seething: the body judders on every heartbeat, an anger mark throbs at the temple, eyes burn, steam jets off the head, stress lines flash out and the floor cracks hot underfoot. |
-| Power up (Sprite Fusion) | `status/sf-power-up` | one-shot 2.3s | 141×129 | Imported from Sprite Fusion's open-source library: the published power-up effect, unchanged, drawn around its own ground plane. |
 | Sleep | `status/sleep` | loop 2.4s | 60×82 | Fast asleep: eyes shut, soft outlined Zs float up off the head one after another, swaying and growing as they rise, dream motes drift, a slow breathing glow. |
 | Slowed | `status/slowed` | loop 2.4s | 64×76 | Dragged through time: a glassy clock dial behind the head ticks round in heavy steps, flashing with each, while drops sink in slow motion and spread slow rings. |
 | Stunned | `status/stunned` | loop 2s | 60×64 | Seeing stars: three spinning stars and two little birds circle the head on a tilted ring, ducking behind it and sweeping round in front, trailing glitter. |
@@ -336,7 +306,6 @@ poison, vines, thorns, quakes.
 | Poison cloud | `nature/poison-cloud` | loop 4s | 256×100 | A miasma hugging the floor: ragged sheets of gas lit yellow-green from within, fading to violet, creep out in tongues that curl over at their tips; plumes twist up as ribbons. |
 | Quake | `nature/quake` | one-shot 3.1s | 288×104 | The ground jolts three times: a rift tears out along the floor glowing deep inside, slabs of floor heave up and drop back askew, pebbles hop and dust bursts out of the split. |
 | Root snare | `nature/root-snare` | one-shot 2.7s | 128×96 | The floor cracks and roots burst up round the character, spiralling round its legs; they cinch tight with a snap, hold, then crack and crumble into bark and dust. |
-| Poison (Sprite Fusion) | `nature/sf-poison` | one-shot 4.3s | 240×145 | Imported from Sprite Fusion's open-source library: the published poison effect, unchanged, drawn around its own ground plane. |
 | Spore burst | `nature/spore-burst` | one-shot 3.2s | 212×132 | A toadstool pushes up, swells and trembles as its gills glow, then squashes and puffs a lumpy cloud of glowing spores that billows up and drifts down twinkling. |
 | Thorns | `nature/thorns` | one-shot 2.4s | 232×92 | A seam races along the floor and hooked thorns punch up out of it one after another, each bigger than the last, in bursts of dirt and green light; they hold, then sink. |
 | Tornado | `nature/tornado` | loop 2s | 196×168 | A snaking funnel of spinning wind bands under a flared, churning top that flickers with lightning; leaves and debris whirl round it front and back, dust boils at its foot. |
@@ -358,12 +327,6 @@ rain, snow, fog, aurora.
 | Fog | `weather/fog` | loop 12s | 320×180 | Slow banks of moonlit fog at three depths drift past each other, crests catching the light, while thin streaks of mist slide by in front. |
 | God rays | `weather/god-rays` | loop 10s | 320×180 | Shafts of light slant down from high on the left, breathing and swaying, pooling on the floor, as drifting dust motes light up whenever they cross a beam. |
 | Rain | `weather/rain` | loop 8s | 320×180 | Slanted rain at four depths: far drops fade into the dark, near ones glint and splash, drops ring the puddles and a low mist drifts over the wet floor. |
-| Embers (Sprite Fusion) | `weather/sf-embers` | loop 1.6s | 411×120 | Imported from Sprite Fusion's open-source library: the published embers effect, unchanged, drawn around its own ground plane. |
-| Falling leaves (Sprite Fusion) | `weather/sf-falling-leaves` | loop 1.6s | 398×193 | Imported from Sprite Fusion's open-source library: the published falling-leaves effect, unchanged, drawn around its own ground plane. |
-| Fireflies (Sprite Fusion) | `weather/sf-fireflies` | loop 1.6s | 471×153 | Imported from Sprite Fusion's open-source library: the published fireflies effect, unchanged, drawn around its own ground plane. |
-| Fog (Sprite Fusion) | `weather/sf-fog` | loop 2s | 480×60 | Imported from Sprite Fusion's open-source library: the published fog effect, unchanged, drawn around its own ground plane. |
-| Rain (Sprite Fusion) | `weather/sf-rain` | loop 1.6s | 480×306 | Imported from Sprite Fusion's open-source library: the published rain effect, unchanged, drawn around its own ground plane. |
-| Snow (Sprite Fusion) | `weather/sf-snow` | loop 1.6s | 373×198 | Imported from Sprite Fusion's open-source library: the published snow effect, unchanged, drawn around its own ground plane. |
 | Shooting stars | `weather/shooting-stars` | loop 10s | 320×180 | Meteors burn across a starry sky, white heads trailing gold and rose; the big ones flare and break up, and each leaves a glowing train that twists and fades. |
 | Snow | `weather/snow` | loop 12s | 320×180 | Snow at three depths in a gusty breeze: far specks, drifting flakes, big near crystals that spin and glow; they settle on a sparkling drift and melt away. |
 | Storm | `weather/storm` | loop 10s | 320×180 | Driving rain at two depths under a churning cloud deck; a forked bolt strikes in a double flash that lights the sky and the rain, then sheet lightning glows in the clouds. |
@@ -386,7 +349,6 @@ level ups, numbers, toasts, countdowns.
 | Heart lost | `ui/heart-lost` | one-shot 1.5s | 96×88 | A HUD heart is hit: it flashes white and jolts, a crack runs down it, it splits into two halves that tumble away, leaving an empty socket that fades. |
 | Level up | `ui/level-up` | one-shot 3.2s | 176×138 | Gold gathers at the feet and bursts up as a pillar of light round the hero; rings climb it, LEVEL UP! drops in letter by letter, a shine sweeps it, sparkles twinkle. |
 | Quest complete | `ui/quest-complete` | one-shot 2.6s | 204×92 | A stitched ribbon unrolls from the middle, QUEST COMPLETE types on letter by letter, a gold seal stamps down and ticks, stars pop; then it all rolls away. |
-| Sparkle (Sprite Fusion) | `ui/sf-sparkle` | one-shot 2.4s | 110×90 | Imported from Sprite Fusion's open-source library: the published sparkle effect, unchanged, drawn around its own ground plane. |
 
 ## pickups
 
@@ -404,7 +366,6 @@ coins, gems, chests, potions.
 | Loot beam | `pickups/loot-beam` | loop 2.4s | 96×176 | A dropped sword in a tall pillar of rarity light: a white core thinning to the sky, rings pulsing across the floor, motes streaming up, a glint racing up the shaft. |
 | Potion | `pickups/potion` | loop 2.4s | 56×72 | A round glass flask of glowing brew rocks in the air: the brew sloshes behind the rock, bubbles rise and pop, light glows through the glass, wisps curl off the cork. |
 | Power star | `pickups/power-star` | loop 1.6s | 88×84 | A fat bevelled star rocks side to side and swells on each beat, rays of light turning slowly behind it, sparks spinning off its points. |
-| Pickup (Sprite Fusion) | `pickups/sf-pickup` | one-shot 1.3s | 76×76 | Imported from Sprite Fusion's open-source library: the published pickup effect, unchanged, drawn around its own ground plane. |
 | XP orb | `pickups/xp-orb` | loop 1.8s | 72×56 | A small glowing orb races a figure-eight, a comet tail tapering behind it along its path, flecks shed from the tail winking out, its light following it over the floor. |
 
 ## transitions
@@ -442,3 +403,35 @@ slimes, bats, ghosts, frogs.
 | Slime | `critters/slime` | loop 1.8s | 112×88 | A glossy slime hops in place: it squashes to wind up, stretches into the jump, rounds out in the air, splats down flinging droplets that creep back, then wobbles and blinks. |
 | Snake | `critters/snake` | loop 2.4s | 136×56 | A snake slithers along the floor, head raised: humps rise and roll back down its patterned body to the tail, dust puffs where it touches down, its forked tongue flicks. |
 | Wisp | `critters/wisp` | loop 3.2s | 128×104 | A will-o'-the-wisp loops a figure-eight over the floor: a little soul-flame with a face, its flame tail licking up and streaming behind, shedding puffs and sparks. |
+
+## sprite fusion
+
+25 effects from Sprite Fusion's open source library (MIT): imported as published, in their own style.
+
+| effect | id | | size | what it does |
+|---|---|---|---|---|
+| Black hole | `spritefusion/sf-black-hole` | one-shot 5.5s | 480×319 | Imported from Sprite Fusion's open-source library: the published black-hole effect, unchanged, drawn around its own ground plane. |
+| Blood | `spritefusion/sf-blood` | one-shot 1.3s | 335×89 | Imported from Sprite Fusion's open-source library: the published blood effect, unchanged, drawn around its own ground plane. |
+| Bubbles | `spritefusion/sf-bubbles` | loop 1.6s | 349×188 | Imported from Sprite Fusion's open-source library: the published bubbles effect, unchanged, drawn around its own ground plane. |
+| Embers | `spritefusion/sf-embers` | loop 1.6s | 409×118 | Imported from Sprite Fusion's open-source library: the published embers effect, unchanged, drawn around its own ground plane. |
+| Energy | `spritefusion/sf-energy` | one-shot 3.5s | 164×132 | Imported from Sprite Fusion's open-source library: the published energy effect, unchanged, drawn around its own ground plane. |
+| Explosion | `spritefusion/sf-explosion` | one-shot 3s | 346×319 | Imported from Sprite Fusion's open-source library: the published explosion effect, unchanged, drawn around its own ground plane. |
+| Falling leaves | `spritefusion/sf-falling-leaves` | loop 1.6s | 418×201 | Imported from Sprite Fusion's open-source library: the published falling-leaves effect, unchanged, drawn around its own ground plane. |
+| Fire | `spritefusion/sf-fire` | loop 2s | 50×71 | Imported from Sprite Fusion's open-source library: the published fire effect, unchanged, drawn around its own ground plane. |
+| Fireflies | `spritefusion/sf-fireflies` | loop 1.6s | 439×127 | Imported from Sprite Fusion's open-source library: the published fireflies effect, unchanged, drawn around its own ground plane. |
+| Fog | `spritefusion/sf-fog` | loop 2s | 480×78 | Imported from Sprite Fusion's open-source library: the published fog effect, unchanged, drawn around its own ground plane. |
+| Heal | `spritefusion/sf-heal` | one-shot 2.6s | 65×95 | Imported from Sprite Fusion's open-source library: the published heal effect, unchanged, drawn around its own ground plane. |
+| Holy light | `spritefusion/sf-holy-light` | one-shot 3.7s | 241×319 | Imported from Sprite Fusion's open-source library: the published holy-light effect, unchanged, drawn around its own ground plane. |
+| Ice | `spritefusion/sf-ice` | one-shot 3.5s | 271×89 | Imported from Sprite Fusion's open-source library: the published ice effect, unchanged, drawn around its own ground plane. |
+| Impact | `spritefusion/sf-impact` | one-shot 0.3s | 128×40 | Imported from Sprite Fusion's open-source library: the published impact effect, unchanged, drawn around its own ground plane. |
+| Lightning | `spritefusion/sf-lightning` | one-shot 1.9s | 388×312 | Imported from Sprite Fusion's open-source library: the published lightning effect, unchanged, drawn around its own ground plane. |
+| Dash & blink | `spritefusion/sf-movement` | one-shot 0.6s | 264×204 | Imported from Sprite Fusion's open-source library: the published movement effect, unchanged, drawn around its own ground plane. |
+| Muzzle flash | `spritefusion/sf-muzzle-flash` | one-shot 0.6s | 225×205 | Imported from Sprite Fusion's open-source library: the published muzzle-flash effect, unchanged, drawn around its own ground plane. |
+| Pickup | `spritefusion/sf-pickup` | one-shot 1.3s | 70×78 | Imported from Sprite Fusion's open-source library: the published pickup effect, unchanged, drawn around its own ground plane. |
+| Poison | `spritefusion/sf-poison` | one-shot 4.3s | 225×95 | Imported from Sprite Fusion's open-source library: the published poison effect, unchanged, drawn around its own ground plane. |
+| Power up | `spritefusion/sf-power-up` | one-shot 2.3s | 129×103 | Imported from Sprite Fusion's open-source library: the published power-up effect, unchanged, drawn around its own ground plane. |
+| Rain | `spritefusion/sf-rain` | loop 1.6s | 480×308 | Imported from Sprite Fusion's open-source library: the published rain effect, unchanged, drawn around its own ground plane. |
+| Shield | `spritefusion/sf-shield` | one-shot 3.9s | 252×96 | Imported from Sprite Fusion's open-source library: the published shield effect, unchanged, drawn around its own ground plane. |
+| Slash | `spritefusion/sf-slash` | one-shot 0.4s | 113×118 | Imported from Sprite Fusion's open-source library: the published slash effect, unchanged, drawn around its own ground plane. |
+| Snow | `spritefusion/sf-snow` | loop 1.6s | 408×218 | Imported from Sprite Fusion's open-source library: the published snow effect, unchanged, drawn around its own ground plane. |
+| Sparkle | `spritefusion/sf-sparkle` | one-shot 2.4s | 95×67 | Imported from Sprite Fusion's open-source library: the published sparkle effect, unchanged, drawn around its own ground plane. |

@@ -11,8 +11,6 @@ export const categories = [
   { id: "scifi", name: "sci-fi", blurb: "holograms, shields, scanners, warps" },
   { id: "melee", name: "melee", blurb: "slashes, smears, cleaves, combos" },
   { id: "impacts", name: "impacts", blurb: "hit sparks, shockwaves, landings" },
-  { id: "muzzleflash", name: "muzzle flash", blurb: "gun flashes, barrel smoke, spent casings" },
-  { id: "blood", name: "blood", blurb: "hit sprays, strands, mist, stains" },
   { id: "projectiles", name: "projectiles", blurb: "bullets, rockets, lasers, arrows" },
   { id: "spawn", name: "spawn & death", blurb: "poofs, portals, souls, shatters" },
   { id: "arcane", name: "arcane", blurb: "portals, runes, missiles, beams" },
@@ -25,4 +23,5 @@ export const categories = [
   { id: "pickups", name: "pickups", blurb: "coins, gems, chests, potions" },
   { id: "transitions", name: "transitions", blurb: "wipes, irises, dissolves" },
   { id: "critters", name: "critters", blurb: "slimes, bats, ghosts, frogs" },
+  { id: "spritefusion", name: "sprite fusion", blurb: "25 effects from Sprite Fusion's open source library (MIT): imported as published, in their own style" },
 ];

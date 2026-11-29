@@ -31,29 +31,28 @@ the idea at library scale, with a skill to keep going.
 | category | effects | some of them |
 |---|---|---|
 | **moves** | 13 | arrow shot, card throw, dash strike, earth stomp, fireball throw, ground pound… |
-| **movement** | 3 | boogie woogie, dash & blink (sprite fusion), slide |
-| **fire** | 13 | brazier, campfire, candle, fire breath, fire ring, fire tornado… |
-| **explosions** | 13 | barrel explosion, big explosion, cartoon pow, dirt explosion, firework burst, firework rocket… |
-| **water** | 13 | bubbles, drip, fountain, geyser, rain splash, ripples… |
-| **ice** | 11 | blizzard vortex, freeze, frost breath, frost nova, ice crystal, ice lance… |
-| **lightning** | 12 | ball lightning, chain lightning, charge up, electrified, lightning strike, plasma ball… |
-| **sci-fi** | 13 | emp blast, energy core, force field, glitch, hologram, jetpack… |
-| **melee** | 13 | claw swipe, dagger flurry, double slash, hammer smash, heavy cleave, scythe reap… |
-| **impacts** | 12 | blunt hit, bullet impact, critical hit, ground slam, heavy landing, hit flash… |
-| **muzzle flash** | 1 | muzzle flash (sprite fusion) |
-| **blood** | 1 | blood (sprite fusion) |
+| **movement** | 2 | boogie woogie, slide |
+| **fire** | 12 | brazier, campfire, candle, fire breath, fire ring, fire tornado… |
+| **explosions** | 12 | barrel explosion, big explosion, cartoon pow, dirt explosion, firework burst, firework rocket… |
+| **water** | 12 | bubbles, drip, fountain, geyser, rain splash, ripples… |
+| **ice** | 10 | blizzard vortex, freeze, frost breath, frost nova, ice crystal, ice lance… |
+| **lightning** | 11 | ball lightning, chain lightning, charge up, electrified, lightning strike, plasma ball… |
+| **sci-fi** | 12 | emp blast, energy core, force field, glitch, hologram, jetpack… |
+| **melee** | 12 | claw swipe, dagger flurry, double slash, hammer smash, heavy cleave, scythe reap… |
+| **impacts** | 11 | blunt hit, bullet impact, critical hit, ground slam, heavy landing, hit flash… |
 | **projectiles** | 13 | arrow, bullet tracer, cannon shot, energy disc, signal flare, homing missile… |
 | **spawn & death** | 10 | coin drop, disintegrate, dissolve burn, egg hatch, poof, respawn beam… |
-| **arcane** | 13 | arcane beam, arcane missiles, arcane orb, blink in, blink out, magic circle cast… |
-| **holy** | 12 | blessing, divine shield, feather burst, halo, heal, healing ring… |
-| **shadow** | 13 | black hole, curse, dark explosion, eclipse, grasping hands, hex sigil… |
-| **status** | 14 | bleeding, burning, charmed, confused, cursed, frozen… |
-| **nature** | 14 | acid splash, boulder, earth spike, healing bloom, leaf storm, poison cloud… |
-| **weather** | 18 | aurora, blizzard, cherry blossoms, clouds, falling leaves, fireflies… |
-| **ui** | 13 | achievement, coin collect, combo counter, confetti, countdown, crit number… |
-| **pickups** | 12 | chest open, coin spin, collect burst, crystal shard, gem spin, heart pickup… |
+| **arcane** | 12 | arcane beam, arcane missiles, arcane orb, blink in, blink out, magic circle cast… |
+| **holy** | 10 | blessing, divine shield, feather burst, halo, heal, healing ring… |
+| **shadow** | 12 | black hole, curse, dark explosion, eclipse, grasping hands, hex sigil… |
+| **status** | 13 | bleeding, burning, charmed, confused, cursed, frozen… |
+| **nature** | 13 | acid splash, boulder, earth spike, healing bloom, leaf storm, poison cloud… |
+| **weather** | 12 | aurora, blizzard, cherry blossoms, clouds, falling leaves, fireflies… |
+| **ui** | 12 | achievement, coin collect, combo counter, confetti, countdown, crit number… |
+| **pickups** | 11 | chest open, coin spin, collect burst, crystal shard, gem spin, heart pickup… |
 | **transitions** | 10 | blinds, burn away, crt off, diamond wipe, glitch wipe, iris… |
 | **critters** | 12 | bat, bird, butterfly, eyeball, fish school, flying skull… |
+| **sprite fusion** | 25 | black hole, blood, bubbles, embers, energy, explosion… |
 <!-- /catalog -->
 
 Every effect is a file in `src/fx/<category>/<name>.js`. The [catalog](docs/CATALOG.md) lists them all.
@@ -174,15 +173,15 @@ or copy `skills/pixelfx` into `~/.claude/skills/`. Then ask for what you want:
 ## sprite fusion's effects.
 
 25 effects from [Sprite Fusion's open source VFX library](https://www.spritefusion.com/pixel-art-vfx) (MIT, Hugo
-Duprez) live alongside the rest, under their own categories where they need one (`muzzle flash`, `blood`). They keep
-their original art and scale rather than the house style, and carry no `act`, so they play on their own.
+Duprez) live under their own category, `spritefusion`. They keep their original art and scale rather than the house
+style, and carry no `act`, so they play on their own.
 
 ```bash
-node tools/import-spritefusion.mjs          # download, strip types, write the adapters
-node tools/import-spritefusion.mjs ice fire # or just some
+node tools/import-spritefusion.mjs            # download, strip types, write the adapters
+node tools/compare-spritefusion.mjs           # see them next to the site's own previews
 ```
 
-Each lands as `src/fx/<category>/sf-<slug>.js`, generated from the published `.ts`, which is kept in
+Each lands as `src/fx/spritefusion/sf-<slug>.js`, generated from the published `.ts`, which is kept in
 `src/fx/_sf/<slug>/`. See [src/fx/_sf/README.md](src/fx/_sf/README.md).
 
 ## make your own.
