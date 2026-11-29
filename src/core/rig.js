@@ -253,6 +253,8 @@ function along(H, axis, side, part) {
   return T;
 }
 const STEEL = Object.fromEntries(Object.entries({ hi: "#ffffff", a: "#e8edf6", b: "#a4afc6", d: "#68748f", gold: "#ffd84a", goldD: "#b8862a", grip: "#7a3a2a", gripD: "#4a2018", wood: "#8a5a32", woodD: "#5a3820", dark: "#3a3448", darkD: "#262033", olive: "#58663f", oliveA: "#7d8c58", oliveD: "#3a4529" }).map(([k, v]) => [k, hex(v) >>> 0]));
+// The plasma rifle's blues, after the gun painter on the Sprite Fusion site's preview.
+const BLUES = Object.fromEntries(Object.entries({ deep: "#0e2a42", dark: "#16324a", body: "#2a6aa8", bodyD: "#1a4a7c", lit: "#7fd0f8", glow: "#aef0ff", hi: "#ffffff" }).map(([k, v]) => [k, hex(v) >>> 0]));
 function blade(T, from, length, w) {
   for (let i = from; i <= from + length + 0.01; i += 0.4) {
     const r = i - from, wd = r > length - 5 ? Math.max(0, ((length - r) / 5) * w) : w;
@@ -340,6 +342,31 @@ export const WEAPONS = {
     for (let i = -1; i <= 9.5; i += 0.4) for (let k = -4.2; k <= -2.4; k += 0.4) T(i, k, k < -3.6 ? STEEL.a : k > -2.9 ? STEEL.d : STEEL.b);
     for (let i = -1.2; i <= 1.2; i += 0.4) for (let k = -2.4; k <= 2.4; k += 0.4) T(i, k, STEEL.gripD);
     T(9, -4.6, STEEL.hi);
+  } },
+  rifle: { two: 9, draw(T) {
+    // a boxy plasma carbine: a blue body with a light top edge and dark seams, a long barrel with a glowing
+    // cyan muzzle, an energy cell that lights the body, a grip and foregrip taking both hands, a cut stock
+    for (let i = -8; i <= 26; i += 0.4) for (let k = -4; k <= 3; k += 0.4) {
+      const seam = k === -4 || k > 2.6 || i > 15.2 && i < 20.4, stock = i < -2;
+      T(i, k, stock ? BLUES.dark : seam ? BLUES.bodyD : k < -1.6 ? BLUES.lit : BLUES.body);
+    }
+    for (let i = 26; i <= 35; i += 0.4) for (let k = -1.4; k <= 1.4; k += 0.4) T(i, k, BLUES.dark); // the barrel
+    for (let i = 35.6; i <= 37.6; i += 0.4) for (let k = -1.6; k <= 1.6; k += 0.4) T(i, k, i > 36.2 ? BLUES.hi : BLUES.glow); // the glowing muzzle ring
+    for (let i = 0.4; i <= 3.6; i += 0.4) for (let k = 3.4; k <= 8; k += 0.4) T(i, k, k > 6 ? BLUES.deep : BLUES.dark); // the grip
+    for (let i = 14; i <= 18; i += 0.4) for (let k = 3.4; k <= 7; k += 0.4) T(i, k, BLUES.dark); // the foregrip
+    for (let i = 8; i <= 12.6; i += 0.4) for (let k = 3.4; k <= 8.4; k += 0.4) T(i, k, k < 7.4 ? BLUES.bodyD : BLUES.dark); // the magazine
+    for (let i = 20; i <= 24.6; i += 0.4) for (let k = -3.4; k <= 1.4; k += 0.4) T(i, k, k < -1.8 ? BLUES.hi : BLUES.glow); // the lit energy cell
+  } },
+  gl: { two: 6, draw(T) {
+    // a stubby grenade launcher in gunmetal: a short fat steel barrel on a break-open hinge, a dark bore in a
+    // bright muzzle ring, a rear stock taking the shoulder and an under-barrel support hand
+    for (let i = -4; i <= 14.4; i += 0.4) for (let k = -4.4; k <= 2.4; k += 0.4) T(i, k, k === -4.4 || k > 1.6 || i > 12.6 && i < 13.4 ? STEEL.darkD : k < -1.4 ? STEEL.b : STEEL.d);
+    for (let i = 14.4; i <= 16; i += 0.4) for (let k = -3.4; k <= 1.4; k += 0.4) T(i, k, k < -2 || k > 0.4 ? STEEL.a : STEEL.dark); // the bore ring and dark bore
+    for (let i = -3.6; i <= -2.4; i += 0.4) for (let k = 2.8; k <= 4; k += 0.4) T(i, k, STEEL.dark); // the broken-open hinge
+    for (let i = -8; i <= -3.6; i += 0.4) for (let k = -3.4; k <= 1.4; k += 0.4) T(i, k, k < -2 ? STEEL.b : STEEL.dark); // the stock
+    for (let i = 0.4; i <= 3.6; i += 0.4) for (let k = 2.8; k <= 7.6; k += 0.4) T(i, k, k > 5.6 ? STEEL.darkD : STEEL.dark); // the grip
+    for (let i = 5.4; i <= 9; i += 0.4) for (let k = 2.8; k <= 6; k += 0.4) T(i, k, STEEL.dark); // the under-barrel support
+    T(13.6, -2.6, STEEL.hi), T(14, -2.6, STEEL.hi);
   } },
   launcher: { two: -9, draw(T) {
     for (let i = -14; i <= 22; i += 0.4) for (let k = -6; k <= -1; k += 0.4) T(i, k, k < -4.8 ? STEEL.oliveA : k > -2.2 ? STEEL.oliveD : Math.abs(i - 3) < 1.4 ? STEEL.gold : STEEL.olive);

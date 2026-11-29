@@ -7,8 +7,9 @@ export const meta = {
   name: "Pistol shot",
   desc: "One pistol shot from a muzzle `height` px above the floor (the origin): a spiky white-cored flash, sparks, a curl of smoke hooking up and back, a casing that bounces and settles.",
   tags: ["projectile", "muzzle", "gun", "pistol", "flash", "smoke", "casing", "directional", "one-shot"],
-  size: [96, 72],
-  origin: [44, 66],
+  // room for the 30 px flash glow round the muzzle, so it never clips into a box, plus the casing's bounce
+  size: [160, 130],
+  origin: [76, 114],
   duration: 1.8,
   loop: false,
   fps: 30,
