@@ -10,8 +10,9 @@ export const meta = {
   name: "Arc tracer",
   desc: "A burning round lobbed from its origin: it flies its own arc, its compound left burning on the path it flew, from a white-hot taper through gold and red to a sputtering line, sparks and smoke hanging where they fell.",
   tags: ["projectile", "tracer", "gun", "ballistic", "arc", "directional", "loop"],
-  size: [320, 132],
-  origin: [40, 70],
+  // the extra room on the left keeps the head glow and the burn from clipping as the round leaves the bore
+  size: [360, 132],
+  origin: [80, 70],
   duration: 0.8,
   loop: true,
   fps: 30,

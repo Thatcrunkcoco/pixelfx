@@ -51,7 +51,8 @@ export const act = {
 };
 
 export const create = chain([
-  { fx: muzzle, t: FIRE, until: FIRE + 0.45, x: MX, height: -MY },
+  // the flash sits a touch back of the bore so its bright core breaks out of the tube mouth, not beside it
+  { fx: muzzle, t: FIRE, until: FIRE + 0.45, x: MX - 6, height: -MY },
   // the tracer flies its own arc now (homing-missile style): pinned at the muzzle and handed the same rise,
   // gravity and run the move's flight is solved from, its compound laid on the path in its own space. The trail
   // is as long as the whole flight, so the compound always reaches back to the bore and the round reads as one
