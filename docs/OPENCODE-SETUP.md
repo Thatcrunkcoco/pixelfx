@@ -81,6 +81,12 @@ No API key, no MCP server, no account is involved anywhere in this repo's toolin
 The skill drives the loop the repo's tools exist for: **draft → render → look → refine**, with `render.mjs`,
 `inspect.mjs`, `act.mjs`, `check.mjs` and `preview.mjs`. See `docs/AUTHORING.md` for the effect contract.
 
+The loop is also machine-readable, which is what lets an agent work without reading every log line:
+`check.mjs`, `inspect.mjs`, `snapshot.mjs` and `report.mjs` share one verdict contract (`tools/lib/verdict.mjs`;
+`--json`, `--out`, `--strict`, stable finding codes with hints, exit 1 on a failure), and `npm run verify` runs all
+three and prints the verdict. `tests/baseline/snapshot.json` is the tracked per-frame hash baseline; regenerate it with
+`npm run snapshot -- --accept` after a change you meant.
+
 ---
 
 ## 4. The nine Sprite Fusion skills

@@ -195,10 +195,13 @@ Each lands as `src/fx/spritefusion/sf-<slug>.js`, generated from the published `
 ```bash
 node tools/new.mjs arcane/my-spell       # a working starting point (add --loop for a loop)
 node tools/render.mjs arcane/my-spell    # records/arcane/my-spell/contact.png: look at it
-node tools/check.mjs arcane/my-spell     # spills, seams, unseeded randomness, slow frames
+npm run verify -- arcane/my-spell        # check + motion + regression, as one verdict with hints
 ```
 
-Then go round: look at the contact sheet, fix the worst thing, render again. `--gif` and `--mp4` show the motion,
+Then go round: look at the contact sheet, fix the worst thing, render again. `npm run verify` ends with the effects
+worth looking at, so you look at those and not at everything (`--json` gives the same verdict as data).
+`node tools/snapshot.mjs` hashes every effect's frames against `tests/baseline/`, so a change to shared code says
+exactly which effects it moved. `--gif` and `--mp4` show the motion,
 `--all` shows every frame. `node tools/act.mjs arcane/my-spell` shows an act as consecutive 12 fps steps, because motion
 bugs don't show in samples. [docs/AUTHORING.md](docs/AUTHORING.md) has the contract, the drawing API and the quality
 bar. `node tools/serve.mjs` runs the gallery locally with your effects in it.

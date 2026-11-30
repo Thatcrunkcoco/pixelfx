@@ -116,6 +116,15 @@ Then:
    loop seams, unseeded randomness and slow frames, and in an act: keys out of order, unknown pose fields and hands
    that teleport. Fix until it passes clean. Delete the drafts you didn't keep.
 
+**Read the verdict, not the log.** `npm run verify [-- <id|glob>...]` runs check, snapshot and inspect together
+and ends with the answer: what failed, what it means (`-> the fix`), and the one command that shows the few
+effects worth looking at. Each finding carries a stable `code` (`outside-canvas`, `ends-dirty`, `loop-seam`,
+`motion-held`, …) with a hint, from `tools/lib/verdict.mjs`; add `--json` for the same result as data and
+`--out <dir>` to keep it. Look at renders only for the effects it names, so images stay for what eyes are for.
+
+If you change anything shared (`src/core/`), `npm run snapshot` says which effects' pixels moved: look at those
+first, and only `npm run snapshot -- --accept` when the change to each one was intended.
+
 What to look for, and the usual fix:
 
 | you see | fix |
