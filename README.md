@@ -57,6 +57,12 @@ the idea at library scale, with a skill to keep going.
 
 Every effect is a file in `src/fx/<category>/<name>.js`. The [catalog](docs/CATALOG.md) lists them all.
 
+## developing it with opencode.
+
+`docs/OPENCODE-SETUP.md` lists everything this repo is developed with outside of itself — the two OpenCode
+plugins, the global instructions, the `pixelfx` skill and the nine Sprite Fusion skills, `esbuild`, `ffmpeg` and
+ImageMagick — and the checklist to rebuild the same environment on another machine.
+
 ## use one.
 
 **In a browser game** (canvas, Phaser, PixiJS, Kaplay, three.js), use the code. No dependencies.

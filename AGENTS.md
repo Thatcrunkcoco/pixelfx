@@ -3,7 +3,8 @@
 pixelfx: code-driven pixel art effects (`src/fx/`), the core it draws with (`src/core/`), a
 gallery, and the Node tools in `tools/` that render, inspect, act out, compare and check
 effects. `docs/AUTHORING.md` is the reference for writing an effect; `skills/pixelfx/SKILL.md`
-is the workflow.
+is the workflow; `docs/OPENCODE-SETUP.md` lists every dependency, skill, plugin and config
+this repo is developed with, and how to rebuild the same OpenCode environment on another machine.
 
 ## Commands
 
