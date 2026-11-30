@@ -25,13 +25,18 @@ export function allIds(dir = FX_DIR) {
 
 /** Ids matching patterns: "fire/torch", "fire" (a category), "fire/*", "*torch*", or a file path. */
 export function resolveIds(patterns, dir = FX_DIR) {
-  const all = allIds(dir), out = new Set();
+  const all = allIds(dir), out = new Set(), missed = [];
   for (let p of patterns) {
     if (p.endsWith(".js")) p = relative(dir, p.startsWith("/") ? p : join(process.cwd(), p)).split(sep).join("/").replace(/\.js$/, "");
     const re = new RegExp("^" + p.split("*").map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*") + "$");
     const hits = all.filter((id) => id === p || id.startsWith(p + "/") || re.test(id));
-    if (!hits.length) console.error(`no effect matches ${p}`);
+    if (!hits.length) missed.push(p);
     hits.forEach((h) => out.add(h));
+  }
+  // A pattern that matches nothing is almost always a typo: checking an empty selection looks like a pass.
+  if (missed.length) {
+    console.error(`no effect matches ${missed.join(", ")} (node tools/list.mjs ${missed[0]} finds by name or tag)`);
+    process.exit(1);
   }
   return [...out];
 }
