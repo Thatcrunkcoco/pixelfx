@@ -4,8 +4,11 @@ Everything this repo needs to be developed with OpenCode (agents, skills, plugin
 machine and another session can rebuild the same setup. It is a snapshot: paths are absolute on the machine it was
 written on, and anything local to that machine is marked **change this**.
 
-Last verified: 2026-11-29, on a Linux workstation, OpenCode desktop with the in-app browser, model
-`deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1017`.
+Last verified: 2026-11-30, on a Linux workstation, **OpenCode 2.4.2** (`opencode --version`) with the in-app browser,
+model `deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1017`, `@opencode/plugin` 2.4.2.
+
+**OpenCode 2, not 1.** Plugin sources, the `plugins` config key and the plugin API are all V2. A V1 plugin (a function
+returning a hook object, importing `@opencode-ai/plugin`) does **not** run in V2; see §5.
 
 ---
 
@@ -18,9 +21,9 @@ Last verified: 2026-11-29, on a Linux workstation, OpenCode desktop with the in-
 | OpenCode config, plugins, global instructions | `~/.config/opencode/` | no, copy it |
 | The nine `spritefusion-*` skills | `~/.agents/skills/` | no, reinstall or copy |
 
-**Key fact:** only the repo and the `pixelfx` skill travel with a `git clone`. The OpenCode config, the two
-plugins, the global `AGENTS.md` and the nine Sprite Fusion skills live outside the repo and must be recreated or
-copied on a new machine. Section 6 is the checklist.
+**Key fact:** only the repo and the `pixelfx` skill travel with a `git clone`. The OpenCode config, the two plugins,
+the global `AGENTS.md` and the nine Sprite Fusion skills live outside the repo and must be recreated or copied on a
+new machine. Section 6 is the checklist.
 
 ---
 
@@ -48,25 +51,23 @@ There is **no bundler step for the library itself**: `src/` is ESM consumed dire
 | ImageMagick 7 (`magick`/`convert`) | decodes the Sprite Fusion site previews (`.webp`) for `compare-spritefusion.mjs`, and ad-hoc montages | `magick -version` |
 | `git` | the gallery's A/B baseline (`?against=<commit>`), and normal work | `git --version` |
 
-Python 3 with Pillow was used ad hoc this session to crop/assemble frames. Nothing in the repo needs it; it is only
-for throwaway inspection scripts. Optional.
-
 ### Network at build time (no keys, no accounts)
 
 - `tools/import-spritefusion.mjs` downloads `https://www.spritefusion.com/downloads/pixel-art-vfx/<slug>.zip` —
   25 unauthenticated ZIPs, each one MIT-licensed TypeScript file.
 - `tools/compare-spritefusion.mjs` downloads the same site's preview animations (`records/_sf/previews/*.webp`).
+- Installing the Sprite Fusion skills (§4) clones `https://github.com/Sprite-Fusion/spritefusion-skills`, also
+  unauthenticated.
 
-Both are plain HTTPS with no authentication. No API key, no MCP server, no account is involved anywhere in this
-repo's tooling.
+No API key, no MCP server, no account is involved anywhere in this repo's tooling.
 
 ---
 
 ## 3. The `pixelfx` skill
 
 - Source of truth: `skills/pixelfx/SKILL.md` (in this repo, MIT).
-- OpenCode finds it because it is reachable from `~/.config/opencode/skills/`. On this machine that is a copy in
-  the config dir; a symlink to the repo works the same way:
+- OpenCode finds it because it is reachable from `~/.config/opencode/skills/`. On this machine that is a symlink to
+  the repo, so edits need no copying (a copy works the same way):
 
   ```bash
   ln -sfn "$HOME/Projects/pixelfx/skills/pixelfx" "$HOME/.config/opencode/skills/pixelfx"
@@ -92,17 +93,35 @@ spritefusion-normal-maps       spritefusion-palettes        spritefusion-pixel-a
 spritefusion-pixel-vfx         spritefusion-style-consistency  spritefusion-unity
 ```
 
-They came from Sprite Fusion's skill package, installed with the `skills` CLI
-(`npx skills@latest add ...`). **Warning:** that CLI performs the install even when `--dry-run` is passed — the
-flag is ignored. Plan accordingly.
+Source: **`github.com/Sprite-Fusion/spritefusion-skills`** (MIT), linked from the footer of
+`https://www.spritefusion.com/` as "Agent skills". Installed with the `skills` CLI, which also records the commit it
+came from in `~/.agents/.skill-lock.json`:
 
-**Important distinction.** These skills are written around the **Sprite Fusion MCP server** (e.g.
-`spritefusion-pixel-vfx` says "Requires the Sprite Fusion MCP server" and calls `list_vfx` / `get_vfx`). This repo
-deliberately does **not** use that MCP: it is closed-source, all-or-nothing (19 tools, 5 of them paid), and needs an
-account. The free path is what `tools/import-spritefusion.mjs` does — download the same MIT effects as ZIPs and
-adapt them. Keep the skills for guidance and asset generation, but do not wire the MCP in to reach "free".
+```bash
+npx skills@latest add Sprite-Fusion/spritefusion-skills \
+  --skill spritefusion-8-directions --skill spritefusion-animation --skill spritefusion-godot \
+  --skill spritefusion-normal-maps --skill spritefusion-palettes --skill spritefusion-pixel-art \
+  --skill spritefusion-pixel-vfx --skill spritefusion-style-consistency --skill spritefusion-unity \
+  -g -a codex --copy -y
+```
 
-To rebuild on a new machine: reinstall with the `skills` CLI, or copy `~/.agents/skills/spritefusion-*` across.
+Why those flags:
+
+- **`-a codex`** is the agent whose global skills path is exactly `~/.agents/skills/`. `-a opencode` writes to
+  `~/.config/opencode/skills/`, and `-a '*'` would scatter copies into every agent on the machine.
+- **`--copy`** writes real files; the default is a symlink into the CLI's cache.
+- **No `--dry-run`.** The flag is accepted but the earlier version ignored it and installed anyway. Use
+  `--list` on the source to preview instead.
+- `-y` avoids prompts; the CLI only reads the local `~/.agents` lock and the source repo.
+
+**Important distinction.** These skills are written around the **Sprite Fusion MCP server** (`spritefusion-pixel-vfx`
+says "Requires the Sprite Fusion MCP server" and calls `list_vfx` / `get_vfx`; the generator skills call
+`generate_sprites` and friends). This repo deliberately does **not** wire that MCP in: it is closed-source, needs a
+Sprite Fusion account and OAuth login, and the VFX tools are part of a paid product. Expect the skills to read as
+"connect it first" when a request lands on them. The free path is what `tools/import-spritefusion.mjs` does — download
+the same MIT effects as ZIPs and adapt them — and what the `pixelfx` skill does for actually making effects.
+
+To rebuild on a new machine: run the command above, or copy `~/.agents/skills/spritefusion-*` across.
 
 ---
 
@@ -110,94 +129,145 @@ To rebuild on a new machine: reinstall with the `skills` CLI, or copy `~/.agents
 
 ### `~/.config/opencode/opencode.jsonc`
 
-```json
+```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugins": [
-    "/home/mjp/.config/opencode/plugins/image-guard",
-    "/home/mjp/.config/opencode/plugins/media-guard"
-  ]
+
+  // image-limit and media-guard are auto-discovered from ~/.config/opencode/plugins/.
+  "permissions": [
+    { "action": "read", "resource": "*", "effect": "allow" },
+    { "action": "edit", "resource": "*", "effect": "ask" },
+    { "action": "execute", "resource": "*", "effect": "allow" },
+    { "action": "glob", "resource": "*", "effect": "allow" },
+    { "action": "grep", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "subagent", "resource": "*", "effect": "ask" },
+    { "action": "question", "resource": "*", "effect": "allow" },
+    { "action": "webfetch", "resource": "*", "effect": "ask" },
+    { "action": "websearch", "resource": "*", "effect": "ask" },
+    { "action": "external_directory", "resource": "*", "effect": "ask" }
+  ],
+  "mcp": {
+    "servers": {
+      "dc": { "type": "local", "command": ["npx", "-y", "@wonderwhy-er/desktop-commander@latest"] }
+    }
+  }
 }
 ```
 
-**Change this:** the plugin paths are absolute. They must point at where the plugins live on the new machine
-(e.g. `~/.config/opencode/plugins/...`). A wrong path is silent — the plugin simply does not load.
+Notes:
+
+- `permissions`, not `permission`, in V2; the last matching rule wins. `execute` (Code Mode) must be allowed
+  explicitly or the nested tools are missing from the catalog and `tools["shell"]` reports "Unknown tool".
+- Local plugin directories under `plugins/` load without a `plugins` entry. If you add explicit entries, they must
+  name **directories**; a path to a single `.ts` file is skipped silently.
+- `dc` is Desktop Commander, an MCP server used for shell/file tools; it needs no key.
 
 ### `~/.config/opencode/package.json`
 
 ```json
-{ "dependencies": { "@opencode/plugin": "^2.4.1" } }
+{
+  "dependencies": {
+    "@opencode-ai/plugin": "1.18.23",
+    "@opencode/plugin": "2.4.2"
+  }
+}
 ```
 
-The plugins are TypeScript source and import `@opencode/plugin`; run `npm install` **in `~/.config/opencode`**
-before OpenCode loads them. There is no build step: OpenCode loads the `.ts` files directly.
+- `@opencode/plugin` (2.4.x) is the **V2** package and what `media-guard` imports. OpenCode also serves it at runtime,
+  but installing it here gives the local plugin the same import path.
+- `@opencode-ai/plugin` (1.18.x) stays because `image-limit` is a V1-style source that does not import either package;
+  it is kept only so nothing else that expected it breaks.
+- Run `npm install` **in `~/.config/opencode`**. There is no build step: OpenCode loads the `.ts` directly.
 
-### `image-guard` (`~/.config/opencode/plugins/image-guard/`)
+### `image-limit` (`~/.config/opencode/plugins/image-limit/`)
 
-Every image in a session's history is re-sent on every request, and providers cap images per request (opencode-go
-30, Mistral 20, Azure/Anthropic 50, some vLLM 4). Past the cap every turn fails, including `/compact`. The plugin
-keeps the newest images in the **outgoing request** and turns older ones into text markers. Session history on disk
-and the images in the UI are untouched.
+Every image in a session's history is re-sent on every request, and providers cap images per request (opencode-go 20,
+Mistral 20, Azure/Anthropic 50, some vLLM 4; DeepInfra 20). Past the cap every turn fails. This plugin trims the
+**oldest** image parts from the outgoing request until it fits, by provider (its source shows the V1/`session.hook`
+shape that OpenCode 2 loads). Session history on disk and the images in the UI are untouched.
 
-- Hooks: `context`, `compaction`, `generate` (so `/compact` can recover a session that is already over the cap).
-- Options: `maxImages` (default `20`), `providerID` (default `false` = every provider), `debug` (default `false`).
-- `simulate.mjs` next to it is a test harness for the pruning logic.
+- Config: `IMAGE_LIMITS` table inside `index.ts` (provider, or `provider/model`, else 20).
+- Verified: it loads on OpenCode 2.4.2 and is listed as active by `opencode api get /api/plugin`.
 
-This is why the global `AGENTS.md` treats 20 images as the working budget — see below.
+### `media-guard` (`~/.config/opencode/plugins/media-guard/`, V2)
 
-### `media-guard` (`~/.config/opencode/plugins/media-guard/`)
+DeepInfra (and other OpenAI-compatible endpoints) return HTTP 415 "Unsupported media type" for media they reject, and
+because every turn resends history, one such part soft-locks the session. `media-guard` registers `ctx.session.hook`
+for **`context`, `compaction` and `generate`** and replaces a stored image part whose type is not accepted with a text
+note naming the file and its type, so the model converts it and reads again.
 
-Rewrites media types the provider rejects out of the outgoing request only. DeepInfra returns HTTP 415
-"Unsupported media type" for e.g. an `image/gif` tool result, and one such result soft-locks the session forever.
+- Options (object form in `plugins`): `mimes` (default `["image/png","image/jpeg"]`), `debug` (default `false`).
+- Every rewrite writes one `[media-guard] …` line to the server log, even without `debug`.
+- Measured on 2.4.2: store-backed sessions (the desktop app) hold images as `{ type: "file", uri, mime, name }` inside
+  a tool result; JSON-style sessions (`opencode run`) get a text placeholder instead. Outgoing bodies always say
+  `image/png` for images on this model, so the stored part, not the request body, is the only place the real type is
+  visible. That is why the plugin works on messages and not on the wire.
 
-- Options: `mimes` (default `["image/png", "image/jpeg"]`; anything else is replaced by a text marker naming the
-  file so the model can convert and re-read), `debug` (default `false`).
+### V1 plugins do not run here
+
+A V1 plugin (`export const X = async () => ({ "chat.params": … })` or `{ "experimental.chat.messages.transform": … }`)
+is silently inert in V2. Its hooks map as follows (from OpenCode's V1 → V2 migration guide):
+
+| V1 hook | V2 replacement |
+| --- | --- |
+| `experimental.chat.messages.transform` | `ctx.session.hook("context", …)`, edit `event.messages` |
+| `experimental.session.compacting` | `ctx.session.hook("compaction", …)` (also `"generate"`, `"title"`) |
+| `chat.params` / `chat.headers` | `ctx.session.hook("context")` options / `"model.request"` headers |
+| `chat.message` | `ctx.session.hook("prompt", …)` |
+| `tool.execute.before/after` | `ctx.tool.hook("execute.before"/"execute.after", …)` |
 
 ### `~/.config/opencode/AGENTS.md` (global instructions)
 
-Governs every session in every project. In full:
+Governs every session in every project:
 
-- **Images are a budget.** Treat 20 images in history as the ceiling. Look once per image, never re-read the same
-  render, prefer one montage or contact sheet over N reads, and make verification scripts **print text**
-  (pass/fail, measurements, pixel diffs) so the image is only looked at when the numbers are ambiguous or the task
-  is visual by nature. When iterating, overwrite the same render rather than adding one per round. Never rely on
-  `image-guard` to rescue a session; it only rebalances the outgoing request.
+- **Images are a budget.** 20 images in history is the ceiling; `image-limit` and `media-guard` are guard rails, not
+  permission to spend looks. Make verification scripts print text (pass/fail, measurements, pixel diffs), look at the
+  image only when the numbers are ambiguous, overwrite the same render while iterating, and when a request fails with
+  `Too many images in request: N > cap`, say so and ask before purging; `/compact` alone does not fix it.
 - **General.** Prefer small, verifiable steps and check output before claiming success; keep unrelated files
   untouched; match the surrounding code's style.
 
-Repo-level instructions in `AGENTS.md` (this repo) add the commands, the image budget restated for the
-render-look-fix loop, and the conventions for `src/fx/spritefusion/sf-*.js` (generated, never hand-edited).
+Repo-level instructions in `AGENTS.md` (this repo) add the commands, the image budget restated for the render-look-fix
+loop, and the conventions for `src/fx/spritefusion/sf-*.js` (generated, never hand-edited).
 
 ---
 
 ## 6. Rebuilding this environment on a new machine
 
-1. **Node ≥ 18**, `ffmpeg`, ImageMagick 7, `git`.
+1. **Node ≥ 18**, `ffmpeg`, ImageMagick 7, `git`, and **OpenCode 2.x** (`opencode --version`).
 2. `git clone` this repo; `npm install` in it; `npm run check` — expect
-   `275 effects: 275 pass, 0 fail`.
-3. `npm install` in `~/.config/opencode` (for `@opencode/plugin`).
-4. Copy `opencode.jsonc`, `package.json`, `AGENTS.md` and `plugins/` into `~/.config/opencode/`, then **fix the two
-   plugin paths** in `opencode.jsonc`.
+   `275 effects: 275 pass, 0 fail` (27 carry warnings).
+3. Install the V2 plugin package: `npm install` in `~/.config/opencode` after writing the `package.json` above.
+4. Copy `opencode.jsonc`, `package.json`, `AGENTS.md`, `config.json` and `plugins/` into `~/.config/opencode/`.
+   No plugin paths need editing: `plugins/` is auto-discovered.
 5. Link the skill: `ln -sfn <repo>/skills/pixelfx ~/.config/opencode/skills/pixelfx`.
-6. Reinstall or copy the nine `spritefusion-*` skills into `~/.agents/skills/`.
-7. Verify: `node tools/preview.mjs` (builds `pixelfx-preview.html`; prints a src hash), and in a fresh session,
-   ask the agent to list its skills — `pixelfx` and the nine Sprite Fusion skills should appear.
+6. Install the nine Sprite Fusion skills (§4, one command).
+7. Verify, in this order:
+   - `opencode api get /api/plugin` lists `image-limit` and `media-guard` as **active** (not `failed`);
+   - `opencode run -m … "reply ok"` succeeds (plugins load, no import errors in the log);
+   - a fresh session lists its skills: `pixelfx` and the nine `spritefusion-*`;
+   - `node tools/preview.mjs` prints the `src` hash.
 8. Optional but useful: `node tools/compare-spritefusion.mjs` to confirm the Sprite Fusion downloads still work.
 
 ---
 
 ## 7. Troubleshooting notes earned on this repo
 
-These cost the most time in the session that produced the grenade launcher; they are not obvious from the code.
-
 - **A glow bigger than its effect's canvas becomes a hard rectangle.** `p.glow(x, y, r, …)` is clipped to the
   effect's own frame; a 30 px glow at `origin: [44, 66]` on a `96×72` canvas shows a straight edge and reads as a
   detached box. Give the effect room, as `projectiles/muzzle-pistol.js` now does (`160×130`).
 - **A scrubbed gallery frame must equal a ticked one.** `gallery/app.js` replays a one-shot in a single
-  `act.update(t)` when you scrub. `core/act.js` now sub-ticks big steps and the wind-up crossing (≤ 1/60 s), because
-  a chain cue born inside one huge step skips its own first update and the frame looks nothing like playback.
+  `act.update(t)` when you scrub. `core/act.js` sub-ticks big steps and the wind-up crossing (≤ 1/60 s), because a
+  chain cue born inside one huge step skips its own first update and the frame looks nothing like playback.
 - **Gallery previews are a snapshot.** `pixelfx-preview.html` is built from `src/` at build time; the build stamp
   (`window.PIXELFX_BUILD.hash`) is the only reliable way to tell whether a tab is showing the current code. Re-run
   `node tools/preview.mjs` after every edit.
 - **Measure, don't eyeball.** The muzzle bore, smear paths and glow extents that mattered here were all found by
   printing pixel runs from the render buffers, not by looking at a screenshot.
+- **A plugin that "does nothing" is the normal failure.** A wrong path, a V1 hook name, or a plugin that only logs to
+  the server log all look the same from a session. Check `opencode api get /api/plugin` for `state.status`, and grep
+  `~/.local/share/opencode/log/opencode.log` for the plugin id.
+- **`opencode run` is not the desktop app's server.** It reuses the background service, so `OPENCODE_CONFIG_CONTENT`
+  merges in but a project `opencode.json` does not override providers. Test plugin changes with `--standalone` and
+  the same `-m` model you actually use.
