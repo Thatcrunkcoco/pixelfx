@@ -30,29 +30,29 @@ the idea at library scale, with a skill to keep going.
 <!-- catalog -->
 | category | effects | some of them |
 |---|---|---|
-| **moves** | 14 | arrow shot, card throw, dash strike, earth stomp, fireball throw, grenade launcher… |
+| **moves** | 14 | arrow shot, card throw, dash strike, earth stomp, fireball throw, grenade launcher... |
 | **movement** | 2 | boogie woogie, slide |
-| **fire** | 12 | brazier, campfire, candle, fire breath, fire ring, fire tornado… |
-| **explosions** | 12 | barrel explosion, big explosion, cartoon pow, dirt explosion, firework burst, firework rocket… |
-| **water** | 12 | bubbles, drip, fountain, geyser, rain splash, ripples… |
-| **ice** | 10 | blizzard vortex, freeze, frost breath, frost nova, ice crystal, ice lance… |
-| **lightning** | 11 | ball lightning, chain lightning, charge up, electrified, lightning strike, plasma ball… |
-| **sci-fi** | 12 | emp blast, energy core, force field, glitch, hologram, jetpack… |
-| **melee** | 12 | claw swipe, dagger flurry, double slash, hammer smash, heavy cleave, scythe reap… |
-| **impacts** | 11 | blunt hit, bullet impact, critical hit, ground slam, heavy landing, hit flash… |
-| **projectiles** | 15 | arc tracer, arrow, bullet tracer, cannon shot, energy disc, signal flare… |
-| **spawn & death** | 10 | coin drop, disintegrate, dissolve burn, egg hatch, poof, respawn beam… |
-| **arcane** | 12 | arcane beam, arcane missiles, arcane orb, blink in, blink out, magic circle cast… |
-| **holy** | 10 | blessing, divine shield, feather burst, halo, heal, healing ring… |
-| **shadow** | 12 | black hole, curse, dark explosion, eclipse, grasping hands, hex sigil… |
-| **status** | 13 | bleeding, burning, charmed, confused, cursed, frozen… |
-| **nature** | 13 | acid splash, boulder, earth spike, healing bloom, leaf storm, poison cloud… |
-| **weather** | 12 | aurora, blizzard, cherry blossoms, clouds, falling leaves, fireflies… |
-| **ui** | 12 | achievement, coin collect, combo counter, confetti, countdown, crit number… |
-| **pickups** | 11 | chest open, coin spin, collect burst, crystal shard, gem spin, heart pickup… |
-| **transitions** | 10 | blinds, burn away, crt off, diamond wipe, glitch wipe, iris… |
-| **critters** | 12 | bat, bird, butterfly, eyeball, fish school, flying skull… |
-| **sprite fusion** | 25 | black hole, blood, bubbles, embers, energy, explosion… |
+| **fire** | 12 | brazier, campfire, candle, fire breath, fire ring, fire tornado... |
+| **explosions** | 12 | barrel explosion, big explosion, cartoon pow, dirt explosion, firework burst, firework rocket... |
+| **water** | 12 | bubbles, drip, fountain, geyser, rain splash, ripples... |
+| **ice** | 10 | blizzard vortex, freeze, frost breath, frost nova, ice crystal, ice lance... |
+| **lightning** | 11 | ball lightning, chain lightning, charge up, electrified, lightning strike, plasma ball... |
+| **sci-fi** | 12 | emp blast, energy core, force field, glitch, hologram, jetpack... |
+| **melee** | 12 | claw swipe, dagger flurry, double slash, hammer smash, heavy cleave, scythe reap... |
+| **impacts** | 11 | blunt hit, bullet impact, critical hit, ground slam, heavy landing, hit flash... |
+| **projectiles** | 15 | arc tracer, arrow, bullet tracer, cannon shot, energy disc, signal flare... |
+| **spawn & death** | 10 | coin drop, disintegrate, dissolve burn, egg hatch, poof, respawn beam... |
+| **arcane** | 12 | arcane beam, arcane missiles, arcane orb, blink in, blink out, magic circle cast... |
+| **holy** | 10 | blessing, divine shield, feather burst, halo, heal, healing ring... |
+| **shadow** | 12 | black hole, curse, dark explosion, eclipse, grasping hands, hex sigil... |
+| **status** | 13 | bleeding, burning, charmed, confused, cursed, frozen... |
+| **nature** | 13 | acid splash, boulder, earth spike, healing bloom, leaf storm, poison cloud... |
+| **weather** | 12 | aurora, blizzard, cherry blossoms, clouds, falling leaves, fireflies... |
+| **ui** | 12 | achievement, coin collect, combo counter, confetti, countdown, crit number... |
+| **pickups** | 11 | chest open, coin spin, collect burst, crystal shard, gem spin, heart pickup... |
+| **transitions** | 10 | blinds, burn away, crt off, diamond wipe, glitch wipe, iris... |
+| **critters** | 12 | bat, bird, butterfly, eyeball, fish school, flying skull... |
+| **sprite fusion** | 25 | black hole, blood, bubbles, embers, energy, explosion... |
 <!-- /catalog -->
 
 Every effect is a file in `src/fx/<category>/<name>.js`. The [catalog](docs/CATALOG.md) lists them all.
@@ -62,6 +62,19 @@ Every effect is a file in `src/fx/<category>/<name>.js`. The [catalog](docs/CATA
 `docs/OPENCODE-SETUP.md` lists everything this repo is developed with outside of itself — the two OpenCode
 plugins, the global instructions, the `pixelfx` skill and the nine Sprite Fusion skills, `esbuild`, `ffmpeg` and
 ImageMagick — and the checklist to rebuild the same environment on another machine.
+
+## work on it.
+
+```bash
+git clone https://github.com/patch-gg/pixelfx && cd pixelfx
+npm install                            # one devDependency: esbuild
+node tools/render.mjs fire/torch       # records/fire/torch/contact.png: your first effect
+npm run verify -- fire/torch           # check, motion and regression, as one verdict
+```
+
+Node 18 or newer and git are all most tools need; `ffmpeg` (GIF/MP4) and ImageMagick (image decoding) are
+optional. Windows, macOS and Linux work the same: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) has the one-line
+install for each and what each tool is for.
 
 ## use one.
 
