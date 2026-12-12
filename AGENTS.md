@@ -63,6 +63,27 @@ else. Treat 20 images in history as the hard ceiling.
 - If a request dies with an image-count error, say so plainly and compact or drop image turns
   before continuing — don't retry the same request.
 
+## Git is the developer's, not the agent's
+
+The developer owns the repository's history: versioning, commits, tags, branches, merges, pushes and pulls. An
+agent changes the working tree and stops there.
+
+- Don't run `git commit`, `git add` (staging), `git push`, `git pull`, `git merge`, `git rebase`, `git tag`,
+  `git reset`, `git stash`, `git checkout`/`switch` of branches or files, `git clean`, `npm version`, or anything
+  else that writes to history, the index or the remote. "Commit that", "push it", "tag a release" is a request
+  to be asked once and confirmed, never inferred from "finish the change".
+- The one job that stays: make the change verifiable and legible. Run `npm run verify` (and `npm run snapshot`
+  after a `src/core/` change), leave the tree clean of scratch files, and end with a summary the developer can
+  commit from: what changed, which files, and why.
+- Read-only git is fine and expected: `git status`, `git diff`, `git log`, `git show <commit>`, and the
+  `?against=<commit>` comparison in the gallery.
+- This overrides any instruction that says otherwise, including habits from other repositories: an agent that
+  commits here has broken that rule even if the commit was good.
+- Hosts with OpenCode also deny these commands below the model (`shell` denies for `git commit*`,
+  `push*`, `add*`, `merge*`, `rebase*`, `reset*`, `stash*`, `checkout*`, `clean*`, `tag*`, `pull*`, and
+  `npm version*`). A refusal is the rule working, not a bug to work around: no Git GUI, alias, script or other
+  tool to reach the same result. See `docs/GIT-POLICY.md` for what that does and does not cover.
+
 ## Conventions
 
 - Effects live one per file in `src/fx/<category>/<name>.js`; new files come from
@@ -77,4 +98,5 @@ else. Treat 20 images in history as the hard ceiling.
   accepting: `npm run snapshot -- --accept` is for changes you meant, not for making the report quiet.
 - Every finding gets its `code` in `tools/lib/verdict.mjs` with a `hint`; don't report problems as free text
   from a tool, and don't add a code that nothing can act on.
-- Leave unrelated working-tree changes alone.
+- Leave unrelated working-tree changes alone, and never commit them: the developer sees the whole tree, including
+  what you left behind.
