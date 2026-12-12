@@ -16,6 +16,7 @@ import * as moves_rocket_launcher from "./moves/rocket-launcher.js";
 import * as moves_sword_combo from "./moves/sword-combo.js";
 import * as movement_boogie_woogie from "./movement/boogie-woogie.js";
 import * as movement_slide from "./movement/slide.js";
+import * as movement_walk from "./movement/walk.js";
 import * as fire_brazier from "./fire/brazier.js";
 import * as fire_campfire from "./fire/campfire.js";
 import * as fire_candle from "./fire/candle.js";
@@ -295,6 +296,7 @@ export const effects = {
   "moves/sword-combo": moves_sword_combo,
   "movement/boogie-woogie": movement_boogie_woogie,
   "movement/slide": movement_slide,
+  "movement/walk": movement_walk,
   "fire/brazier": fire_brazier,
   "fire/campfire": fire_campfire,
   "fire/candle": fire_candle,
