@@ -76,6 +76,18 @@ Node 18 or newer and git are all most tools need; `ffmpeg` (GIF/MP4) and ImageMa
 optional. Windows, macOS and Linux work the same: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) has the one-line
 install for each and what each tool is for.
 
+### with an agent.
+
+The OpenCode setup this repo is developed with (permissions, two image plugins, the skills) is versioned in
+[`agent/`](agent/README.md). One command installs it:
+
+```bash
+node tools/setup-agent.mjs             # about ten seconds; --dry-run to see the steps first
+```
+
+It needs OpenCode 2.x and leaves your provider key alone (`opencode auth login`). What it does and what it
+refuses to do: [docs/OPENCODE-SETUP.md](docs/OPENCODE-SETUP.md).
+
 ## use one.
 
 **In a browser game** (canvas, Phaser, PixiJS, Kaplay, three.js), use the code. No dependencies.

@@ -10,7 +10,7 @@
 
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 
 const WIN = process.platform === "win32";
 
@@ -30,6 +30,11 @@ export const INSTALL = {
     win32: "winget install --id Git.Git",
     darwin: "xcode-select --install  (or brew install git)",
     linux: "sudo apt install git",
+  },
+  opencode: {
+    win32: "npm install -g opencode-ai  (or see opencode.ai/docs/install)",
+    darwin: "brew install sst/tap/opencode  (or curl -fsSL https://opencode.ai/install | bash)",
+    linux: "curl -fsSL https://opencode.ai/install | bash",
   },
 };
 
@@ -79,3 +84,28 @@ export function openFile(file) {
 
 /** A path under the OS temp root. */
 export const scratch = (...parts) => join(tmpdir(), ...parts);
+
+/**
+ * The OpenCode config directory, where the agent layer is installed.
+ * OPENCODE_CONFIG_DIR wins, so a test can install into a throwaway directory instead of the real one.
+ */
+export function opencodeConfigDir() {
+  if (process.env.OPENCODE_CONFIG_DIR) return process.env.OPENCODE_CONFIG_DIR;
+  if (WIN) return join(process.env.APPDATA ?? join(homedir(), "AppData", "Roaming"), "opencode");
+  return join(homedir(), ".config", "opencode");
+}
+
+/** The shared, cross-agent skills directory (`~/.agents/skills`), which OpenCode reads as well. */
+export const sharedSkillsDir = () => join(homedir(), ".agents", "skills");
+
+/** OpenCode's version as { text, major }, or null when it is not installed. */
+export function opencodeVersion() {
+  if (!has("opencode")) return null;
+  const r = spawnSync("opencode", ["--version"], { encoding: "utf8", windowsHide: true, shell: WIN });
+  const out = `${r.stdout ?? ""}${r.stderr ?? ""}`.trim();
+  if (!out) return null;
+  // The line may be "2.5.0", "v2.5.0" or "opencode v2.5.0": take the first version-looking token.
+  const match = out.match(/v?(\d+)\.(\d+)\.(\d+)/i);
+  if (!match) return { text: out.split("\n")[0], major: 0 };
+  return { text: match[0].replace(/^v/i, ""), major: Number.parseInt(match[1], 10) };
+}

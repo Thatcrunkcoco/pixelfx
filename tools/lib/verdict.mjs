@@ -81,6 +81,9 @@ export const CODES = {
   // --- snapshot
   "snapshot-missing": { fail: false, hint: "no baseline yet: run npm run snapshot -- --accept" },
   "snapshot-changed": { fail: true, hint: "frames differ from the baseline: look with inspect.mjs, then accept if intended" },
+  // --- setup-agent
+  "setup-step": { fail: true, hint: "fix the cause of this step, then run node tools/setup-agent.mjs again" },
+  "setup-pending": { fail: false, hint: "a dry run changes nothing: run setup-agent without --dry-run to apply" },
 };
 
 export function note(code, message, extra = {}) {
@@ -116,15 +119,19 @@ export function engine() {
 }
 
 /** Shared flag parsing: --key value, --flag, everything without -- is an id. */
-export function parseFlags(argv, { shorthands = {} } = {}) {
+export function parseFlags(argv, { shorthands = {}, booleans = [] } = {}) {
   const ids = [], flags = {};
+  const isBoolean = new Set(["json", "quiet", "strict", "gif", "sheet", "accept", "force", "dry-run", "no-verify", "help", "mp4", "json-summary", ...booleans]);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (!a.startsWith("--")) { ids.push(a); continue; }
     const at = a.indexOf("="), key = a.slice(2, at > 0 ? at : undefined), inline = at > 0 ? a.slice(at + 1) : undefined;
     const name = shorthands[key] ?? key;
     const next = argv[i + 1];
+    // A flag that never takes a value must not swallow the id after it: `--quiet fire/torch` is a flag and
+    // an id, not "--quiet=fire/torch". Taking the value is right for --out, --zoom, --opts and their kind.
     if (inline !== undefined) flags[name] = inline;
+    else if (isBoolean.has(name)) flags[name] = true;
     else if (next !== undefined && !next.startsWith("--")) (flags[name] = next), i++;
     else flags[name] = true;
   }

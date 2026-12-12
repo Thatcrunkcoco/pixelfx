@@ -13,6 +13,12 @@ Verified on: Linux (2026-11-30) and Windows (2026-12-12).
 | **Node 18+** (verified on 26) | every tool; `package.json` → `engines` | `node -v` |
 | **git** | the gallery's A/B baseline (`?against=<commit>`), `preview.mjs`, normal work | `git --version` |
 | **npm** | `npm install` (esbuild), `npm run …` | `npm -v` |
+| **OpenCode 2.x** | the agent layer (`agent/`): skills, plugins, permissions | `opencode --version` |
+
+OpenCode is required only if an agent will work on this repo; the library, the tools and every command in
+the README run without it. **It must be 2.x**: the plugin API and the permission names in `agent/` are V2,
+and `node tools/setup-agent.mjs` refuses a V1 install rather than producing a setup that silently does
+nothing.
 
 Install:
 
@@ -20,13 +26,16 @@ Install:
 # Windows (PowerShell). winget is built into Windows 11 and recent 10.
 winget install --id OpenDevs.Node        # or nodejs.org's installer
 winget install --id Git.Git
+npm install -g opencode-ai               # or see opencode.ai/docs/install
 ```
 
 ```bash
 # macOS
 brew install node git
-# Debian/Ubuntu
+brew install sst/tap/opencode            # or: curl -fsSL https://opencode.ai/install | bash
+# Debian/Ubuntu (or CachyOS/Arch: pacman -S nodejs npm git)
 sudo apt install nodejs npm git
+curl -fsSL https://opencode.ai/install | bash
 ```
 
 After a `winget` install, **open a new terminal**: PATH is read when the shell starts, so the old one cannot see
@@ -59,7 +68,19 @@ node -e "import('./tools/lib/os.mjs').then(o=>console.log({ffmpeg:o.has('ffmpeg'
 
 **Not needed on any OS:** `unzip` (the Sprite Fusion import reads ZIPs in Node), a TypeScript compiler,
 Python, ImageMagick's `convert` specifically, a POSIX shell. `npm run verify` and the tools run the same from
-PowerShell, cmd, bash or zsh.
+PowerShell, cmd, bash or zsh. (The old `mcp/pysh.py` shell server, the only Python here, is gone.)
+
+## The agent layer
+
+If OpenCode will develop this repo, one command installs the rest (plugins, permissions, skills, packages):
+
+```bash
+node tools/setup-agent.mjs --dry-run   # what it would do
+node tools/setup-agent.mjs             # do it; about ten seconds
+```
+
+It needs OpenCode 2.x and will refuse a V1 one. `docs/OPENCODE-SETUP.md` explains what it installs and what
+it deliberately leaves to you (`opencode auth login`: the key never goes in the repo).
 
 ## The clone
 
@@ -67,9 +88,12 @@ PowerShell, cmd, bash or zsh.
 git clone <this repo> && cd pixelfx
 npm install
 node tools/render.mjs fire/torch     # records/fire/torch/contact.png
-node tools/check.mjs                 # 275 effects: 275 pass, 0 fail
+node tools/check.mjs                 # 275 effects: 248 pass, 0 fail, 27 with warnings
 npm run verify -- fire/torch         # a few seconds for one effect
 ```
+
+An id can come before or after its flags (`node tools/check.mjs --quiet fire/torch` is one effect, not the
+whole library).
 
 `.gitattributes` pins text files to LF. On Windows, leave `core.autocrlf` as it is: the attribute wins, and the
 snapshot baseline (`tests/baseline/snapshot.json`) only stays comparable because of it.
@@ -86,4 +110,6 @@ Only the agent environment has per-OS paths; the repo does not.
 | Temp verdicts (`--out`) | `$TMPDIR` | `$TMPDIR` | `%TEMP%` |
 
 `tools/lib/os.mjs` is where the tools resolve those differences (tool lookup, the file opener, the temp
-directory). A missing tool there names the install command for your OS instead of failing with `ENOENT`.
+directory, the OpenCode config directory, and the OpenCode version). A missing tool there names the install
+command for your OS instead of failing with `ENOENT`. `node tools/setup-agent.mjs` uses the same table, so
+the config directory is `%APPDATA%\opencode` on Windows without any edit; `OPENCODE_CONFIG_DIR` overrides it.
