@@ -14,6 +14,7 @@
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
+import { command } from "./lib/os.mjs";
 import { ROOT, loadEffect, renderFrames, save } from "./lib/fxlib.mjs";
 import { encodePNG } from "./lib/png.mjs";
 import { createFrame, clearFrame, createFx, backdrop, composite } from "../src/core/index.js";
@@ -35,23 +36,22 @@ const PREVIEW_NAMES = {
 
 const CELL = 160, PAD = 4;
 
-function tool(...cmds) {
-  for (const c of cmds) {
-    try { execFileSync(c[0], c.slice(1), { stdio: "ignore" }); return true; } catch {}
-  }
+/** Runs a tool that may not be installed; false rather than throwing. */
+function tryTool(candidates, args) {
+  try { execFileSync(command(candidates), args, { stdio: "ignore", windowsHide: true }); return true; } catch {}
   return false;
 }
 
-/** Decode an image file to RGBA { w, h, data } using ffmpeg or ImageMagick. */
+/** Decode an image file to RGBA { w, h, data } using ffmpeg, or ImageMagick 7 (magick) or 6 (convert). */
 function decode(file, w, h) {
   const out = join(OUT, ".tmp.png");
-  const ff = tool(
-    ["ffmpeg", "-y", "-loglevel", "error", "-i", file, "-vframes", "1", "-vf", `scale=${w}:${h}:force_original_aspect_ratio=decrease,pad=${w}:${h}:(ow-iw)/2:(oh-ih)/2:color=0x141420`, out],
-  );
-  if (!ff && !tool(["convert", `${file}[0]`, "-resize", `${w}x${h}`, "-background", "#141420", "-gravity", "center", "-extent", `${w}x${h}`, out])) return null;
+  const padded = `scale=${w}:${h}:force_original_aspect_ratio=decrease,pad=${w}:${h}:(ow-iw)/2:(oh-ih)/2:color=0x141420`;
+  const ff = tryTool(["ffmpeg"], ["-y", "-loglevel", "error", "-i", file, "-vframes", "1", "-vf", padded, out]);
+  const im = !ff && tryTool(["magick", "convert"], [`${file}[0]`, "-resize", `${w}x${h}`, "-background", "#141420", "-gravity", "center", "-extent", `${w}x${h}`, out]);
+  if (!ff && !im) return null;
   try {
     // ffmpeg writes raw RGBA, which needs no PNG decoder
-    execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", out, "-f", "rawvideo", "-pix_fmt", "rgba", join(OUT, ".tmp.rgba")]);
+    execFileSync(command("ffmpeg"), ["-y", "-loglevel", "error", "-i", out, "-f", "rawvideo", "-pix_fmt", "rgba", join(OUT, ".tmp.rgba")], { windowsHide: true });
     const data = readFileSync(join(OUT, ".tmp.rgba"));
     return { w, h, data };
   } catch { return null; }

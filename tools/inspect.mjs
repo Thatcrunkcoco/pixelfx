@@ -15,7 +15,7 @@
 // Verdict: --json (the motion numbers as tools/lib/verdict.mjs, no images) --out is the strip directory
 //          unless it ends in .json; --strict makes held/jump notes fail.
 
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { ROOT, resolveIds, loadEffect, renderFrames, canvas, save } from "./lib/fxlib.mjs";
 import { note, parseFlags, statusOf, finish } from "./lib/verdict.mjs";
 
@@ -127,7 +127,7 @@ for (const id of resolveIds(ids.length ? ids : ["*"])) {
     img.text(`${id}  ${n}f @${fps}  ${fx.meta.loop ? "loop" : "one-shot"}  ${k}x  ${bw}x${bh}px`, pad, 7, 2);
     for (let i = 0; i < n; i++) {
       const x = pad + (i % cols) * (cw + pad), y = head + Math.floor(i / cols) * (ch + label + pad);
-      const tag = i === 0 || !d[i].changed ? `${i}` : `${i} ·${d[i].changed}`;
+      const tag = i === 0 || !d[i].changed ? `${i}` : `${i} .${d[i].changed}`;
       img.text(tag, x, y, 1, [150, 150, 175]);
       for (let yy = 0; yy < ch; yy++)
         for (let xx = 0; xx < cw; xx++) {
@@ -191,7 +191,7 @@ for (const id of resolveIds(ids.length ? ids : ["*"])) {
   head.paste(bars.data, bars.w, bars.h, 0, 30);
   made.push(save(join(dir, "timing.png"), head.png()));
 
-  console.log(`${id}  ${n} frames, ${fx.meta.loop ? "loop" : "one-shot"}  ->  ${made.map((m) => m.replace(join(ROOT, "records") + "/", "")).join("  ")}`);
+  console.log(`${id}  ${n} frames, ${fx.meta.loop ? "loop" : "one-shot"}  ->  ${made.map((m) => relative(join(ROOT, "records"), m)).join("  ")}`);
   console.log(`      change per frame: median ${record.metrics.median}, peak ${record.metrics.peak}${record.metrics.seam !== undefined ? `, seam ${record.metrics.seam} (typical step ${typical})` : ""}`);
   for (const f of notes) console.log(`      ${f.message}`);
   effects.push(record);

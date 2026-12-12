@@ -8,7 +8,7 @@
 
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-import { spawnSync } from "node:child_process";
+import { run } from "./lib/os.mjs";
 import { join, extname, normalize, sep } from "node:path";
 import { ROOT } from "./lib/fxlib.mjs";
 
@@ -24,7 +24,7 @@ const gitCache = new Map();
 function gitShow(ref, path) {
   const key = `${ref}:${path}`;
   if (gitCache.has(key)) return gitCache.get(key);
-  const r = spawnSync("git", ["show", `${ref}:${path}`], { cwd: ROOT, maxBuffer: 64 << 20 });
+  const r = run("git", ["show", `${ref}:${path}`], { cwd: ROOT, maxBuffer: 64 << 20 });
   const val = r.status === 0 ? r.stdout : null;
   gitCache.set(key, val);
   return val;

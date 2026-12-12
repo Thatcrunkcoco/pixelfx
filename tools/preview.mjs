@@ -17,7 +17,8 @@
 
 import { build } from "esbuild";
 import { readFile, writeFile, mkdtemp, rm, mkdir } from "node:fs/promises";
-import { spawnSync } from "node:child_process";
+import { run } from "./lib/os.mjs";
+import { openFile } from "./lib/os.mjs";
 import { createHash } from "node:crypto";
 import { join, dirname, relative, sep } from "node:path";
 import { tmpdir } from "node:os";
@@ -38,15 +39,15 @@ const SRC = join(ROOT, "src");
 
 // ---- files from a git commit, for the baseline half
 function gitShow(ref, path) {
-  const r = spawnSync("git", ["show", `${ref}:${path}`], { cwd: ROOT, maxBuffer: 64 << 20 });
+  const r = run("git", ["show", `${ref}:${path}`], { cwd: ROOT, maxBuffer: 64 << 20 });
   return r.status === 0 ? r.stdout : null;
 }
 function gitResolve(ref) {
-  const r = spawnSync("git", ["rev-parse", "--verify", `${ref}^{commit}`], { cwd: ROOT, encoding: "utf8" });
+  const r = run("git", ["rev-parse", "--verify", `${ref}^{commit}`], { cwd: ROOT, encoding: "utf8" });
   return r.status === 0 ? r.stdout.trim() : null;
 }
 function gitList(ref, dir) {
-  const r = spawnSync("git", ["ls-tree", "-r", "--name-only", ref, "--", dir], { cwd: ROOT, encoding: "utf8" });
+  const r = run("git", ["ls-tree", "-r", "--name-only", ref, "--", dir], { cwd: ROOT, encoding: "utf8" });
   return r.status === 0 ? r.stdout.split("\n").filter(Boolean) : [];
 }
 
@@ -135,7 +136,7 @@ async function main() {
   } catch { /* the font is optional: the stack falls back to monospace */ }
 
   const srcHash = createHash("sha1");
-  for (const f of spawnSync("git", ["ls-files", "-co", "--exclude-standard", "src", "gallery"], { cwd: ROOT, encoding: "utf8" }).stdout.split("\n").filter(Boolean).sort()) {
+  for (const f of run("git", ["ls-files", "-co", "--exclude-standard", "src", "gallery"], { cwd: ROOT, encoding: "utf8" }).stdout.split("\n").filter(Boolean).sort()) {
     srcHash.update(f).update(gitShow("HEAD", f) ?? "").update(await readFile(join(ROOT, f), "utf8").catch(() => ""));
   }
   const stamp = { built: new Date().toISOString(), hash: srcHash.digest("hex").slice(0, 8), against: baselineHash?.slice(0, 8) ?? null, ref: AGAINST ?? null };
@@ -158,9 +159,7 @@ async function main() {
   console.log(`  src ${stamp.hash} at ${stamp.built}${stamp.against ? `  vs ${stamp.against}` : ""}`);
 
   if (open) {
-    const opener = process.platform === "darwin" ? "open" : process.platform === "win32" ? "explorer" : "xdg-open";
-    const r = spawnSync(opener, [OUT], { stdio: "ignore" });
-    if (r.error || r.status !== 0) console.log(`  open it yourself: ${OUT}`);
+    if (!openFile(OUT)) console.log(`  open it yourself: ${OUT}`);
   }
 }
 

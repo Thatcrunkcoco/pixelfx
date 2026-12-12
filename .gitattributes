@@ -1,0 +1,13 @@
+# One line ending for everyone. The tools write and diff text (tests/baseline/snapshot.json above all), and a
+# Windows checkout with core.autocrlf=true would turn every line into CRLF and make the baseline differ on
+# every clone, so text is always LF in the repository and in the working tree.
+* text=auto eol=lf
+
+# Bytes that must never be converted.
+*.png binary
+*.gif binary
+*.mp4 binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary

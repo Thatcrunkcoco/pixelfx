@@ -72,7 +72,7 @@ for (const id of ids) {
     if (d.count !== d.was) notes.push(note("snapshot-changed", `frame count changed ${d.was} -> ${d.count} (fps or duration moved): every frame after the first difference counts as changed`), { framesWas: d.was, framesNow: d.count });
     if (d.changed.length) {
       const head = d.changed.slice(0, 6).map((i) => `f${String(i).padStart(2, "0")}`).join(" ");
-      notes.push(note("snapshot-changed", `${d.changed.length} of ${d.compared} frames differ: ${head}${d.changed.length > 6 ? " …" : ""}: look with inspect.mjs, then npm run snapshot -- --accept if intended`, { frames: d.changed, compared: d.compared }));
+      notes.push(note("snapshot-changed", `${d.changed.length} of ${d.compared} frames differ: ${head}${d.changed.length > 6 ? " ..." : ""}: look with inspect.mjs, then npm run snapshot -- --accept if intended`, { frames: d.changed, compared: d.compared }));
     }
     effects.push({ id, status: statusOf(errors, notes, { strict }), errors, notes, metrics: { frames: d.count, compared: d.compared, changed: d.changed.length } });
   } catch (e) {

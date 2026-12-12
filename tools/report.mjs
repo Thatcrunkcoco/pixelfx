@@ -86,7 +86,7 @@ finish({
     for (const e of warn) {
       console.log(`warn ${e.id}`);
       for (const f of e.notes.slice(0, 4)) console.log(`  ${f.message}${f.hint ? `\n    -> ${f.hint}` : ""}`);
-      if (e.notes.length > 4) console.log(`  … ${e.notes.length - 4} more in the verdict file`);
+      if (e.notes.length > 4) console.log(`  ... ${e.notes.length - 4} more in the verdict file`);
     }
     for (const p of parts) if (p.error) console.log(`(${p.tool}: ${p.error})`);
     // counts only: the per-frame detail lives in the strip, in metrics.motion, and behind --verbose
@@ -95,7 +95,7 @@ finish({
       .map((e) => `${e.id} (${e.metrics.motion.held} held, ${e.metrics.motion.jumps} jumps)`);
     const look = [...bad, ...warn].map((e) => e.id);
     console.log(`\n${summary.total} effects: ${summary.pass} ok, ${summary.warn} warnings, ${summary.fail} failing`);
-    if (moving.length) console.log(`motion (inspect, ${moving.length} with held or jumped frames): ${moving.length > 4 ? moving.slice(0, 4).join("; ") + `; … ${moving.length - 4} more` : moving.join("; ")}`);
-    if (look.length) console.log(`look at: node tools/inspect.mjs ${look.length > 6 ? look.slice(0, 6).join(" ") + " …" : look.join(" ")}`);
+    if (moving.length) console.log(`motion (inspect, ${moving.length} with held or jumped frames): ${moving.length > 4 ? moving.slice(0, 4).join("; ") + `; ... ${moving.length - 4} more` : moving.join("; ")}`);
+    if (look.length) console.log(`look at: node tools/inspect.mjs ${look.length > 6 ? look.slice(0, 6).join(" ") + " ..." : look.join(" ")}`);
   },
 });

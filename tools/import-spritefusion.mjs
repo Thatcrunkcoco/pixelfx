@@ -12,9 +12,9 @@
 
 import { mkdirSync, writeFileSync, rmSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { FX_DIR } from "./lib/fxlib.mjs";
+import { readZip } from "./lib/zip.mjs";
 
 const BASE = "https://www.spritefusion.com/downloads/pixel-art-vfx";
 
@@ -95,15 +95,15 @@ function cleanLicense(src) {
   return src.replace(/^\/\/ Made by Sprite Fusion, to have full context over VFX[^\n]*\n/, "");
 }
 
+// Read the ZIP in Node: no `unzip` on stock Windows, and Git for Windows does not add one to PATH.
 async function fetchZip(slug, dir) {
   const res = await fetch(`${BASE}/${slug}.zip`);
   if (!res.ok) throw new Error(`${slug}: HTTP ${res.status}`);
-  const zip = join(dir, `${slug}.zip`);
-  writeFileSync(zip, Buffer.from(await res.arrayBuffer()));
-  execFileSync("unzip", ["-o", "-q", zip, "-d", dir]);
-  const ts = join(dir, `${slug}.ts`);
-  if (!existsSync(ts)) throw new Error(`${slug}: no ${slug}.ts in the ZIP`);
-  return readFileSync(ts, "utf8");
+  const zip = Buffer.from(await res.arrayBuffer());
+  writeFileSync(join(dir, `${slug}.zip`), zip);
+  const entry = readZip(zip).find((x) => x.name === `${slug}.ts`);
+  if (!entry) throw new Error(`${slug}: no ${slug}.ts in the ZIP`);
+  return entry.data.toString("utf8");
 }
 
 const wanted = process.argv.slice(2);

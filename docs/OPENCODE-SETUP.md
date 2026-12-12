@@ -51,6 +51,11 @@ There is **no bundler step for the library itself**: `src/` is ESM consumed dire
 | ImageMagick 7 (`magick`/`convert`) | decodes the Sprite Fusion site previews (`.webp`) for `compare-spritefusion.mjs`, and ad-hoc montages | `magick -version` |
 | `git` | the gallery's A/B baseline (`?against=<commit>`), and normal work | `git --version` |
 
+All three are optional except git, and `tools/lib/os.mjs` resolves them per OS: a missing one is named with its
+install command instead of failing with `ENOENT`. [docs/REQUIREMENTS.md](REQUIREMENTS.md) is the authoritative
+per-OS install list (Windows, macOS, Linux); this doc is the agent layer on top of it. The tools' own paths are
+OS-neutral; only the paths in §5 below are per-machine.
+
 ### Network at build time (no keys, no accounts)
 
 - `tools/import-spritefusion.mjs` downloads `https://www.spritefusion.com/downloads/pixel-art-vfx/<slug>.zip` —
@@ -241,7 +246,9 @@ loop, and the conventions for `src/fx/spritefusion/sf-*.js` (generated, never ha
 
 ## 6. Rebuilding this environment on a new machine
 
-1. **Node ≥ 18**, `ffmpeg`, ImageMagick 7, `git`, and **OpenCode 2.x** (`opencode --version`).
+1. **Node ≥ 18**, `ffmpeg`, ImageMagick 7, `git`, and **OpenCode 2.x** (`opencode --version`). Install commands
+   per OS are in [REQUIREMENTS.md](REQUIREMENTS.md); on Windows the agent directory is `%APPDATA%\opencode\`
+   and shared skills are `%USERPROFILE%\.agents\skills\`.
 2. `git clone` this repo; `npm install` in it; `npm run check` — expect
    `275 effects: 275 pass, 0 fail` (27 carry warnings).
 3. Install the V2 plugin package: `npm install` in `~/.config/opencode` after writing the `package.json` above.

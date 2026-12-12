@@ -29,6 +29,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { scratch } from "./os.mjs";
 import { FX_DIR, ROOT } from "./fxlib.mjs";
 
 export const VERSION = 1;
@@ -155,7 +156,8 @@ export function envelope(tool, effects, extra = {}) {
 /** Where `--out` writes when it names a directory: a stable name an agent never has to invent. */
 export function outPath(out, tool) {
   // a directory exists, or looks like one: no extension and not yet a file
-  const named = out === true ? "/tmp/pixelfx/verdict" : out;
+  // a bare --out means "somewhere sensible": the OS temp directory, never inside the repo
+  const named = out === true ? scratch("pixelfx", "verdict") : out;
   const dir = existsSync(named) ? statSync(named).isDirectory() : !/\.[a-z0-9]+$/i.test(named);
   const path = dir ? named : out;
   mkdirSync(dir ? path : join(path, ".."), { recursive: true });

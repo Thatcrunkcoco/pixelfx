@@ -3,7 +3,7 @@
 import { readdirSync, existsSync, statSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, dirname, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { spawnSync } from "node:child_process";
+import { has, run } from "./os.mjs";
 import { createFrame, clearFrame, createFx, createAct, actBounds, actTiming, composite, painterFor, drawActor, stockActor, backdrop, actorAlphaOf } from "../../src/core/index.js";
 import { rasterText, textWidth } from "../../src/core/font.js";
 import { encodePNG } from "./png.mjs";
@@ -248,6 +248,7 @@ export function spriteSheet(fx, r, name) {
 
 /** Animated preview through ffmpeg (GIF or MP4), scaled k times. Returns false if ffmpeg is missing. */
 export function writeVideo(file, r, k, { loops = 1 } = {}) {
+  if (!has("ffmpeg")) return false; // optional tool: the caller decides what to say
   const { w, h, frames, fps } = r, W = w * k, H = h * k;
   const evenW = W + (W % 2), evenH = H + (H % 2), mp4 = file.endsWith(".mp4");
   const parts = [];
@@ -260,8 +261,8 @@ export function writeVideo(file, r, k, { loops = 1 } = {}) {
   else args.push("-loop", "0");
   args.push(file);
   mkdirSync(dirname(file), { recursive: true });
-  const res = spawnSync("ffmpeg", args, { input: Buffer.concat(parts), maxBuffer: 1 << 30 });
-  if (res.error) return false;
+  const res = run("ffmpeg", args, { input: Buffer.concat(parts), maxBuffer: 1 << 30 });
+  if (res.error) return false; // a spawn failure is not worth failing the whole render
   if (res.status !== 0) throw new Error(`ffmpeg failed: ${res.stderr}`);
   return true;
 }
