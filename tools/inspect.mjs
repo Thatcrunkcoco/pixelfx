@@ -12,23 +12,27 @@
 //
 // Options: --zoom N --step N (frames between strips) --bg KIND --out DIR --fps N --seed N --opts JSON
 //          --no-actor --cols N --flat COLOR (strip background, default #202030)
+// Verdict: --json (the motion numbers as tools/lib/verdict.mjs, no images) --out is the strip directory
+//          unless it ends in .json; --strict makes held/jump notes fail.
 
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { ROOT, resolveIds, loadEffect, renderFrames, canvas, save } from "./lib/fxlib.mjs";
+import { note, parseFlags, statusOf, finish } from "./lib/verdict.mjs";
 
-const args = process.argv.slice(2), flags = {}, ids = [];
-for (let i = 0; i < args.length; i++) {
-  const a = args[i];
-  if (!a.startsWith("--")) ids.push(a);
-  else if (a === "--no-actor") flags["no-actor"] = true;
-  else flags[a.slice(2)] = args[++i];
-}
-if (!ids.length) {
+const parsed = parseFlags(process.argv.slice(2));
+const flags = parsed.flags, ids = parsed.ids;
+// No ids with --json means every effect, the same as check.mjs: the report runs the three tools alike.
+if (!ids.length && flags.json !== true) {
   console.error("usage: node tools/inspect.mjs <id|category|pattern>... [--zoom N] [--step N] [--bg KIND] [--out DIR]");
   process.exit(1);
 }
 
+// --out here is where the strips go (a directory); a name ending in .json is the verdict file instead.
+const verdictOnly = flags.json === true || (typeof flags.out === "string" && flags.out.endsWith(".json"));
+const verdictFile = typeof flags.out === "string" && flags.out.endsWith(".json") ? flags.out : undefined;
+if (verdictFile) flags.out = undefined;
 const out = flags.out ?? join(ROOT, "records");
+const effects = [];
 const flat = hexColor(flags.flat ?? "#202030");
 
 function hexColor(s) {
@@ -62,8 +66,9 @@ function spark(values, width, height) {
   return img;
 }
 
-for (const id of resolveIds(ids)) {
+for (const id of resolveIds(ids.length ? ids : ["*"])) {
   const fx = await loadEffect(id);
+  const verdict = (metrics, notes = []) => ({ id, status: statusOf([], notes, { strict: flags.strict === true || flags["strict-to-fail"] === true }), errors: [], notes, ...(metrics ? { metrics } : {}) });
   const r = renderFrames(fx, {
     fps: flags.fps ? +flags.fps : undefined,
     seed: flags.seed ? +flags.seed : undefined,
@@ -122,7 +127,7 @@ for (const id of resolveIds(ids)) {
     img.text(`${id}  ${n}f @${fps}  ${fx.meta.loop ? "loop" : "one-shot"}  ${k}x  ${bw}x${bh}px`, pad, 7, 2);
     for (let i = 0; i < n; i++) {
       const x = pad + (i % cols) * (cw + pad), y = head + Math.floor(i / cols) * (ch + label + pad);
-      const tag = i === 0 || !d[i].changed ? `${i}` : `${i} ·${d[i].changed}`;
+      const tag = i === 0 || !d[i].changed ? `${i}` : `${i} .${d[i].changed}`;
       img.text(tag, x, y, 1, [150, 150, 175]);
       for (let yy = 0; yy < ch; yy++)
         for (let xx = 0; xx < cw; xx++) {
@@ -159,6 +164,15 @@ for (const id of resolveIds(ids)) {
     return img.png();
   };
 
+  // the numbers as a verdict (tools/lib/verdict.mjs), whether or not the strips are written
+  const lastEmpty = !fx.meta.loop && lastInk >= 0 && lastInk < n - 1 ? n - 1 - lastInk : 0;
+  const notes = [];
+  if (held.length) notes.push(note("motion-held", `held: ${runs(held)} (nothing changes: a hold, which reads as intent in 3-6 frames and as a stall past that)`, { frames: held }));
+  if (jumps.length) notes.push(note("motion-jump", `jumps: ${runs(jumps)} (over twice a normal step: a pop unless it is a deliberate snap)`, { frames: jumps }));
+  if (lastEmpty) notes.push(note("motion-ends-early", `ends at frame ${lastInk} of ${n - 1}: ${lastEmpty} empty frames (fine, or trim duration)`, { frame: lastInk, empty: lastEmpty }));
+  const record = verdict({ frames: n, fps, loop: fx.meta.loop, typical, peak: Math.max(...changed), median: median(changed), changed, ...(seam ? { seam: seam.changed } : {}), ...(lastInk >= 0 ? { inkLast: lastInk } : {}), bbox: [bx0, by0, bx1, by1] }, notes);
+  if (verdictOnly) { effects.push(record); continue; }
+
   const made = [
     save(join(dir, "strip-1x.png"), strip(1, flat)),
     save(join(dir, "strip-zoom.png"), strip(+(flags.zoom ?? 8), flat)),
@@ -177,11 +191,15 @@ for (const id of resolveIds(ids)) {
   head.paste(bars.data, bars.w, bars.h, 0, 30);
   made.push(save(join(dir, "timing.png"), head.png()));
 
-  console.log(`${id}  ${n} frames, ${fx.meta.loop ? "loop" : "one-shot"}  ->  ${made.map((m) => m.replace(join(ROOT, "records") + "/", "")).join("  ")}`);
-  console.log(`      change per frame: median ${median(changed)}, peak ${Math.max(...changed)}${seam ? `, seam ${seam.changed} (typical step ${typical})` : ""}`);
-  if (held.length) console.log(`      held: ${runs(held)}  (nothing changes: a hold, which reads as intent in 3-6 frames and as a stall past that)`);
-  if (!fx.meta.loop && ink.length && lastInk >= 0 && lastInk < n - 1) console.log(`      ends at frame ${lastInk} of ${n - 1}: ${n - 1 - lastInk} empty frames (fine, or trim duration)`);
-  if (jumps.length) console.log(`      jumps: ${runs(jumps)}  (over twice a normal step: a pop unless it is a deliberate snap)`);
+  console.log(`${id}  ${n} frames, ${fx.meta.loop ? "loop" : "one-shot"}  ->  ${made.map((m) => relative(join(ROOT, "records"), m)).join("  ")}`);
+  console.log(`      change per frame: median ${record.metrics.median}, peak ${record.metrics.peak}${record.metrics.seam !== undefined ? `, seam ${record.metrics.seam} (typical step ${typical})` : ""}`);
+  for (const f of notes) console.log(`      ${f.message}`);
+  effects.push(record);
+}
+
+if (verdictOnly) {
+  if (verdictFile) flags.out = verdictFile;
+  finish({ tool: "inspect", effects, flags });
 }
 
 // [3,4,5,9,10] -> "3-5, 9-10": frame lists are read as stretches, not as individual numbers

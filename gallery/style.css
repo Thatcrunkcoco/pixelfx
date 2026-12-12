@@ -107,6 +107,9 @@ main { max-width: 1240px; margin: 0 auto; }
 .section-head p { margin: 0; color: var(--quiet); font: 400 14px/1.4 var(--text); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); grid-auto-flow: dense; gap: 12px; }
 .tile { margin: 0; cursor: pointer; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+/* the gallery hides tiles a search filtered out; `display: flex` above would otherwise beat the hidden attribute and
+   leave an empty stage in the grid, and the dense flow would pack the next tile into its slot */
+.grid .tile[hidden] { display: none; }
 /* big effects (explosions, weather, full-screen transitions) get four cells, so their 1 px lines survive */
 .tile.big { grid-column: span 2; grid-row: span 2; }
 .tile.screen .stage, .sheet .big.screen { aspect-ratio: 16 / 9; }

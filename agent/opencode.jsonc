@@ -1,0 +1,52 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // The agent layer for this repo, installed by `node tools/setup-agent.mjs` (see docs/OPENCODE-SETUP.md).
+  // Edit here, then run setup-agent to copy it into the OpenCode config directory; this file is the source
+  // of truth, not the installed copy.
+  //
+  // OpenCode **2.x only**. V2 names the permissions below (`permissions`, `shell`, ...) and loads the two
+  // plugins from `plugins/`; a V1 install honours neither. setup-agent checks the version before copying.
+
+  // Plugins are auto-discovered from plugins/ next to this file, so nothing has to be listed:
+  //   image-limit  trims the oldest images out of a request that would exceed the provider's cap
+  //   media-guard  on stored message parts, turns a media type the provider rejects into a text note
+
+  // Permissions, ordered: the last matching rule wins.
+  "permissions": [
+    { "action": "read", "resource": "*", "effect": "allow" },
+    { "action": "edit", "resource": "*", "effect": "ask" },
+    // The developer owns git history (see each repo's AGENTS.md). No space before the "*": the shell
+    // scanner hands the check the bare command ("git"), so a documented "git commit *" pattern never fires
+    // (it was tested end to end and did not). These do, and a deny prompts for nothing.
+    { "action": "shell", "resource": "git commit*", "effect": "deny" },
+    { "action": "shell", "resource": "git push*", "effect": "deny" },
+    { "action": "shell", "resource": "git pull*", "effect": "deny" },
+    { "action": "shell", "resource": "git merge*", "effect": "deny" },
+    { "action": "shell", "resource": "git rebase*", "effect": "deny" },
+    { "action": "shell", "resource": "git tag*", "effect": "deny" },
+    { "action": "shell", "resource": "git reset*", "effect": "deny" },
+    { "action": "shell", "resource": "git stash*", "effect": "deny" },
+    { "action": "shell", "resource": "git checkout*", "effect": "deny" },
+    { "action": "shell", "resource": "git clean*", "effect": "deny" },
+    { "action": "shell", "resource": "git add*", "effect": "deny" },
+    { "action": "shell", "resource": "npm version*", "effect": "deny" },
+    // .git through a read is another way to stage or commit: the index is the thing that gets written.
+    { "action": "read", "resource": ".git", "effect": "deny" },
+    { "action": "read", "resource": "*/index", "effect": "deny" },
+    { "action": "read", "resource": "*/index.lock", "effect": "deny" },
+    // Code Mode and every tool reached only through it, `shell` above all. Explicit rather than
+    // relying on the built-in default: without this entry the nested tools are simply absent from
+    // the catalog and `tools["shell"]` reports "Unknown tool", which looks like a permissions
+    // failure but produces no prompt at all.
+    { "action": "execute", "resource": "*", "effect": "allow" },
+    { "action": "glob", "resource": "*", "effect": "allow" },
+    { "action": "grep", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "subagent", "resource": "*", "effect": "ask" },
+    { "action": "question", "resource": "*", "effect": "allow" },
+    { "action": "webfetch", "resource": "*", "effect": "ask" },
+    { "action": "websearch", "resource": "*", "effect": "ask" },
+    { "action": "external_directory", "resource": "*", "effect": "ask" }
+  ]
+}

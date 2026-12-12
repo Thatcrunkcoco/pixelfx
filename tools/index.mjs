@@ -49,7 +49,7 @@ for (const c of categories) {
   if (!list.length) continue;
   md.push(`## ${c.name}`, "", `${c.blurb}.`, "", "| effect | id | | size | what it does |", "|---|---|---|---|---|");
   for (const m of list)
-    md.push(`| ${m.name} | \`${m.id}\` | ${m.loop ? "loop" : "one-shot"} ${+m.duration.toFixed(2)}s | ${m.size[0]}×${m.size[1]} | ${m.desc.replace(/\|/g, "\\|")} |`);
+    md.push(`| ${m.name} | \`${m.id}\` | ${m.loop ? "loop" : "one-shot"} ${+m.duration.toFixed(2)}s | ${m.size[0]}${"\u00d7"}${m.size[1]} | ${m.desc.replace(/\|/g, "\\|")} |`);
   md.push("");
 }
 writeFileSync(join(ROOT, "docs", "CATALOG.md"), md.join("\n"));
@@ -60,7 +60,7 @@ const readme = join(ROOT, "README.md");
 const rows = categories
   .map((c) => [c, metas.filter((m) => m.id.startsWith(c.id + "/"))])
   .filter(([, list]) => list.length)
-  .map(([c, list]) => `| **${c.name}** | ${list.length} | ${list.slice(0, 6).map((m) => m.name.toLowerCase()).join(", ")}${list.length > 6 ? "…" : ""} |`);
+  .map(([c, list]) => `| **${c.name}** | ${list.length} | ${list.slice(0, 6).map((m) => m.name.toLowerCase()).join(", ")}${list.length > 6 ? "..." : ""} |`);
 const table = ["| category | effects | some of them |", "|---|---|---|", ...rows].join("\n");
 let text = readFileSync(readme, "utf8");
 text = text.replace(/<!-- count -->[\s\S]*?<!-- \/count -->/, `<!-- count -->${ids.length}<!-- /count -->`);

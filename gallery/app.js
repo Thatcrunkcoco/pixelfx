@@ -147,7 +147,7 @@ function build() {
     if (!list.length) continue;
     const grid = el("div", { className: "grid" });
     const sec = el("section", { id: c.id }, [el("div", { className: "section-head" }, [el("h2", { textContent: c.name + "." }), el("p", { textContent: c.blurb })]), grid]);
-    sections.push({ c, sec, list });
+    sections.push({ c, sec, grid, list });
     for (const fx of list) {
       const cv = el("canvas", { ariaLabel: fx.name });
       const b = fx.mod.act ? actBounds(fx.mod) : null, [fw, fh] = b ? [b.x1 - b.x0, b.y1 - b.y0] : fx.meta.size;
@@ -178,8 +178,34 @@ function build() {
   tiles.forEach((t) => io.observe(t.fig));
 }
 
-// ---- filters
+// ---- search and filters
 const state = { cat: "all", q: "" };
+// What a query is matched against: the name, the tags, the id and the category's own name. The description is
+// deliberately left out — it is prose, not vocabulary. 791 of its words appear in only one or two effects, so one
+// incidental word ("a dropped sword in a pillar of rarities") made an unrelated effect answer a search. The name and
+// tags are written by hand in each effect's meta, which is the vocabulary the gallery is meant to search.
+// A word the user typed, as a pattern that matches at the start of a word: `fir` finds Fireball, `ire` does not.
+const pattern = (w) => new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+// Where a query hit, best first: a name outranks a tag, which outranks the id. 0 when the effect doesn't match — every
+// typed word has to land somewhere, so "smoke bomb" needs both, while a tag can supply either one.
+const RANK = { name: 3, tag: 2, id: 1, cat: 0 };
+function score(fx, catName, pats) {
+  if (!pats.length) return 1;
+  let best = 1;
+  for (const p of pats) {
+    const r = p.test(fx.name) ? RANK.name : fx.meta.tags.some((t) => p.test(t)) ? RANK.tag : p.test(fx.id) ? RANK.id : p.test(catName) ? RANK.cat : 0;
+    if (!r) return 0;
+    best = Math.max(best, r);
+  }
+  return best;
+}
+// a tile by the effect it shows, so a reorder never has to scan the whole list for one. Built on first use, not at
+// load: `filter()` runs from `setCat()` before `build()` has filled `tiles`.
+const tileOf = new Map();
+const tileFor = (fx) => {
+  if (!tileOf.size) for (const t of tiles) tileOf.set(t.fx, t);
+  return tileOf.get(fx);
+};
 function chips() {
   const box = $("#chips");
   const mk = (id, label, n) => {
@@ -195,20 +221,31 @@ function setCat(id, fromHash = false) {
   state.cat = sections.some((s) => s.c.id === id) ? id : "all";
   document.querySelectorAll(".chip").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cat === state.cat)));
   if (!fromHash) history.replaceState(null, "", state.cat === "all" ? location.pathname : "#" + state.cat);
+  // a chip click is one deliberate act, so it re-filters now rather than waiting on the typing pause
+  clearTimeout(typed);
   filter();
   if (!fromHash) window.scrollTo({ top: 0 });
 }
 function filter() {
-  const q = state.q.trim().toLowerCase();
+  const pats = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean).map(pattern);
   let shown = 0;
   for (const s of sections) {
+    // the same category held in one order, so a search can put the effects named for it first: grid-auto-flow is dense,
+    // so moving a tile up leaves no hole behind
+    const order = s.list.map((fx) => ({ fx, hit: score(fx, s.c.name.toLowerCase(), pats) })).sort((a, b) => b.hit - a.hit);
     let any = false;
-    for (const fx of s.list) {
-      const t = tiles.find((x) => x.fx === fx);
-      const hit = (state.cat === "all" || state.cat === s.c.id) && (!q || [fx.id, fx.name, fx.meta.desc, ...fx.meta.tags].join(" ").toLowerCase().includes(q));
-      t.fig.hidden = !hit;
-      any ||= hit;
-      shown += hit;
+    if (pats.length) {
+      // JS sort is stable, so equals keep their source order; reinserting a node that is already in place does nothing
+      for (const { fx } of order) s.grid.append(tileFor(fx).fig);
+    } else if (s.list.some((fx, i) => s.grid.children[i] !== tileFor(fx).fig)) {
+      // no query: put the category back the way it was built, however a past search left it
+      for (const fx of s.list) s.grid.append(tileFor(fx).fig);
+    }
+    for (const { fx, hit } of order) {
+      const live = hit > 0 && (state.cat === "all" || state.cat === s.c.id);
+      tileFor(fx).fig.hidden = !live;
+      any ||= live;
+      shown += live;
     }
     s.sec.hidden = !any;
   }
@@ -465,9 +502,14 @@ function frameLoop(now) {
 build();
 chips();
 wireDetail();
+// the query is taken on every keystroke, but the tiles are only re-filtered once typing pauses: a filter pass touches
+// all 275, and doing that on each key of a fast burst stutters the animations behind it
+let typed = 0;
+const toggle = () => filter();
 $("#q").addEventListener("input", (e) => {
   state.q = e.target.value;
-  filter();
+  clearTimeout(typed);
+  typed = setTimeout(toggle, 90);
 });
 setCat(location.hash.slice(1) || "all", true);
 addEventListener("hashchange", () => setCat(location.hash.slice(1) || "all", true));

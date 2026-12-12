@@ -1,0 +1,32 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // Shape of ~/.config/opencode/config.json, with no credentials in it.
+  //
+  // setup-agent never writes config.json: the key is yours, it stays on your machine, and it is not in
+  // this repo. Use it to remember the shape, or copy the provider block into a config.json you already
+  // have. Then, on the new machine:
+  //
+  //   opencode auth login        # pick the provider, paste the key: stored outside this file
+  //
+  // or fill "apiKey" in a copy of this file (git-ignored by ~/.config/opencode/.gitignore).
+  //
+  // Model names differ per provider and per release; `opencode models` lists what this install knows.
+  // media-guard's accepted types (image/png, image/jpeg) were measured on DeepInfra, which answers 415
+  // for anything else. On a different provider, check plugins/media-guard before relying on it.
+  "provider": {
+    "deepinfra": {
+      "options": {
+        "apiKey": ""
+      },
+      "models": {
+        "deepseek-ai/DeepSeek-V4-Flash": {},
+        "deepseek-ai/DeepSeek-V4-Flash-0731": {},
+        "moonshotai/Kimi-K2.7-Code": {},
+        "deepseek-ai/DeepSeek-V4.1-Flash-1017": {}
+      }
+    }
+  },
+  "model": "deepinfra/deepseek-ai/DeepSeek-V4-Flash",
+  "small_model": "deepinfra/moonshotai/Kimi-K2.7-Code"
+}

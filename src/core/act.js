@@ -261,7 +261,13 @@ export function createAct(mod, o = {}) {
       }
       const t0 = t;
       t += dt;
-      if (t >= 0) fx.update(t0 < 0 ? t : dt);
+      // A big step (a scrub-replay jump, or the hop over the windup) has to reach the effect in ticks, not one
+      // chunk: a chain cue that crosses a cue's start inside a huge step is born there and skips its own
+      // update, so the moment can look nothing like the ticked frames. Tick at most a frame's worth at a time.
+      if (t0 < 0 || dt > 1 / 30 + 1e-9) {
+        const total = t - t0, n = Math.max(1, Math.ceil(total / (1 / 60) - 1e-9));
+        for (let i = 1; i <= n && t >= 0; i++) fx.update(total / n);
+      } else fx.update(dt);
       if (meta.loop && t >= D) {
         const n = Math.floor(t / D);
         if (n !== loopN) {

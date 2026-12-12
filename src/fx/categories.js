@@ -23,4 +23,5 @@ export const categories = [
   { id: "pickups", name: "pickups", blurb: "coins, gems, chests, potions" },
   { id: "transitions", name: "transitions", blurb: "wipes, irises, dissolves" },
   { id: "critters", name: "critters", blurb: "slimes, bats, ghosts, frogs" },
+  { id: "spritefusion", name: "sprite fusion", blurb: "25 effects from Sprite Fusion's open source library (MIT): imported as published, in their own style" },
 ];

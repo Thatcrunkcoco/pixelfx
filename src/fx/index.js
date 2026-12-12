@@ -5,6 +5,7 @@ import * as moves_card_throw from "./moves/card-throw.js";
 import * as moves_dash_strike from "./moves/dash-strike.js";
 import * as moves_earth_stomp from "./moves/earth-stomp.js";
 import * as moves_fireball_throw from "./moves/fireball-throw.js";
+import * as moves_grenade_launcher from "./moves/grenade-launcher.js";
 import * as moves_ground_pound from "./moves/ground-pound.js";
 import * as moves_holy_smite from "./moves/holy-smite.js";
 import * as moves_ice_lance_throw from "./moves/ice-lance-throw.js";
@@ -107,11 +108,13 @@ import * as impacts_impact_frame from "./impacts/impact-frame.js";
 import * as impacts_parry from "./impacts/parry.js";
 import * as impacts_ricochet from "./impacts/ricochet.js";
 import * as impacts_shield_block from "./impacts/shield-block.js";
+import * as projectiles_arc_tracer from "./projectiles/arc-tracer.js";
 import * as projectiles_arrow from "./projectiles/arrow.js";
 import * as projectiles_bullet_tracer from "./projectiles/bullet-tracer.js";
 import * as projectiles_cannonball from "./projectiles/cannonball.js";
 import * as projectiles_energy_disc from "./projectiles/energy-disc.js";
 import * as projectiles_flare from "./projectiles/flare.js";
+import * as projectiles_grenade from "./projectiles/grenade.js";
 import * as projectiles_homing_missile from "./projectiles/homing-missile.js";
 import * as projectiles_laser_bolt from "./projectiles/laser-bolt.js";
 import * as projectiles_magic_missile from "./projectiles/magic-missile.js";
@@ -247,6 +250,31 @@ import * as critters_jellyfish from "./critters/jellyfish.js";
 import * as critters_slime from "./critters/slime.js";
 import * as critters_snake from "./critters/snake.js";
 import * as critters_wisp from "./critters/wisp.js";
+import * as spritefusion_sf_black_hole from "./spritefusion/sf-black-hole.js";
+import * as spritefusion_sf_blood from "./spritefusion/sf-blood.js";
+import * as spritefusion_sf_bubbles from "./spritefusion/sf-bubbles.js";
+import * as spritefusion_sf_embers from "./spritefusion/sf-embers.js";
+import * as spritefusion_sf_energy from "./spritefusion/sf-energy.js";
+import * as spritefusion_sf_explosion from "./spritefusion/sf-explosion.js";
+import * as spritefusion_sf_falling_leaves from "./spritefusion/sf-falling-leaves.js";
+import * as spritefusion_sf_fire from "./spritefusion/sf-fire.js";
+import * as spritefusion_sf_fireflies from "./spritefusion/sf-fireflies.js";
+import * as spritefusion_sf_fog from "./spritefusion/sf-fog.js";
+import * as spritefusion_sf_heal from "./spritefusion/sf-heal.js";
+import * as spritefusion_sf_holy_light from "./spritefusion/sf-holy-light.js";
+import * as spritefusion_sf_ice from "./spritefusion/sf-ice.js";
+import * as spritefusion_sf_impact from "./spritefusion/sf-impact.js";
+import * as spritefusion_sf_lightning from "./spritefusion/sf-lightning.js";
+import * as spritefusion_sf_movement from "./spritefusion/sf-movement.js";
+import * as spritefusion_sf_muzzle_flash from "./spritefusion/sf-muzzle-flash.js";
+import * as spritefusion_sf_pickup from "./spritefusion/sf-pickup.js";
+import * as spritefusion_sf_poison from "./spritefusion/sf-poison.js";
+import * as spritefusion_sf_power_up from "./spritefusion/sf-power-up.js";
+import * as spritefusion_sf_rain from "./spritefusion/sf-rain.js";
+import * as spritefusion_sf_shield from "./spritefusion/sf-shield.js";
+import * as spritefusion_sf_slash from "./spritefusion/sf-slash.js";
+import * as spritefusion_sf_snow from "./spritefusion/sf-snow.js";
+import * as spritefusion_sf_sparkle from "./spritefusion/sf-sparkle.js";
 
 export { categories } from "./categories.js";
 
@@ -256,6 +284,7 @@ export const effects = {
   "moves/dash-strike": moves_dash_strike,
   "moves/earth-stomp": moves_earth_stomp,
   "moves/fireball-throw": moves_fireball_throw,
+  "moves/grenade-launcher": moves_grenade_launcher,
   "moves/ground-pound": moves_ground_pound,
   "moves/holy-smite": moves_holy_smite,
   "moves/ice-lance-throw": moves_ice_lance_throw,
@@ -358,11 +387,13 @@ export const effects = {
   "impacts/parry": impacts_parry,
   "impacts/ricochet": impacts_ricochet,
   "impacts/shield-block": impacts_shield_block,
+  "projectiles/arc-tracer": projectiles_arc_tracer,
   "projectiles/arrow": projectiles_arrow,
   "projectiles/bullet-tracer": projectiles_bullet_tracer,
   "projectiles/cannonball": projectiles_cannonball,
   "projectiles/energy-disc": projectiles_energy_disc,
   "projectiles/flare": projectiles_flare,
+  "projectiles/grenade": projectiles_grenade,
   "projectiles/homing-missile": projectiles_homing_missile,
   "projectiles/laser-bolt": projectiles_laser_bolt,
   "projectiles/magic-missile": projectiles_magic_missile,
@@ -498,4 +529,29 @@ export const effects = {
   "critters/slime": critters_slime,
   "critters/snake": critters_snake,
   "critters/wisp": critters_wisp,
+  "spritefusion/sf-black-hole": spritefusion_sf_black_hole,
+  "spritefusion/sf-blood": spritefusion_sf_blood,
+  "spritefusion/sf-bubbles": spritefusion_sf_bubbles,
+  "spritefusion/sf-embers": spritefusion_sf_embers,
+  "spritefusion/sf-energy": spritefusion_sf_energy,
+  "spritefusion/sf-explosion": spritefusion_sf_explosion,
+  "spritefusion/sf-falling-leaves": spritefusion_sf_falling_leaves,
+  "spritefusion/sf-fire": spritefusion_sf_fire,
+  "spritefusion/sf-fireflies": spritefusion_sf_fireflies,
+  "spritefusion/sf-fog": spritefusion_sf_fog,
+  "spritefusion/sf-heal": spritefusion_sf_heal,
+  "spritefusion/sf-holy-light": spritefusion_sf_holy_light,
+  "spritefusion/sf-ice": spritefusion_sf_ice,
+  "spritefusion/sf-impact": spritefusion_sf_impact,
+  "spritefusion/sf-lightning": spritefusion_sf_lightning,
+  "spritefusion/sf-movement": spritefusion_sf_movement,
+  "spritefusion/sf-muzzle-flash": spritefusion_sf_muzzle_flash,
+  "spritefusion/sf-pickup": spritefusion_sf_pickup,
+  "spritefusion/sf-poison": spritefusion_sf_poison,
+  "spritefusion/sf-power-up": spritefusion_sf_power_up,
+  "spritefusion/sf-rain": spritefusion_sf_rain,
+  "spritefusion/sf-shield": spritefusion_sf_shield,
+  "spritefusion/sf-slash": spritefusion_sf_slash,
+  "spritefusion/sf-snow": spritefusion_sf_snow,
+  "spritefusion/sf-sparkle": spritefusion_sf_sparkle,
 };

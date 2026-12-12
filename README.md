@@ -4,7 +4,7 @@
 
 # pixelfx.
 
-**<!-- count -->247<!-- /count --> pixel art effects and animations, every one a small piece of code.** Fire,
+**<!-- count -->275<!-- /count --> pixel art effects and animations, every one a small piece of code.** Fire,
 explosions, magic, weather, UI, pickups, critters and more. Play them live, recolor and mirror them, drop them into
 a browser game, or export sprite sheets for any engine. Plus a Claude Code skill that makes new ones the way a
 picky pixel artist would: draft, render, look, refine.
@@ -30,31 +30,63 @@ the idea at library scale, with a skill to keep going.
 <!-- catalog -->
 | category | effects | some of them |
 |---|---|---|
-| **moves** | 13 | arrow shot, card throw, dash strike, earth stomp, fireball throw, ground pound… |
+| **moves** | 14 | arrow shot, card throw, dash strike, earth stomp, fireball throw, grenade launcher... |
 | **movement** | 2 | boogie woogie, slide |
-| **fire** | 12 | brazier, campfire, candle, fire breath, fire ring, fire tornado… |
-| **explosions** | 12 | barrel explosion, big explosion, cartoon pow, dirt explosion, firework burst, firework rocket… |
-| **water** | 12 | bubbles, drip, fountain, geyser, rain splash, ripples… |
-| **ice** | 10 | blizzard vortex, freeze, frost breath, frost nova, ice crystal, ice lance… |
-| **lightning** | 11 | ball lightning, chain lightning, charge up, electrified, lightning strike, plasma ball… |
-| **sci-fi** | 12 | emp blast, energy core, force field, glitch, hologram, jetpack… |
-| **melee** | 12 | claw swipe, dagger flurry, double slash, hammer smash, heavy cleave, scythe reap… |
-| **impacts** | 11 | blunt hit, bullet impact, critical hit, ground slam, heavy landing, hit flash… |
-| **projectiles** | 13 | arrow, bullet tracer, cannon shot, energy disc, signal flare, homing missile… |
-| **spawn & death** | 10 | coin drop, disintegrate, dissolve burn, egg hatch, poof, respawn beam… |
-| **arcane** | 12 | arcane beam, arcane missiles, arcane orb, blink in, blink out, magic circle cast… |
-| **holy** | 10 | blessing, divine shield, feather burst, halo, heal, healing ring… |
-| **shadow** | 12 | black hole, curse, dark explosion, eclipse, grasping hands, hex sigil… |
-| **status** | 13 | bleeding, burning, charmed, confused, cursed, frozen… |
-| **nature** | 13 | acid splash, boulder, earth spike, healing bloom, leaf storm, poison cloud… |
-| **weather** | 12 | aurora, blizzard, cherry blossoms, clouds, falling leaves, fireflies… |
-| **ui** | 12 | achievement, coin collect, combo counter, confetti, countdown, crit number… |
-| **pickups** | 11 | chest open, coin spin, collect burst, crystal shard, gem spin, heart pickup… |
-| **transitions** | 10 | blinds, burn away, crt off, diamond wipe, glitch wipe, iris… |
-| **critters** | 12 | bat, bird, butterfly, eyeball, fish school, flying skull… |
+| **fire** | 12 | brazier, campfire, candle, fire breath, fire ring, fire tornado... |
+| **explosions** | 12 | barrel explosion, big explosion, cartoon pow, dirt explosion, firework burst, firework rocket... |
+| **water** | 12 | bubbles, drip, fountain, geyser, rain splash, ripples... |
+| **ice** | 10 | blizzard vortex, freeze, frost breath, frost nova, ice crystal, ice lance... |
+| **lightning** | 11 | ball lightning, chain lightning, charge up, electrified, lightning strike, plasma ball... |
+| **sci-fi** | 12 | emp blast, energy core, force field, glitch, hologram, jetpack... |
+| **melee** | 12 | claw swipe, dagger flurry, double slash, hammer smash, heavy cleave, scythe reap... |
+| **impacts** | 11 | blunt hit, bullet impact, critical hit, ground slam, heavy landing, hit flash... |
+| **projectiles** | 15 | arc tracer, arrow, bullet tracer, cannon shot, energy disc, signal flare... |
+| **spawn & death** | 10 | coin drop, disintegrate, dissolve burn, egg hatch, poof, respawn beam... |
+| **arcane** | 12 | arcane beam, arcane missiles, arcane orb, blink in, blink out, magic circle cast... |
+| **holy** | 10 | blessing, divine shield, feather burst, halo, heal, healing ring... |
+| **shadow** | 12 | black hole, curse, dark explosion, eclipse, grasping hands, hex sigil... |
+| **status** | 13 | bleeding, burning, charmed, confused, cursed, frozen... |
+| **nature** | 13 | acid splash, boulder, earth spike, healing bloom, leaf storm, poison cloud... |
+| **weather** | 12 | aurora, blizzard, cherry blossoms, clouds, falling leaves, fireflies... |
+| **ui** | 12 | achievement, coin collect, combo counter, confetti, countdown, crit number... |
+| **pickups** | 11 | chest open, coin spin, collect burst, crystal shard, gem spin, heart pickup... |
+| **transitions** | 10 | blinds, burn away, crt off, diamond wipe, glitch wipe, iris... |
+| **critters** | 12 | bat, bird, butterfly, eyeball, fish school, flying skull... |
+| **sprite fusion** | 25 | black hole, blood, bubbles, embers, energy, explosion... |
 <!-- /catalog -->
 
 Every effect is a file in `src/fx/<category>/<name>.js`. The [catalog](docs/CATALOG.md) lists them all.
+
+## developing it with opencode.
+
+`docs/OPENCODE-SETUP.md` lists everything this repo is developed with outside of itself — the two OpenCode
+plugins, the global instructions, the `pixelfx` skill and the nine Sprite Fusion skills, `esbuild`, `ffmpeg` and
+ImageMagick — and the checklist to rebuild the same environment on another machine.
+
+## work on it.
+
+```bash
+git clone https://github.com/patch-gg/pixelfx && cd pixelfx
+npm install                            # one devDependency: esbuild
+node tools/render.mjs fire/torch       # records/fire/torch/contact.png: your first effect
+npm run verify -- fire/torch           # check, motion and regression, as one verdict
+```
+
+Node 18 or newer and git are all most tools need; `ffmpeg` (GIF/MP4) and ImageMagick (image decoding) are
+optional. Windows, macOS and Linux work the same: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) has the one-line
+install for each and what each tool is for.
+
+### with an agent.
+
+The OpenCode setup this repo is developed with (permissions, two image plugins, the skills) is versioned in
+[`agent/`](agent/README.md). One command installs it:
+
+```bash
+node tools/setup-agent.mjs             # about ten seconds; --dry-run to see the steps first
+```
+
+It needs OpenCode 2.x and leaves your provider key alone (`opencode auth login`). What it does and what it
+refuses to do: [docs/OPENCODE-SETUP.md](docs/OPENCODE-SETUP.md).
 
 ## use one.
 
@@ -169,15 +201,32 @@ or copy `skills/pixelfx` into `~/.claude/skills/`. Then ask for what you want:
 - "This hit effect feels floaty. Make it punchier."
 - "Give this spell a wind-up and make the enemy react to it."
 
+## sprite fusion's effects.
+
+25 effects from [Sprite Fusion's open source VFX library](https://www.spritefusion.com/pixel-art-vfx) (MIT, Hugo
+Duprez) live under their own category, `spritefusion`. They keep their original art and scale rather than the house
+style, and carry no `act`, so they play on their own.
+
+```bash
+node tools/import-spritefusion.mjs            # download, strip types, write the adapters
+node tools/compare-spritefusion.mjs           # see them next to the site's own previews
+```
+
+Each lands as `src/fx/spritefusion/sf-<slug>.js`, generated from the published `.ts`, which is kept in
+`src/fx/_sf/<slug>/`. See [src/fx/_sf/README.md](src/fx/_sf/README.md).
+
 ## make your own.
 
 ```bash
 node tools/new.mjs arcane/my-spell       # a working starting point (add --loop for a loop)
 node tools/render.mjs arcane/my-spell    # records/arcane/my-spell/contact.png: look at it
-node tools/check.mjs arcane/my-spell     # spills, seams, unseeded randomness, slow frames
+npm run verify -- arcane/my-spell        # check + motion + regression, as one verdict with hints
 ```
 
-Then go round: look at the contact sheet, fix the worst thing, render again. `--gif` and `--mp4` show the motion,
+Then go round: look at the contact sheet, fix the worst thing, render again. `npm run verify` ends with the effects
+worth looking at, so you look at those and not at everything (`--json` gives the same verdict as data).
+`node tools/snapshot.mjs` hashes every effect's frames against `tests/baseline/`, so a change to shared code says
+exactly which effects it moved. `--gif` and `--mp4` show the motion,
 `--all` shows every frame. `node tools/act.mjs arcane/my-spell` shows an act as consecutive 12 fps steps, because motion
 bugs don't show in samples. [docs/AUTHORING.md](docs/AUTHORING.md) has the contract, the drawing API and the quality
 bar. `node tools/serve.mjs` runs the gallery locally with your effects in it.

@@ -255,4 +255,33 @@ your eyes, feed your references.
    or life, yours isn't done.
 5. **Fix the worst thing, render again.** Three rounds minimum; showpieces take more.
 6. **Act it out** if there's a character: `node tools/act.mjs <id>`. Consecutive frames, not samples.
-7. **Check**: `node tools/check.mjs <id>` until it passes clean.
+7. **Check**: `npm run verify -- <id>` until nothing fails, then read its verdict rather than the log. It runs
+   `check`, the motion numbers from `inspect` and, when a baseline exists, `snapshot`; every finding is a stable
+   `code` with a hint (the table below), and it ends with the effects worth looking at. `--strict` makes warnings fail,
+   which is how a category gets ratcheted clean.
+
+### Verdict codes
+
+Findings are data (`tools/lib/verdict.mjs`, the `CODES` table), not prose a tool prints: a loop can key on the code,
+and the hint is the next thing to try.
+
+| code | means | the fix |
+|---|---|---|
+| `outside-canvas` | colour spilled past `meta.size` | grow the size or move the origin; `span` says where it draws |
+| `glow-spill` | light past the canvas | keep glow inside, or grow |
+| `ends-dirty` | a one-shot still draws at `t = duration` | raise the duration until the last smoke clears |
+| `loop-seam` | the last frame doesn't meet the first | make a pure effect a function of `t`, close a simulated loop |
+| `palette-holes` | a 4-step palette leaves undefined colours | `fit(o.palette, n)` |
+| `nondeterministic` | the same seed or `t` drew a different frame | no `Math.random`, no `Date`; use the seeded `Rng` |
+| `draws-nothing` | the default seed never drew a pixel | check `draw`/`drawBack` and the origin |
+| `slow` | over 4 ms a frame | fewer particles, cheaper `shade` |
+| `act-hand-short` | a hand can't reach where the pose wants it | step the body in; arms don't stretch |
+| `act-hand-jump` | the hand teleports between keys | add a key or mark it `"snap"` |
+| `motion-held` | a run of frames that barely move | fine for 3 to 6 frames; past that it reads as a stall |
+| `motion-jump` | a step over twice the normal change | a pop, unless it is a deliberate snap |
+| `motion-ends-early` | empty frames before the end | trim the duration |
+| `snapshot-changed` | frames differ from `tests/baseline/` | look with `inspect.mjs`; `npm run snapshot -- --accept` if intended |
+
+`inspect.mjs` prints the per-frame change table and `verify` summarises it per effect (`metrics.motion`: `held`,
+`jumps`, `typical`, `peak`) rather than treating motion as a defect: a held frame is right for most loops, which is
+why only `check` and `snapshot` findings are warnings in the verdict.
