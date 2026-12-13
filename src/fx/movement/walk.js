@@ -122,27 +122,40 @@ function foot(u) {
 // its own sine: a walk's arm swings once per step, the same rate as that foot, and the hand is full forward exactly
 // as the foot is full back. Taking the value from the foot cannot drift out of step the way a hand-picked wave did.
 //
-// The swing is slightly narrowed, and the hand trails its own swing by a quarter cycle in height. That lag is what
-// makes the elbow read as a hinge: with the hand moving on a straight line the forearm just points at it and the
-// elbow barely turns (measured before: the bend sat in a fixed band and closed and opened symmetrically, twice a
-// step). Letting the height follow the swing a quarter-cycle late puts the hand lowest as it comes back and highest as
-// it goes out, so the forearm extends on the forward swing and folds on the back one — a real elbow's job, and the
-// bend now runs about 20°..66° instead of hovering.
+// The swing is slightly narrowed, and the hand travels on an ARC, not a line. This is the one thing every animation
+// source agrees on — "the arms swing on arcs from the shoulder, never in straight lines" — and our hand only bowed
+// 1.9 px off a straight chord across a 12 px swing. A hand sliding on a line reads as a rod being pushed; a hand
+// riding an arc reads as a limb.
 //
-// The two arms are not exact mirrors: the far hand swings a little wider and lower, which keeps the arms from reading
-// as one shape drawn twice, and is what a body with a stronger and a weaker side actually does.
+// The arc's shape comes from the elbow, not from a sine. A straight arm pivots like a pendulum: highest at the ends of
+// the swing, lowest at the middle. A bent arm shortens with that sag, so the hand comes inward and down at the extremes
+// — which is the egg-shaped path a real walk makes. `sag` is that shortening: 0 at mid-swing, most at both ends.
+//
+// The two arms are not exact mirrors: the far hand swings shorter and sits closer in. Its shoulder is further round the
+// turn, so the same hand position is much further from it, and at the near arm's swing the far arm ran to 14.98 of its
+// 15 px — the solve straightened it and the bend pinned at 5 degrees. Held in, it keeps a hinge.
+//
+// `clear` is the arm stepping outside the leg. The hand hangs at hip height and the thigh and shin swing through the
+// same place, so the near hand ends up inside the leg — the sprite draws it sunk into the thigh near each contact and
+// into the shin just after (measured in 3D against the limbs' own radii: it penetrates at frames 0-3 and 11-15 of every
+// stride, needing up to 4.6 px of forward clearance). A real walker's arm swings out and round the hip to clear it, so
+// the hand is pushed towards the viewer (`fz`) across the two stretches where it meets the leg, and hangs in tight
+// everywhere else. The lobe is the swing turning at its extremes, which is exactly when the hand is beside the knee.
 function hand(footAt) {
   // the near foot is furthest forward at footAt 0 and furthest back at footAt STANCE
   const phase = footAt * Math.PI * 2;
   const swing = -Math.cos(phase); // -1 when the foot is forward (hand back), +1 when it is back
-  const lag = -Math.sin(phase); // half a cycle off the swing: the hinge's direction
+  const sag = Math.abs(swing); // 0 at mid-swing, 1 at either extreme: how far round the arc the hand has come
+  const lag = -Math.sin(phase); // the hinge's direction: the forearm extends going out, folds coming back
+  // two lobes a stride: the hand meets the leg just after each contact (a quarter of the way round either side of the
+  // stride), and hangs in tight between them. Measured against the limbs' radii, those are the only stretches that need
+  // the clearance, and a curve fitted to them keeps the arm close to the body the rest of the time.
+  const lobe = (c, w) => { const d = Math.abs(footAt - c); return Math.max(0, 1 - (Math.min(d, 1 - d) / w) ** 2); };
+  const clear = Math.max(lobe(0.10, 0.22), lobe(0.82, 0.22));
   return {
-    // a hand a little below the shoulder, swinging forward and back; lower than the chest, higher than the thigh
-    near: { x: 4 + swing * 2.6, y: -16 + lag * 1.9 },
-    // The far arm swings shorter, lags less and sits closer in. Its shoulder is further back and round the turn, so
-    // the same hand position is much further from it: at the near arm's swing the far arm ran to 14.98 of its 15 px
-    // and the solve straightened it (the bend pinned at 5 degrees). Held in toward the body, it keeps a bend.
-    far: { x: -1 - swing * 1.6, y: -16 - lag * 1.0 },
+    // forward and back on the arc, riding up at the ends of the swing and dropping through the middle
+    near: { x: 4 + swing * 2.6, y: -16 + lag * 1.9 - sag * 0.6, z: 4.5 + clear * 5.6 },
+    far: { x: -1 - swing * 1.6, y: -16 - lag * 1.0 - sag * 0.5, z: -4.5 - clear * 5.6 },
   };
 }
 
@@ -165,15 +178,28 @@ const STEPS = FRAMES; // one key per frame
 // `crouch` is the only lever on hip height (values under 4 are clamped, and every step above 4 is exactly 1 px), so
 // the bob is written in crouch units. The legs also force the hips down at contact to reach the outstretched feet,
 // which is why SINK is the standing cost and the arc rides on top of it.
+//
+// How much bob is measured, not guessed. openGameArt's reference walk (a 59 px figure, 8 frames, a plain casual walk)
+// moves its head 1 px over the whole cycle — about 1.7% of the figure's height, and its head also stays within 0.4 px
+// sideways. A walk this small barely bobs; the weight is in the legs and the arms, and the head floats. Ours used to
+// swing the hips across a full 2 px (6.9% of the figure), which the eye reads as a lurch, not a walk.
+const BOB = 0.5; // px of hip travel over the stride: at contact the hips are BOB below standing, at pass on it
 function pelvisAt(u) {
-  const bob = -Math.cos(u * Math.PI * 4); // -1 at contact (lowest hips), +1 at pass (highest)
+  // The bob is not a sine: a walk drops into the recoil fast and rises out of it slowly. A pure cosine gives the same
+  // speed up and down, which is what makes a body look like it is floating rather than landing — the classic note is
+  // that contact "should snap into the recoil immediately, without an intervening drawing". Squaring the first half of
+  // the wave front-loads the drop and eases the recovery.
+  const c = -Math.cos(u * Math.PI * 4); // -1 at contact (lowest hips), +1 at pass (highest)
+  const warp = (v) => (v < 0 ? -Math.pow(-v, 1.6) : Math.pow(v, 0.75)); // down fast, up slow, ends pinned at ±1
+  const bob = warp(c);
   const sway = Math.sin(u * Math.PI * 2); // one cycle a stride: over the planted foot and back
   return {
-    // the hips ride 1 px either side of standing height: at pass they are level with STAND, at contact 2 below it.
-    // A crouch of 0 is exactly where the rig puts a standing figure, so nothing here sinks him into a squat.
-    crouch: 1 - bob,
-    // the body rides over the planted foot by a pixel either side
-    x: sway * 0.8,
+    // A small crouch of the walk's own, on top of what the legs force: at contact the hips give a little more than the
+    // leg length alone asks for, which is the weight landing. The legs' own drop dominates (see BOB), so this only
+    // shades it — the reference's bob is mostly a leg-length fact, not a pose choice.
+    crouch: BOB * (1 - bob),
+    // the body rides over the planted foot, a little less than a pixel either side
+    x: sway * 0.5,
   };
 }
 export const act = {
@@ -210,8 +236,8 @@ export const act = {
       hy: 1 + (1 - Math.cos(u * Math.PI * 4)) * 0.2,
       ffx: near.x, ffy: near.y,
       fbx: far.x, fby: far.y,
-      fx: swing.near.x, fy: swing.near.y,
-      bx: swing.far.x, by: swing.far.y,
+      fx: swing.near.x, fy: swing.near.y, fz: swing.near.z,
+      bx: swing.far.x, by: swing.far.y, bz: swing.far.z,
     };
     if (near.toe) q.toeB = true;
     if (far.toe) q.toeF = true;
