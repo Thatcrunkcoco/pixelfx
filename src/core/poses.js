@@ -1,6 +1,7 @@
 // The stance acts start from. A pose only says what differs from standing easy (STAND in rig.js), in screen terms, px from
 // the feet, y negative up. Give the hands and feet; the skeleton works out the rest.
 //   x, y       where the feet are, from the effect's origin
+//   hipX       the hips carried forward (+) or back (-) over the feet, without moving them: a walk's weight shift
 //   crouch     hips lowered; lean  the spine bent forward (+) or back (-); hx, hy  the head rolled, nodded
 //   fx, fy, fz the near (right) hand; bx, by, bz  the far (left) hand; ffx, ffy  the near foot; fbx, fby  the far foot
 //   turn       how far the chest faces us, in radians (it follows the hands if you leave it out); yaw  the whole body turned

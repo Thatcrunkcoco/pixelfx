@@ -41,7 +41,10 @@ export const meta = {
 // 13°. A casual walk carries a little weight forward — the chest a touch ahead of the hips and the head stacked over
 // the front foot — so the body sits around 8-9° and gives a few degrees more as the weight lands. Above about 20° it
 // stops reading as a walk and starts reading as a lean into a run, which is `status/haste`'s job.
-const BASE = { lean: 2, ffx: 7, fbx: -7, fx: 3, fy: -17, bx: -5, by: -17 };
+// The reference (Slynyrd's 8-frame cycle) holds its torso DEAD VERTICAL through the whole walk: the pelvis-to-neck
+// column does not tilt at all, and the figure's height lives entirely in the legs. Ours leaned 9.3 degrees, which is
+// what made it read as trudging rather than strolling. `lean` 0 is the rig's standing, upright value.
+const BASE = { lean: 0, ffx: 7, fbx: -7, fx: 3, fy: -17, bx: -5, by: -17 };
 const DEG = Math.PI / 180;
 // The chest's default facing, from the rig (M.turn). Pinned here because the walk now rocks the chest against the
 // hips, and leaving `turn` unset would let the rig infer it from the hands — which are the very thing that moves.
@@ -85,7 +88,7 @@ const SHAPES = [CONTACT, DOWN, PASS, UP, CONTACT]; // contact closes the step: t
 // ±8 px gives a 16 px stride, a longer, more laid-back step than ±7's 14, and still leaves the hips their 2 px of bob
 // (measured: 16.82 px of the leg's 16.9 at contact, so the leg is long but not locked — the knee still bends 14° at
 // contact and 24° at pass). Going much past 8 buys distance by straightening the leg and stiffening the gait.
-const REACH = 8; // how far in front of and behind the hip a foot goes
+const REACH = 5.5; // how far in front of and behind the hip a foot goes
 const STANCE = 0.5; // the share of a stride a foot is on the ground: half, so one lands as the other lifts
 const LIFT = 4; // how high a swinging foot clears the floor: a casual walk skims, it does not pick its feet up
 // The rig's own standing pose holds the foot 4 px above the floor (STAND: ffy -4). A foot dropped flat to 0 asks
@@ -135,27 +138,23 @@ function foot(u) {
 // turn, so the same hand position is much further from it, and at the near arm's swing the far arm ran to 14.98 of its
 // 15 px — the solve straightened it and the bend pinned at 5 degrees. Held in, it keeps a hinge.
 //
-// `clear` is the arm stepping outside the leg. The hand hangs at hip height and the thigh and shin swing through the
-// same place, so the near hand ends up inside the leg — the sprite draws it sunk into the thigh near each contact and
-// into the shin just after (measured in 3D against the limbs' own radii: it penetrates at frames 0-3 and 11-15 of every
-// stride, needing up to 4.6 px of forward clearance). A real walker's arm swings out and round the hip to clear it, so
-// the hand is pushed towards the viewer (`fz`) across the two stretches where it meets the leg, and hangs in tight
-// everywhere else. The lobe is the swing turning at its extremes, which is exactly when the hand is beside the knee.
+// The arm passes in front of the leg, and that is correct: the near hand sits at z 4.5 against the near knee's 2.4-4.2,
+// so the depth buffer already draws the arm over the thigh exactly as the reference does (its near arm overlaps its near
+// leg by 86 pixels on its pass frame). An earlier version pushed the hand towards the viewer to "clear" the leg, which
+// only flattened the swing — the overlap was never a bug.
 function hand(footAt) {
   // the near foot is furthest forward at footAt 0 and furthest back at footAt STANCE
   const phase = footAt * Math.PI * 2;
   const swing = -Math.cos(phase); // -1 when the foot is forward (hand back), +1 when it is back
   const sag = Math.abs(swing); // 0 at mid-swing, 1 at either extreme: how far round the arc the hand has come
   const lag = -Math.sin(phase); // the hinge's direction: the forearm extends going out, folds coming back
-  // two lobes a stride: the hand meets the leg just after each contact (a quarter of the way round either side of the
-  // stride), and hangs in tight between them. Measured against the limbs' radii, those are the only stretches that need
-  // the clearance, and a curve fitted to them keeps the arm close to the body the rest of the time.
-  const lobe = (c, w) => { const d = Math.abs(footAt - c); return Math.max(0, 1 - (Math.min(d, 1 - d) / w) ** 2); };
-  const clear = Math.max(lobe(0.10, 0.22), lobe(0.82, 0.22));
   return {
-    // forward and back on the arc, riding up at the ends of the swing and dropping through the middle
-    near: { x: 4 + swing * 2.6, y: -16 + lag * 1.9 - sag * 0.6, z: 4.5 + clear * 5.6 },
-    far: { x: -1 - swing * 1.6, y: -16 - lag * 1.0 - sag * 0.5, z: -4.5 - clear * 5.6 },
+    // Forward and back on the arc, riding up at the ends of the swing and dropping through the middle. The swing is
+    // measured from Slynyrd's cycle: its near hand travels -30..+51 px across a 399 px figure (20% of height), and the
+    // sweep is not symmetric — the arm reaches well forward of the body and only a little behind it (its angle runs
+    // -5 to +22 degrees from vertical). Scaled to our 38 px figure that is a fuller swing than the walk used to have.
+    near: { x: -1 + swing * 4.6, y: -16 + lag * 1.9 - sag * 0.6, z: 4.5 },
+    far: { x: 1 - swing * 4.6, y: -16 - lag * 1.0 - sag * 0.5, z: -4.5 },
   };
 }
 
@@ -193,11 +192,20 @@ function pelvisAt(u) {
   const warp = (v) => (v < 0 ? -Math.pow(-v, 1.6) : Math.pow(v, 0.75)); // down fast, up slow, ends pinned at ±1
   const bob = warp(c);
   const sway = Math.sin(u * Math.PI * 2); // one cycle a stride: over the planted foot and back
+  // The hips travel forward over the planted foot, and this is what bends the knee. A leg only folds when its hip
+  // comes nearer the planted foot than the leg is long, and the foot is pinned for its whole stance: if the hip stays
+  // put and the foot slides away underneath, the distance never closes and the solve straightens the leg (ours used to
+  // hold 16.2..16.8 px of a 16.9 px leg all through stance, so the knee never got past 18 degrees). Carrying the hips
+  // forward over mid-stance closes that gap and the knee has to fold to take it up — no crouch, no sunk hips.
+  //
+  // The amount is measured from a reference walk (Slynyrd's Pixelblog 50 8-frame cycle): its head holds one x position
+  // for all eight frames while the torso carries about 9 px of travel across a 372 px figure — 2.4% of height.
+  const HIP_TRAVEL = 0.9; // px the hips carry forward over a stance
   return {
-    // A small crouch of the walk's own, on top of what the legs force: at contact the hips give a little more than the
-    // leg length alone asks for, which is the weight landing. The legs' own drop dominates (see BOB), so this only
-    // shades it — the reference's bob is mostly a leg-length fact, not a pose choice.
     crouch: BOB * (1 - bob),
+    // the hips carry forward over the planted foot and back; `x` would move the feet too, so this is its own field.
+    // The foot lands ahead and travels back underneath, so the hips must chase it forward through the stance.
+    hipX: -Math.cos(u * Math.PI * 2) * HIP_TRAVEL,
     // the body rides over the planted foot, a little less than a pixel either side
     x: sway * 0.5,
   };
@@ -219,11 +227,13 @@ export const act = {
     const q = {
       ...BASE,
       crouch: pelvis.crouch,
+      hipX: pelvis.hipX,
       x: pelvis.x,
       // The lean is the walk's posture, not part of its bounce: it holds through the stride and tips a couple of
       // degrees further as the weight lands (contact), easing back as the hips ride up over the planted foot (pass).
       // `bob` is -1 at contact and +1 at pass, so the lean is greatest where the bob is lowest.
-      lean: BASE.lean + (1 - Math.cos(u * Math.PI * 4)) * 0.35,
+      // The reference's spine does not tilt at all, so the lean stays at BASE's upright 0 through the stride.
+      lean: BASE.lean,
       // The chest turns against the hips: the shoulder line swings one way over a stride while the pelvis swings the
       // other, which is what stops the torso travelling as one rigid block (measured before this: every joint from
       // the pelvis to the crown moved within 1.5 px of every other). `turn` is the chest's facing in radians, and

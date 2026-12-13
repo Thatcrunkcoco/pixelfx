@@ -36,7 +36,7 @@ const clamp01 = (v) => Math.max(0, Math.min(1, v));
 // ---- the body's measurements, in pixels
 const M = {
   pelvis: 19.7, spine1: 2.8, spine2: 4.6, shoulderUp: 2.5, shoulderOut: 5.9, neckUp: 4.0, headUp: 3.1,
-  hipDown: 1.1, hipOut: 2.8, thigh: 8.6, shin: 8.3, upper: 7.6, fore: 7.4, turn: 36 * DEG,
+  hipDown: 1.1, hipOut: 2.8, thigh: 7.9, shin: 9.0, upper: 7.6, fore: 7.4, turn: 36 * DEG,
 };
 /** Standing easy, in screen terms: hands and feet are where they should end up, y negative is up. */
 export const STAND = { lean: 0, crouch: 0, yaw: 0, fx: -3, fy: -15, bx: 5, by: -15, ffx: -2, ffy: -4, fbx: 3, fby: -4 };
@@ -78,7 +78,7 @@ function solve(pose) {
   const Rp = mm(rotZ(-tilt * 0.25), rotY(-hipTurn)), Rc = mm(rotZ(-tilt), rotY(-turn));
   // feet first: the pelvis sinks if that's what it takes for both legs to reach them
   const ankleN = [q.ffx, -q.ffy - 1.8, q.fzz ?? 2.4], ankleF = [q.fbx, -q.fby - 1.8, q.bzz ?? -2.4];
-  let pelvis = [lean * 0.2, M.pelvis - q.crouch, 0];
+  let pelvis = [lean * 0.2 + (q.hipX ?? 0), M.pelvis - q.crouch, 0];
   const hipAt = (s) => add(pelvis, mv(Rp, [0, -M.hipDown, s * M.hipOut]));
   const maxLeg = (M.thigh + M.shin) * 0.995;
   for (const [s, a] of [[1, ankleN], [-1, ankleF]]) {
@@ -126,7 +126,11 @@ function solve(pose) {
   const holdN = W ? (W.across ? side : axis) : null, holdF = two ? (W.across ? side : axis) : OW ? [Math.cos(q.sb ?? Math.PI), -Math.sin(q.sb ?? Math.PI), 0] : null;
   const armN = ik(sN, nearT, M.upper, M.fore, pole(1, nearT, sN, holdN)), armF = ik(sF, farT, M.upper, M.fore, pole(-1, farT, sF, holdF));
   // the legs: knees forward, a little out
-  const kneePole = (s) => mv(Rp, [1, 0, s * 0.35]);
+  // knees point forward — and, on the far side, a little towards the viewer, so both legs resolve to the same bend.
+  // The pole is mirrored per side (x stays forward, z flips with the side) but then turned with the hips, which has
+  // the same effect on both: a shared world-space direction would resolve to different planes per side, and with
+  // identical mirrored foot positions the near knee bent 14.7 degrees against the far knee's 24.5.
+  const kneePole = (s) => mv(mm(rotZ(-tilt * 0.25), rotY(0)), [1, 0, s * 0.35]);
   const hipN = hipAt(1), hipF = hipAt(-1);
   const legN = ik(hipN, ankleN, M.thigh, M.shin, kneePole(1)), legF = ik(hipF, ankleF, M.thigh, M.shin, kneePole(-1));
   const footDir = (s) => { const t = hipTurn * 0.6 + s * 8 * DEG; return [Math.cos(t), 0, Math.sin(t)]; };
