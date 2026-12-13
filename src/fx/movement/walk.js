@@ -36,12 +36,16 @@ export const meta = {
 
 // ---- the gait
 // An arm reaches about 15 px from its shoulder and a leg 17 px, and bones don't stretch, so every hand and foot here
-// stays inside that reach. `lean` is what the chest takes from the hips: past about 4 it folds him forward, so the
-// walk keeps it at 2..4 — upright, like `status/slowed` and `haste`, not bent over like a crouch.
-// Upright: `lean` tilts the chest over the hips, and in a 38 px figure even 3 px of head-forward reads as a hunch.
-// A walker carries the head over the hips and leans from the ankles at most, so the walk stays at 1..2 — the gait's
-// own motion carries the weight, not a bend of the spine.
-const BASE = { lean: 1, ffx: 7, fbx: -7, fx: 3, fy: -17, bx: -5, by: -17 };
+// stays inside that reach. `lean` is what the chest takes from the hips. The rig turns a lean into an angle of
+// atan2(lean, 13), so the walk's values are read as degrees: lean 1 is about 4.4°, lean 2 about 8.7°, lean 3 about
+// 13°. A casual walk carries a little weight forward — the chest a touch ahead of the hips and the head stacked over
+// the front foot — so the body sits around 8-9° and gives a few degrees more as the weight lands. Above about 20° it
+// stops reading as a walk and starts reading as a lean into a run, which is `status/haste`'s job.
+const BASE = { lean: 2, ffx: 7, fbx: -7, fx: 3, fy: -17, bx: -5, by: -17 };
+const DEG = Math.PI / 180;
+// The chest's default facing, from the rig (M.turn). Pinned here because the walk now rocks the chest against the
+// hips, and leaving `turn` unset would let the rig infer it from the hands — which are the very thing that moves.
+const TURN = 36 * DEG;
 
 // The four shapes of a step. The whole cycle is these eight times, in order: contact, down, pass, up, then the same
 // four mirrored for the other foot. Each key is two 12 fps beats apart, which is what gives the step its rhythm.
@@ -76,10 +80,12 @@ const SHAPES = [CONTACT, DOWN, PASS, UP, CONTACT]; // contact closes the step: t
 // on screen. So each foot is placed by where it is in its own stance, and a foot's stance is exactly half a stride.
 //
 // A leg is thigh + shin = 16.8 px, and the foot at rest already hangs 16.8 of that from the hip — so a foot can only
-// travel as far as the body lets the hips sink. That sets the stride: with the feet much more than 7 px apart the
-// legs hold the hips at one height for most of the stride and there is nowhere for the body's rise and fall to go.
-// ±7 px leaves the hips a full 2 px to bob, which is what makes the walk read as walking.
-const REACH = 7; // how far in front of and behind the hip a foot goes
+// travel as far as the body lets the hips sink. That sets the stride: with the feet further apart the legs hold the
+// hips at one height for most of the stride and there is nowhere for the body's rise and fall to go.
+// ±8 px gives a 16 px stride, a longer, more laid-back step than ±7's 14, and still leaves the hips their 2 px of bob
+// (measured: 16.82 px of the leg's 16.9 at contact, so the leg is long but not locked — the knee still bends 14° at
+// contact and 24° at pass). Going much past 8 buys distance by straightening the leg and stiffening the gait.
+const REACH = 8; // how far in front of and behind the hip a foot goes
 const STANCE = 0.5; // the share of a stride a foot is on the ground: half, so one lands as the other lifts
 const LIFT = 4; // how high a swinging foot clears the floor: a casual walk skims, it does not pick its feet up
 // The rig's own standing pose holds the foot 4 px above the floor (STAND: ffy -4). A foot dropped flat to 0 asks
@@ -115,13 +121,28 @@ function foot(u) {
 // `footAt` is where the near foot is in its stride, 0..1. The arm is driven from the foot itself rather than from
 // its own sine: a walk's arm swings once per step, the same rate as that foot, and the hand is full forward exactly
 // as the foot is full back. Taking the value from the foot cannot drift out of step the way a hand-picked wave did.
+//
+// The swing is slightly narrowed, and the hand trails its own swing by a quarter cycle in height. That lag is what
+// makes the elbow read as a hinge: with the hand moving on a straight line the forearm just points at it and the
+// elbow barely turns (measured before: the bend sat in a fixed band and closed and opened symmetrically, twice a
+// step). Letting the height follow the swing a quarter-cycle late puts the hand lowest as it comes back and highest as
+// it goes out, so the forearm extends on the forward swing and folds on the back one — a real elbow's job, and the
+// bend now runs about 20°..66° instead of hovering.
+//
+// The two arms are not exact mirrors: the far hand swings a little wider and lower, which keeps the arms from reading
+// as one shape drawn twice, and is what a body with a stronger and a weaker side actually does.
 function hand(footAt) {
   // the near foot is furthest forward at footAt 0 and furthest back at footAt STANCE
-  const swing = -Math.cos(footAt * Math.PI * 2); // -1 when the foot is forward (hand back), +1 when it is back
+  const phase = footAt * Math.PI * 2;
+  const swing = -Math.cos(phase); // -1 when the foot is forward (hand back), +1 when it is back
+  const lag = -Math.sin(phase); // half a cycle off the swing: the hinge's direction
   return {
     // a hand a little below the shoulder, swinging forward and back; lower than the chest, higher than the thigh
-    near: { x: 4 + swing * 3, y: -16 + swing * 2 },
-    far: { x: -4 - swing * 3, y: -16 - swing * 2 },
+    near: { x: 4 + swing * 2.6, y: -16 + lag * 1.9 },
+    // The far arm swings shorter, lags less and sits closer in. Its shoulder is further back and round the turn, so
+    // the same hand position is much further from it: at the near arm's swing the far arm ran to 14.98 of its 15 px
+    // and the solve straightened it (the bend pinned at 5 degrees). Held in toward the body, it keeps a bend.
+    far: { x: -1 - swing * 1.6, y: -16 - lag * 1.0 },
   };
 }
 
@@ -168,12 +189,25 @@ export const act = {
     // two can never drift into step, which is what a hand-picked sine got wrong before.
     const swing = hand(strideF % 1);
     const pelvis = pelvisAt(strideF % 1);
+    const u = strideF % 1; // this stride's phase, 0..1
     const q = {
       ...BASE,
       crouch: pelvis.crouch,
       x: pelvis.x,
-      // a touch more forward as the weight lands, the spine giving a little with the bob
-      lean: BASE.lean + (1 - Math.cos((strideF % 1) * Math.PI * 4)) * 0.5,
+      // The lean is the walk's posture, not part of its bounce: it holds through the stride and tips a couple of
+      // degrees further as the weight lands (contact), easing back as the hips ride up over the planted foot (pass).
+      // `bob` is -1 at contact and +1 at pass, so the lean is greatest where the bob is lowest.
+      lean: BASE.lean + (1 - Math.cos(u * Math.PI * 4)) * 0.35,
+      // The chest turns against the hips: the shoulder line swings one way over a stride while the pelvis swings the
+      // other, which is what stops the torso travelling as one rigid block (measured before this: every joint from
+      // the pelvis to the crown moved within 1.5 px of every other). `turn` is the chest's facing in radians, and
+      // the rig puts the hips at 45% of it, so a swing here is a real counter-rotation rather than a whole-body turn.
+      // Six degrees either side of the rig's own 36 is a casual swagger; more starts to read as strutting.
+      turn: TURN + Math.sin(u * Math.PI * 2) * 6 * DEG,
+      // the head rides over the front foot: the rig gives the head only a third of the chest's tilt, so at a walking
+      // lean it would still sit a pixel behind the chest. A small nod carries it ahead of the hips, and it eases with
+      // the same beat as the lean so the two move together.
+      hy: 1 + (1 - Math.cos(u * Math.PI * 4)) * 0.2,
       ffx: near.x, ffy: near.y,
       fbx: far.x, fby: far.y,
       fx: swing.near.x, fy: swing.near.y,

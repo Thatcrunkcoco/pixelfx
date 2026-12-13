@@ -10,7 +10,7 @@
 // Exit code: 1 if any effect fails, 0 otherwise.
 
 import { readFileSync } from "node:fs";
-import { shortfall } from "../src/core/rig.js";
+import { shortfall, skeleton } from "../src/core/rig.js";
 import { resolveIds, allIds, loadEffect } from "./lib/fxlib.mjs";
 import { note, parseFlags, statusOf, finish } from "./lib/verdict.mjs";
 import { createFrame, clearFrame, painterFor, createFx, createAct, poseAt, stockActor, resolveOptions, Painter, BACKDROPS } from "../src/core/index.js";
@@ -45,6 +45,24 @@ function checkAct(fx, errs, notes) {
     const short = shortfall(pose);
     if (short > 3.5) { notes.push(note("act-hand-short", `act: at t = ${t} a hand falls ${short.toFixed(0)} px short of where the pose wants it: step the body in`, { t, px: +short.toFixed(1) })); break; }
   }
+  // the upper arm should swing too. If the elbow stays put relative to its shoulder while the hand travels, the
+  // forearm is doing all the work — it reads as the arm flaring out behind the body rather than swinging. Only arms
+  // that actually swing are judged: a hand held still is not evidence either way, and a key marked "snap" moves the
+  // body on purpose (the elbow has no time to follow, which is the point), so a snap in the act skips the test.
+  const snaps = k.some(([, , how]) => how === "snap");
+  if (!snaps)
+    for (const side of ["N", "F"]) {
+      const elbows = [], hands = [];
+      for (const [, pose] of k) {
+        const J = skeleton(pose).joints;
+        elbows.push(J["elbow" + side][0] - J["shoulder" + side][0]);
+        hands.push(J["hand" + side][0]);
+      }
+      const travel = (a) => Math.max(...a) - Math.min(...a);
+      const swing = travel(hands), elbow = travel(elbows);
+      if (swing > 3 && elbow < swing * 0.25)
+        notes.push(note("act-elbow-starved", `act: the ${side === "N" ? "near" : "far"} hand travels ${swing.toFixed(1)} px but its elbow only ${elbow.toFixed(1)} px: the forearm is flaring, not swinging`, { side, hand: +swing.toFixed(1), elbow: +elbow.toFixed(1) }));
+    }
   const first = k[0][0], last = k[k.length - 1][0], D = meta.duration;
   for (const h of a.hits ?? []) {
     if (!(h.t >= first && h.t <= Math.max(last, D))) errs.push(note("act-hit-outside", `act hit at ${h.t} is outside the act`, { t: h.t }));

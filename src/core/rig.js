@@ -104,9 +104,13 @@ function solve(pose) {
   const farT = two ? [q.fx + axis[0] * W.two, -q.fy + axis[1] * W.two, nearZ + axis[2] * W.two] : [q.bx, -q.by, q.bz ?? (q.armsFront ? 5.5 : -4.5)];
   const sN = pick(1, nearT), sF = pick(-1, farT);
   const pole = (s, T, shoulder, hold) => {
-    // elbows hang down and back; overhead they go out and forward
+    // elbows hang down and a little forward; overhead they go out and forward. The lean is in the CHEST's frame, not
+    // the world's: a world-space pole is a single direction, and the body is turned, so it resolves to a different
+    // plane on each side. The far arm ends up with its elbow pinned (its upper arm stops swinging while the forearm
+    // does all the travelling), which reads as the forearm flaring out behind the body. Taking the pole through the
+    // chest's own turn gives both arms the same elbow travel as the hand swings.
     const up = clamp01((T[1] - shoulder[1] + 2) / 10);
-    const base = [-0.55 + up * 1.1, -1 + up * 0.9, s * (0.45 + up * 0.5)];
+    const base = mv(Rc, [up * 1.1, -1 + up * 0.9, s * (0.45 + up * 0.5)]);
     if (!hold) return base;
     // holding something, the forearm wants to meet the handle side on: try round the circle, keep the best
     const u = unit(sub(T, shoulder));
