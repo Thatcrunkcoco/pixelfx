@@ -249,8 +249,9 @@ export const act = {
       fx: swing.near.x, fy: swing.near.y, fz: swing.near.z,
       bx: swing.far.x, by: swing.far.y, bz: swing.far.z,
     };
-    if (near.toe) q.toeB = true;
-    if (far.toe) q.toeF = true;
+    // toeF is the near foot and toeB the far one (the rig used to cross them; see rig's footAt)
+    if (near.toe) q.toeF = true;
+    if (far.toe) q.toeB = true;
     return [i * (D / STEPS), q];
   }),
 };

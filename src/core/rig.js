@@ -40,6 +40,8 @@ const M = {
 };
 /** Standing easy, in screen terms: hands and feet are where they should end up, y negative is up. */
 export const STAND = { lean: 0, crouch: 0, yaw: 0, fx: -3, fy: -15, bx: 5, by: -15, ffx: -2, ffy: -4, fbx: 3, fby: -4 };
+/** What `toeF: true` / `toeB: true` mean: the boot rolled up onto its toe by this much. */
+const TOE_ANGLE = 55;
 
 // ---- solving a pose: from where the hands and feet should be, to every joint
 function ik(a, target, L1, L2, pole) {
@@ -139,8 +141,28 @@ function solve(pose) {
     upperN: boneFrame(sN, armN.joint, armN.v), foreN: boneFrame(armN.joint, armN.end, armN.v), upperF: boneFrame(sF, armF.joint, armF.v), foreF: boneFrame(armF.joint, armF.end, armF.v),
     thighN: boneFrame(hipN, legN.joint, legN.v), shinN: boneFrame(legN.joint, legN.end, legN.v), thighF: boneFrame(hipF, legF.joint, legF.v), shinF: boneFrame(legF.joint, legF.end, legF.v),
   };
-  B.footN = frame(legN.end, mm(rotY(-Math.atan2(footDir(1)[2], footDir(1)[0])), rotZ(q.toeF ? -55 * DEG : 0)));
-  B.footF = frame(legF.end, mm(rotY(-Math.atan2(footDir(-1)[2], footDir(-1)[0])), rotZ(q.toeB ? -55 * DEG : 0)));
+  // the near foot answers to toeF and the far one to toeB — "F" and "B" name the foot's side, not near and far, and
+  // the two were bound to each other's foot until this was fixed: every `toeF: true` in the library lifted the NEAR foot.
+  //
+  // The toe is an angle, not a switch: `true` is the library's 55 degrees, a number is that many degrees. And it never
+  // asks the boot to pass through the floor. The rig clips everything below y = 0 (render()), so a boot tilting down
+  // past it was simply cut off — a 25 px figure lost 1-2 px of the front of the foot to it, leaving a flat stroke where
+  // the toe should be (the walk lost the near toe for the last third of every stance this way). Rolling the toe UP
+  // always has room: the heel stays above the floor even at a full 55 degrees.
+  const footAt = (weak, toe) => {
+    const end = weak > 0 ? legN.end : legF.end;
+    const yaw = -Math.atan2(footDir(weak)[2], footDir(weak)[0]);
+    const want = toe === true ? TOE_ANGLE * DEG : typeof toe === "number" ? toe * DEG : 0;
+    const R0 = mm(rotY(yaw), rotZ(-want));
+    // the toe as it hangs off the ankle: heel at the ankle, toe out along the boot
+    const heel = add(end, mv(R0, [-1.5, -0.6, 0])), tip = add(heel, mv(R0, [6.1, -0.5, 0]));
+    // if the toe is through the floor, lift the ankle just enough to sit the boot on it — the heel is the pivot a foot
+    // really rolls on, so this raises the boot rather than tilting it a second time
+    const under = Math.max(0, -Math.min(heel[1], tip[1]));
+    return frame(add(end, [0, under, 0]), R0);
+  };
+  B.footN = footAt(1, q.toeF);
+  B.footF = footAt(-1, q.toeB);
   return { B, W, OW, q, axis, side, armN, armF, legN, legF, sN, sF, hipN, hipF, turn };
 }
 
@@ -496,7 +518,7 @@ const keyOf = (p) => {
   let s = (p.y ?? 0) < -0.5 ? "air," : "";
   for (const k of Object.keys(p).sort()) {
     const v = p[k];
-    if (v === undefined || k === "x" || k === "y" || k === "ghost") continue;
+    if (v === undefined || k === "x" || k === "y" || k === "ghost" || k === "deletedPoses") continue;
     s += k + (typeof v === "number" ? (k === "sa" || k === "sb" || k === "wl" || k === "yaw" || k === "turn" ? Math.round(v * 20) : Math.round(v)) : v) + ",";
   }
   return s;
