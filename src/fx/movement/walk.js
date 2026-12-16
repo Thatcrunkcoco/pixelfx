@@ -179,9 +179,14 @@ function hand(footAt) {
     // measured from Slynyrd's cycle: its near hand travels -30..+51 px across a 399 px figure (20% of height), and the
     // sweep is not symmetric — the arm reaches well forward of the body and only a little behind it (its angle runs
     // -5 to +22 degrees from vertical). The shoulder now sways with the hips (the sway moved into `hipX`), which adds
-    // to the arm's angle against the body, so the swing is trimmed to keep the same measured sweep: -8..24°.
-    near: { x: -1.8 + swing * 3.4, y: -16 + lag * 1.9 - sag * 0.6, z: 4.5 },
-    far: { x: 1.8 - swing * 3.4, y: -16 - lag * 1.0 - sag * 0.5, z: -4.5 },
+    // to the arm's angle against the body, so the swing is trimmed to keep the same measured sweep: -8..22°.
+    //
+    // The hands ride a little higher than they used to (16 -> 15 px below the shoulder line, less lag and sag): held
+    // low, the near hand came within 10.7 px of its shoulder at the back of the swing and the elbow folded to a 91°
+    // right angle. Raised, the 3D elbow stays in a relaxed 105..136° (near) and 113..129° (far) instead of 91..132° and
+    // 101..123°, and the swing and travel (18% of height) are unchanged.
+    near: { x: -1.8 + swing * 3.6, y: -15 + lag * 1.2 - sag * 0.3, z: 4.5 },
+    far: { x: 1.8 - swing * 3.6, y: -15 - lag * 0.6 - sag * 0.3, z: -4.5 },
   };
 }
 
