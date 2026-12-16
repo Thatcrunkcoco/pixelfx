@@ -90,6 +90,9 @@ const SHAPES = [CONTACT, DOWN, PASS, UP, CONTACT]; // contact closes the step: t
 // contact and 24° at pass). Going much past 8 buys distance by straightening the leg and stiffening the gait.
 const REACH = 5.5; // how far in front of and behind the hip a foot goes
 const STANCE = 0.5; // the share of a stride a foot is on the ground: half, so one lands as the other lifts
+// A planted foot travels from +REACH to -REACH at a constant speed: 11 px over half a stride (8 frames at 30 fps).
+// The walk plays on the spot, so an engine that moves the sprite must match it — 11 px per step, 22 px per 16-frame
+// stride (0.533 s), 41.25 px/s at 30 fps — or the feet skate. This is the one number an integrator cannot guess.
 const LIFT = 4; // how high a swinging foot clears the floor: a casual walk skims, it does not pick its feet up
 // The rig's own standing pose holds the foot 4 px above the floor (STAND: ffy -4). A foot dropped flat to 0 asks
 // the leg to reach 4 px further than it has, which folds the knee right up and drags the hips down with it. Keeping
@@ -101,18 +104,34 @@ const SINK = 0; // standing height: the hips ride the bob, and never sink into a
 const smooth = (u) => u * u * (3 - 2 * u);
 
 /**
+ * How far the boot is rolled at `u` through its own stride, in degrees: negative is the toe lifted for the heel strike,
+ * positive is the heel lifted and the weight on the toe. The rig already accepts a number for `toeF`/`toeB` and keeps
+ * the boot above the floor, so the foot can roll through the step instead of snapping flat-to-55°.
+ * `u = 0` is landing, `u = STANCE` is toe-off, `u = 1` is the next landing.
+ */
+function toeAngle(u) {
+  if (u < 0.12) return -18 * (1 - u / 0.12); // heel strike: toe up, rolling flat
+  if (u < 0.34) return 0; // flat, taking the weight
+  if (u < STANCE) return 42 * ((u - 0.34) / (STANCE - 0.34)); // heel lifts, rolling onto the toe
+  if (u < 0.62) return 42; // toe-off, heel well up
+  if (u < 0.86) return 42 * (1 - (u - 0.62) / (0.86 - 0.62)); // relaxes in the air
+  return -18 * ((u - 0.86) / (1 - 0.86)); // toe lifts ready for the heel strike
+}
+
+/**
  * Where a foot is, `u` (0..1) through its own stride. It is planted for the first half, travelling back under the
  * body at a steady pace — the mirror of the world moving past — and in the air for the second, coming from behind
  * the hip, up over the top and out to the front, landing exactly where the next stance begins. `u = 0` is its
  * landing, and the other foot is half a stride away at every moment, so the two never drift apart.
  */
 function foot(u) {
+  const toe = toeAngle(u);
   if (u < STANCE) {
     const k = u / STANCE; // planted: from in front of the hip to REACH behind it
-    return { x: REACH - k * REACH * 2, y: SOLE, toe: k > 0.6 };
+    return { x: REACH - k * REACH * 2, y: SOLE, toe };
   }
   const k = smooth((u - STANCE) / (1 - STANCE)); // in the air: from behind the hip to in front of it
-  return { x: -REACH + k * REACH * 2, y: SOLE - Math.sin(Math.PI * k) * LIFT, toe: k < 0.45 };
+  return { x: -REACH + k * REACH * 2, y: SOLE - Math.sin(Math.PI * k) * LIFT, toe };
 }
 
 // The arms swing opposite each other and opposite the legs — the near arm forward as the near LEG goes back. A
@@ -152,9 +171,10 @@ function hand(footAt) {
     // Forward and back on the arc, riding up at the ends of the swing and dropping through the middle. The swing is
     // measured from Slynyrd's cycle: its near hand travels -30..+51 px across a 399 px figure (20% of height), and the
     // sweep is not symmetric — the arm reaches well forward of the body and only a little behind it (its angle runs
-    // -5 to +22 degrees from vertical). Scaled to our 38 px figure that is a fuller swing than the walk used to have.
-    near: { x: -1 + swing * 4.6, y: -16 + lag * 1.9 - sag * 0.6, z: 4.5 },
-    far: { x: 1 - swing * 4.6, y: -16 - lag * 1.0 - sag * 0.5, z: -4.5 },
+    // -5 to +22 degrees from vertical). The shoulder now sways with the hips (the sway moved into `hipX`), which adds
+    // to the arm's angle against the body, so the swing is trimmed to keep the same measured sweep: -8..24°.
+    near: { x: -1.8 + swing * 3.4, y: -16 + lag * 1.9 - sag * 0.6, z: 4.5 },
+    far: { x: 1.8 - swing * 3.4, y: -16 - lag * 1.0 - sag * 0.5, z: -4.5 },
   };
 }
 
@@ -166,48 +186,42 @@ function hand(footAt) {
 const STEPS = FRAMES; // one key per frame
 
 // ---- the body's movement over the legs
-// A walk's hips are not driven by the four shapes; they ride two clean arcs per stride and sway once from side to
-// side, which is most of what makes a walk look like a walk rather than a body posing. Both are sines of the phase,
-// so there is nothing to round into steps and nothing to stutter:
+// A walk's hips are not driven by the four shapes; they ride the body up and down over the stance leg and lean once
+// from side to side over the foot that is carrying it, which is most of what makes a walk look like a walk rather
+// than a body posing.
 //
-//   · the bob has two peaks a stride: the hips are HIGHEST as a foot passes under the body (mid-stance) and LOWEST
-//     as the weight lands on it (contact) — and `crouch` is a lowering, so the value is at its smallest at pass
+//   · the bob has one rise and one fall a step: LOWEST at contact and through the down, HIGHEST at pass, and half-way
+//     back at the swing
 //   · the sway has one: the body leans over the foot that is carrying it
 //
-// `crouch` is the only lever on hip height (values under 4 are clamped, and every step above 4 is exactly 1 px), so
-// the bob is written in crouch units. The legs also force the hips down at contact to reach the outstretched feet,
-// which is why SINK is the standing cost and the arc rides on top of it.
+// How much bob is measured, not guessed. Slynyrd's Pixelblog 50 8-frame reference moves its head 8 px on a 399 px
+// figure — 2.0% of its height — with the low at contact/down, the peak at pass and the swing half-way down. Slynyrd
+// notes the shape is a TRIANGLE wave, not a sine: a sine's even rise and fall reads as floating, while a flat low,
+// a quick rise and a linear fall read as energy. Ours used to bob 4.2% of height, as a warped cosine, and the two
+// steps did not even agree with each other (the body dropped 1.6 px on one contact and 0.9 on the other).
 //
-// How much bob is measured, not guessed. openGameArt's reference walk (a 59 px figure, 8 frames, a plain casual walk)
-// moves its head 1 px over the whole cycle — about 1.7% of the figure's height, and its head also stays within 0.4 px
-// sideways. A walk this small barely bobs; the weight is in the legs and the arms, and the head floats. Ours used to
-// swing the hips across a full 2 px (6.9% of the figure), which the eye reads as a lurch, not a walk.
-const BOB = 0.5; // px of hip travel over the stride: at contact the hips are BOB below standing, at pass on it
+// The low is not free: the leg reaches the outstretched foot at contact, which puts the hips BOB_LOW below standing.
+// At pass the knee has to keep a little bend (a locked leg reads as a stilt), which keeps the hips BOB_HIGH down.
+const BOB_LOW = 1.11; // px below standing at contact — the leg's reach to the outstretched front foot
+const BOB_HIGH = 0.36; // px below standing at pass — enough bend in the stance knee to read as a leg
+const SWAY = 0.4; // px the hips lean over the planted foot, and back over the other
+/** How high the hips ride at `u` through a step, 0 (contact/down) to 1 (pass). A triangle, per Slynyrd. */
+function liftAt(u) {
+  const v = u % STANCE; // one step, half a stride
+  if (v < 0.25 * STANCE) return 0; // contact to down: flat at the low
+  if (v < 0.5 * STANCE) return (v - 0.25 * STANCE) / (0.25 * STANCE); // down to pass: rise
+  return 1 - (v - 0.5 * STANCE) / (0.5 * STANCE); // pass to contact: fall, through the swing at half-way
+}
 function pelvisAt(u) {
-  // The bob is not a sine: a walk drops into the recoil fast and rises out of it slowly. A pure cosine gives the same
-  // speed up and down, which is what makes a body look like it is floating rather than landing — the classic note is
-  // that contact "should snap into the recoil immediately, without an intervening drawing". Squaring the first half of
-  // the wave front-loads the drop and eases the recovery.
-  const c = -Math.cos(u * Math.PI * 4); // -1 at contact (lowest hips), +1 at pass (highest)
-  const warp = (v) => (v < 0 ? -Math.pow(-v, 1.6) : Math.pow(v, 0.75)); // down fast, up slow, ends pinned at ±1
-  const bob = warp(c);
-  const sway = Math.sin(u * Math.PI * 2); // one cycle a stride: over the planted foot and back
-  // The hips travel forward over the planted foot, and this is what bends the knee. A leg only folds when its hip
-  // comes nearer the planted foot than the leg is long, and the foot is pinned for its whole stance: if the hip stays
-  // put and the foot slides away underneath, the distance never closes and the solve straightens the leg (ours used to
-  // hold 16.2..16.8 px of a 16.9 px leg all through stance, so the knee never got past 18 degrees). Carrying the hips
-  // forward over mid-stance closes that gap and the knee has to fold to take it up — no crouch, no sunk hips.
-  //
-  // The amount is measured from a reference walk (Slynyrd's Pixelblog 50 8-frame cycle): its head holds one x position
-  // for all eight frames while the torso carries about 9 px of travel across a 372 px figure — 2.4% of height.
-  const HIP_TRAVEL = 0.9; // px the hips carry forward over a stance
+  const lift = liftAt(u);
+  // The lean is over the NEAR foot during the near half of the stride (u 0..0.5), so it is negative then and positive
+  // over the far foot. It lives in `hipX`, which moves the pelvis over the feet — `x` moves the feet too, and a foot
+  // that shifts while planted is the one thing a walk cycle must not do (it used to sway the whole sprite ±0.5 px,
+  // rounded to a whole pixel, which hitched the planted foot by a pixel at mid-stance).
   return {
-    crouch: BOB * (1 - bob),
-    // the hips carry forward over the planted foot and back; `x` would move the feet too, so this is its own field.
-    // The foot lands ahead and travels back underneath, so the hips must chase it forward through the stance.
-    hipX: -Math.cos(u * Math.PI * 2) * HIP_TRAVEL,
-    // the body rides over the planted foot, a little less than a pixel either side
-    x: sway * 0.5,
+    crouch: BOB_LOW + (BOB_HIGH - BOB_LOW) * lift,
+    hipX: -Math.sin(u * Math.PI * 2) * SWAY,
+    x: 0,
   };
 }
 export const act = {
@@ -250,8 +264,8 @@ export const act = {
       bx: swing.far.x, by: swing.far.y, bz: swing.far.z,
     };
     // toeF is the near foot and toeB the far one (the rig used to cross them; see rig's footAt)
-    if (near.toe) q.toeF = true;
-    if (far.toe) q.toeB = true;
+    if (near.toe) q.toeF = near.toe;
+    if (far.toe) q.toeB = far.toe;
     return [i * (D / STEPS), q];
   }),
 };
