@@ -260,6 +260,9 @@ function drawBody(S) {
     sweep(L.joint, L.end, 2.15, 1.4, sh, 0, 0.4);
     useFrame(nameFt);
     const R = F_(nameFt).R, a = F_(nameFt).t;
+    // the boot: a short shaft with a cuff that sits proud of the shin (so the boot has a readable top edge), then the
+    // foot from heel to toe
+    sweep(add(a, mv(R, [0, 1.0, 0])), add(a, mv(R, [0, 0.1, 0])), 1.75, 1.9, fo, 0);
     sweep(add(a, mv(R, [-1.5, -0.6, 0])), add(a, mv(R, [4.6, -1.1, 0])), 1.7, 1.25, fo, 0);
   };
   leg(false, legN, hipN, PART.thighN, PART.kneeN, PART.shinN, PART.footN, "thighN", "shinN", "footN");

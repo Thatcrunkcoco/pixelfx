@@ -8,11 +8,10 @@ import { hex } from "../../core/index.js";
 // at whatever pace you like. The gallery's own floor stands under him.
 //
 // Built from core's primitives only. Nothing here is borrowed from Sprite Fusion's files.
-// One full loop: four strides over 64 frames at 30 fps. Two strides would end with the feet and hands swapped —
-// which is the walk's own rhythm, not its end — and a loop that ends in the mirror of its start will pop when it
-// repeats. Four strides bring the body back to exactly where it began, so frame 64 is frame 0 and the walk keeps
-// going whichever way it is driven. 64 is also an exact frame count, so every key lands on a rendered frame.
-const FRAMES = 64;
+// One full loop: one stride (two steps) over 16 frames at 30 fps. The near foot lands at frame 0 and again at frame
+// 16, the far one lands half-way between, so 16 frames already bring the body back to exactly where it began and the
+// walk keeps going whichever way it is driven. 16 is also an exact frame count, so every key lands on a rendered frame.
+const FRAMES = 16;
 const D = FRAMES / 30;
 const SIDE = 40; // room for the stride either side of the feet
 const TOP = 46; // room above the feet for the crown
@@ -191,10 +190,10 @@ function hand(footAt) {
 }
 
 // ---- the keys
-// One key per frame of the loop, 64 of them at 30 fps. A walk is four strides before it repeats — two leading with
-// each foot — and this loop is exactly that, so frame 64 is frame 0 by construction and the walk continues the same
-// however it is driven. The feet are placed by their own stance (see `foot`), the hands swing opposite them, and the
-// shapes supply only the rise and fall of the body over the top.
+// One key per frame of the loop, 16 of them at 30 fps. One stride leads with each foot and returns to exactly where it
+// began, so frame 16 is frame 0 by construction and the walk continues the same however it is driven. The feet are
+// placed by their own stance (see `foot`), the hands swing opposite them, and the shapes supply only the rise and fall
+// of the body over the top.
 const STEPS = FRAMES; // one key per frame
 
 // ---- the body's movement over the legs
@@ -239,9 +238,9 @@ function pelvisAt(u) {
 export const act = {
   poses: Array.from({ length: STEPS + 1 }, (_, i) => {
     const t = (i % STEPS) / STEPS; // 0..1 around the whole loop, wrapping at STEPS so frame 0 and the last agree
-    // two strides per half-loop, four per loop, and the near foot takes one stride to the far foot's next: each is a
-    // continuous function of the phase, so no key ever renames a foot and nothing jumps
-    const strideF = t * 4;
+    // one stride per loop, the far foot half a stride behind the near: each is a continuous function of the phase,
+    // so no key ever renames a foot and nothing jumps
+    const strideF = t;
     // each foot runs its own stride, the far one half a stride behind the near
     const near = foot(strideF % 1), far = foot((strideF + 0.5) % 1);
     // The arms swing with the OPPOSITE foot: the near arm is forward when the near foot is back, and the near foot
@@ -275,9 +274,10 @@ export const act = {
       fx: swing.near.x, fy: swing.near.y, fz: swing.near.z,
       bx: swing.far.x, by: swing.far.y, bz: swing.far.z,
     };
-    // toeF is the near foot and toeB the far one (the rig used to cross them; see rig's footAt)
-    if (near.toe) q.toeF = near.toe;
-    if (far.toe) q.toeB = far.toe;
+    // toeF is the near foot and toeB the far one (the rig used to cross them; see rig's footAt). Always a number:
+    // leaving the 0 out made the runtime's lerpPose fill the missing key from the NEXT pose, popping the toe 0.72 px.
+    q.toeF = near.toe;
+    q.toeB = far.toe;
     return [i * (D / STEPS), q];
   }),
 };
