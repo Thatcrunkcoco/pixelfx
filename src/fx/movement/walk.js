@@ -89,6 +89,13 @@ const SHAPES = [CONTACT, DOWN, PASS, UP, CONTACT]; // contact closes the step: t
 // (measured: 16.82 px of the leg's 16.9 at contact, so the leg is long but not locked — the knee still bends 14° at
 // contact and 24° at pass). Going much past 8 buys distance by straightening the leg and stiffening the gait.
 const REACH = 5.5; // how far in front of and behind the hip a foot goes
+// The figure is turned three-quarters to us, so its hips are not side by side in x: the near hip sits about 1.65 px
+// behind the far one. Feet placed at ±REACH therefore stretch the near leg further at a near-foot contact than the
+// far leg at a far-foot contact (7.15 px vs 3.85 px), and the knees read differently on the two steps (11° vs 40°).
+// Nudging each foot towards its own hip (near foot left, far foot right) splits the difference: about half the
+// 1.65 px, which evens the knees to 21°/36° while keeping the stride widths close (9.6 vs 12.4 px instead of 7.7/14.3
+// for the full offset, which read as a limp).
+const FOOT_OFFSET = 0.7;
 const STANCE = 0.5; // the share of a stride a foot is on the ground: half, so one lands as the other lifts
 // A planted foot travels from +REACH to -REACH at a constant speed: 11 px over half a stride (8 frames at 30 fps).
 // The walk plays on the spot, so an engine that moves the sprite must match it — 11 px per step, 22 px per 16-frame
@@ -254,12 +261,12 @@ export const act = {
       // the rig puts the hips at 45% of it, so a swing here is a real counter-rotation rather than a whole-body turn.
       // Six degrees either side of the rig's own 36 is a casual swagger; more starts to read as strutting.
       turn: TURN + Math.sin(u * Math.PI * 2) * 6 * DEG,
-      // the head rides over the front foot: the rig gives the head only a third of the chest's tilt, so at a walking
-      // lean it would still sit a pixel behind the chest. A small nod carries it ahead of the hips, and it eases with
-      // the same beat as the lean so the two move together.
-      hy: 1 + (1 - Math.cos(u * Math.PI * 4)) * 0.2,
-      ffx: near.x, ffy: near.y,
-      fbx: far.x, fby: far.y,
+      // The head stays LEVEL through the stride: a fixed, upright nod. It used to nod 1..1.4 (an 8-11° tilt that
+      // rocked with every step), which Williams flags as the first thing the eye picks up; the reference's head block
+      // does not rotate at all. `hy` 0 is the rig's standing head, stacked over the neck now that the torso is upright.
+      hy: 0,
+      ffx: near.x - FOOT_OFFSET, ffy: near.y,
+      fbx: far.x + FOOT_OFFSET, fby: far.y,
       fx: swing.near.x, fy: swing.near.y, fz: swing.near.z,
       bx: swing.far.x, by: swing.far.y, bz: swing.far.z,
     };
