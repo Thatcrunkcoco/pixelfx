@@ -254,6 +254,10 @@ function filter() {
 
 // ---- detail
 let detail = null;
+let againstPlayer = null;
+// Both live panes of the detail view, current first: the view controls drive every one of them so a comparison
+// really compares the same moment, speed, backdrop, palette and orientation.
+const panes = () => [detail, againstPlayer].filter((p) => p);
 // the effect as it is at a commit, for side-by-side: ?against=<hash> (or a branch or tag). A preview built with
 // --against has no query string when opened from disk, so it falls back to the ref the build recorded.
 const AGAINST = new URLSearchParams(location.search).get("against") ?? globalThis.PIXELFX_BUILD?.ref ?? null;
@@ -264,14 +268,15 @@ const AGAINST = new URLSearchParams(location.search).get("against") ?? globalThi
  */
 function wireScrub() {
   const range = $("#d-scrub"), out = $("#d-frame"), prev = $("#d-prev"), next = $("#d-next");
-  const players = () => [detail, againstPlayer].filter((p) => p);
+  const players = panes;
   const n = detail.frameCount;
   range.max = String(n - 1);
   range.value = "0";
+  frameNote = "";
   const show = (i) => {
     const k = Math.max(0, Math.min(n - 1, i));
     range.value = String(k);
-    out.textContent = `${k} / ${n - 1} · ${(k / detail.fx.meta.fps).toFixed(2)}s`;
+    out.textContent = `${k} / ${n - 1} · ${(k / detail.fx.meta.fps).toFixed(2)}s${frameNote}`;
     for (const p of players()) p.scrubTo(Math.min(k, p.frameCount - 1));
     $("#d-play").textContent = "play";
     $("#d-play").setAttribute("aria-pressed", "false");
@@ -286,6 +291,8 @@ function wireScrub() {
   scrub = { show, players };
 }
 let scrub = null;
+// "(that version: N frames)" when the two halves differ; kept out of show()'s own text so scrubbing doesn't erase it
+let frameNote = "";
 
 /**
  * The other half of a comparison: the same effect loaded from src/ as it was at AGAINST.
@@ -320,29 +327,45 @@ function openAgainst(fx, screen) {
   $("#d-against-label").textContent = AGAINST;
   wrap.classList.toggle("screen", screen);
   const canvas = $("#against");
+  // a slow load must not attach the old effect to a different detail view the user has since opened
+  const opening = detail;
   loadAgainst(fx).then((oldFx) => {
+    if (detail !== opening) return;
     try {
       const ax = isScreen(oldFx);
       canvas.parentElement.classList.toggle("screen", ax);
-      againstPlayer = ax ? new Player(canvas, oldFx, 16 / 9, 1) : new Player(canvas, oldFx, 16 / 10, 1.6);
-      againstPlayer.playing = detail.playing;
-      againstPlayer.speed = detail.speed;
-      if (detail.bg) againstPlayer.setBg(detail.bg);
-      againstPlayer.render();
+      const p = ax ? new Player(canvas, oldFx, 16 / 9, 1) : new Player(canvas, oldFx, 16 / 10, 1.6);
+      againstPlayer = p;
+      // carry over everything the controls can have changed before this half finished loading
+      p.playing = opening.playing;
+      p.speed = opening.speed;
+      p.flip = opening.flip;
+      p.actor = opening.actor;
+      p.opts = { ...opening.opts };
+      p.bg = opening.bg;
+      if (!opening.actor && oldFx.mod.act) p.layout(p.aspect, p.pad);
+      else {
+        p.setBg(opening.bg);
+        p.restart();
+      }
+      if (opening.scrubbing) p.scrubTo(Math.min(+$("#d-scrub").value, p.frameCount - 1));
+      else p.render();
       // the two halves may not be the same length: say so rather than silently comparing frame 18 to frame 18
-      if (againstPlayer.frameCount !== detail.frameCount) {
-        $("#d-frame").textContent += ` (that version: ${againstPlayer.frameCount} frames)`;
+      if (p.frameCount !== opening.frameCount) {
+        frameNote = ` (that version: ${p.frameCount} frames)`;
+        $("#d-frame").textContent += frameNote;
       }
     } catch (e) {
+      if (detail !== opening) return;
       err.hidden = false;
       err.textContent = `this effect at ${AGAINST} can't be drawn here: ${e.message}`;
     }
   }).catch((e) => {
+    if (detail !== opening) return;
     err.hidden = false;
     err.textContent = `${AGAINST} doesn't have this effect at that path: ${e.message}`;
   });
 }
-let againstPlayer = null;
 
 function openDetail(fx) {
   const d = $("#detail");
@@ -358,8 +381,8 @@ function openDetail(fx) {
     ...[["kind", m.loop ? "loop" : "one-shot"], ["length", `${+m.duration.toFixed(2)} s, ${frames} frames at ${m.fps} fps`], ...(fx.mod.act ? [["acted", actFacts(fx.mod)]] : []), ["canvas", `${m.size[0]} × ${m.size[1]} px`], ["tags", m.tags.join(", ")]].flatMap(([k, v]) => [el("dt", { textContent: k }), el("dd", { textContent: v })]),
   );
   // controls
-  $("#d-bg").replaceChildren(...BACKDROPS.concat("none").map((b) => btn(b, () => detail.setBg(b), b === m.bg, "bg")));
-  $("#d-speed").replaceChildren(...[0.25, 0.5, 1].map((s) => btn(`${s}×`, () => (detail.speed = s), s === 1, "speed")));
+  $("#d-bg").replaceChildren(...BACKDROPS.concat("none").map((b) => btn(b, () => panes().forEach((p) => p.setBg(b)), b === m.bg, "bg")));
+  $("#d-speed").replaceChildren(...[0.25, 0.5, 1].map((s) => btn(`${s}×`, () => panes().forEach((p) => (p.speed = s)), s === 1, "speed")));
   wireScrub();
   const pal = $("#d-pal");
   pal.replaceChildren(el("option", { value: "", textContent: "its own" }), ...Object.keys(PAL).map((k) => el("option", { value: k, textContent: k })));
@@ -442,7 +465,7 @@ function wireDetail() {
   $("#d-play").addEventListener("click", (e) => {
     const on = !detail.playing;
     // both halves of a comparison run or pause together, leaving any scrubbed frame behind
-    for (const p of [detail, againstPlayer].filter(Boolean)) {
+    for (const p of panes()) {
       p.release();
       p.playing = on;
       p.restart();
@@ -450,28 +473,40 @@ function wireDetail() {
     e.target.setAttribute("aria-pressed", String(on));
     e.target.textContent = on ? "pause" : "play";
   });
-  $("#d-again").addEventListener("click", () => detail.restart());
+  $("#d-again").addEventListener("click", () => panes().forEach((p) => p.restart()));
   $("#d-flip").addEventListener("click", (e) => {
     detail.flip = !detail.flip;
     e.target.setAttribute("aria-pressed", String(detail.flip));
-    detail.restart();
+    for (const p of panes()) {
+      p.flip = detail.flip;
+      p.restart();
+    }
     code(detail.fx);
   });
   $("#d-actor").addEventListener("click", (e) => {
     detail.actor = !detail.actor;
     e.target.setAttribute("aria-pressed", String(detail.actor));
-    // with an act, the character is the performance: off shows the effect alone, as a sprite sheet has it
-    if (detail.fx.mod.act) detail.layout(detail.aspect, detail.pad);
-    detail.dirty = true;
+    for (const p of panes()) {
+      p.actor = detail.actor;
+      // with an act, the character is the performance: off shows the effect alone, as a sprite sheet has it
+      if (p.fx.mod.act) p.layout(p.aspect, p.pad);
+      p.dirty = true;
+    }
   });
   $("#d-seed").addEventListener("click", () => {
-    detail.opts.seed = 1 + Math.floor(Math.random() * 9999);
-    detail.restart();
+    const seed = 1 + Math.floor(Math.random() * 9999);
+    for (const p of panes()) {
+      p.opts.seed = seed;
+      p.restart();
+    }
   });
   $("#d-pal").addEventListener("change", (e) => {
-    if (e.target.value) detail.opts.palette = PAL[e.target.value];
-    else delete detail.opts.palette;
-    detail.restart();
+    const v = e.target.value;
+    for (const p of panes()) {
+      if (v) p.opts.palette = PAL[v];
+      else delete p.opts.palette;
+      p.restart();
+    }
     code(detail.fx);
   });
   $("#d-make").addEventListener("click", sheet);
@@ -494,7 +529,7 @@ function frameLoop(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   // both halves of a comparison are stepped from this one clock, so they can never drift apart by a frame
-  if (detail) { detail.tick(dt); if (againstPlayer) againstPlayer.tick(dt); }
+  if (detail) for (const p of panes()) p.tick(dt);
   else for (const t of tiles) if (t.visible && t.player && !t.fig.hidden && (!reduced || t.hover)) t.player.tick(dt);
   requestAnimationFrame(frameLoop);
 }

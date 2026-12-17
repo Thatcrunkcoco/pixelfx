@@ -259,8 +259,10 @@ node tools/serve.mjs
 open http://localhost:8080/gallery/?against=a841596
 ```
 
-Either way the left pane is your working tree, the right is that commit's `src/`, and both run from one clock. Nothing
-is checked out or stashed. Use any commit hash, branch or tag.
+Either way the left pane is your working tree, the right is that commit's `src/`, and both run from one clock. The
+detail controls — pause/again, speed, frame scrubber, backdrop, palette, seed, mirror and character — drive both panes
+together; sprite sheet stays with the working tree. Nothing is checked out or stashed. Use any commit hash, branch or
+tag.
 
 ## publish it on patch.
 
