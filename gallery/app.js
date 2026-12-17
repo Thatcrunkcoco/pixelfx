@@ -442,20 +442,44 @@ function code(fx) {
   $("#d-src").href = `${REPO}/blob/main/src/fx/${fx.id}.js`;
 }
 function sheet() {
-  const fx = detail.fx, m = fx.meta, [w, h] = m.size, n = Math.max(1, Math.round(m.duration * m.fps) + (m.loop ? 0 : 1));
+  const fx = detail.fx, m = fx.meta, fps = m.fps, acted = !!fx.mod.act && detail.actor;
+  let w, h, n, inst, drawFrame;
+  if (acted) {
+    // an act is the whole performance: character, target, wind-up and recovery on a canvas big enough for all of it
+    const b = actBounds(fx.mod), pad = 6;
+    w = b.x1 - b.x0 + pad * 2;
+    h = b.y1 - b.y0 + pad * 2;
+    const make = () => createAct(fx.mod, { x: pad - b.x0, y: pad - b.y0, ...detail.opts, flip: detail.flip });
+    if (m.loop) n = Math.max(1, Math.round(m.duration * fps));
+    else {
+      const probe = make();
+      n = 1;
+      while (!probe.done() && n < 1200) {
+        probe.update(1 / fps);
+        n++;
+      }
+    }
+    inst = make();
+    drawFrame = (frame) => inst.draw(frame, { body: detail.actor, target: true });
+  } else {
+    [w, h] = m.size;
+    n = Math.max(1, Math.round(m.duration * fps) + (m.loop ? 0 : 1));
+    inst = createFx(fx.mod, { x: m.origin[0], y: m.origin[1], ...detail.opts, flip: detail.flip });
+    drawFrame = (frame) => inst.draw(frame);
+  }
   const cols = Math.min(n, Math.max(1, Math.ceil(Math.sqrt((n * h) / w)))), rows = Math.ceil(n / cols);
   const cv = el("canvas", { width: cols * w, height: rows * h }), ctx = cv.getContext("2d");
   const frame = createFrame(w, h), img = ctx.createImageData(w, h);
-  const inst = createFx(fx.mod, { x: m.origin[0], y: m.origin[1], ...detail.opts, flip: detail.flip });
   for (let i = 0; i < n; i++) {
-    if (i) inst.update(1 / m.fps);
-    inst.draw(clearFrame(frame));
+    if (i) inst.update(1 / fps);
+    drawFrame(clearFrame(frame));
     composite(frame, img.data, null);
     ctx.putImageData(img, (i % cols) * w, Math.floor(i / cols) * h);
   }
   const k = Math.max(1, Math.min(4, Math.floor(1100 / (cols * w))));
   const pic = el("img", { src: cv.toDataURL("image/png"), alt: `${m.name} sprite sheet`, width: cols * w * k, height: rows * h * k });
-  $("#d-sheet").replaceChildren(pic, el("p", { textContent: `${n} frames of ${w} × ${h} px, ${cols} across, ${m.fps} fps, ${m.loop ? "loops" : "plays once"}. Save the image, or run: node tools/render.mjs ${fx.id} --sheet` }));
+  const cmd = acted ? `node tools/act.mjs ${fx.id} --sheet` : `node tools/render.mjs ${fx.id} --sheet`;
+  $("#d-sheet").replaceChildren(pic, el("p", { textContent: `${n} frames of ${w} × ${h} px, ${cols} across, ${fps} fps, ${m.loop ? "loops" : "plays once"}. Save the image, or run: ${cmd}` }));
 }
 function wireDetail() {
   const d = $("#detail");

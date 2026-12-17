@@ -23,7 +23,9 @@ const ids = resolveIds(pos);
 for (const id of ids) {
   const fx = await loadEffect(id);
   if (flags.sheet) {
-    const r = renderAct(fx, { fps: fx.meta.fps, bg: "none", target: !flags["no-target"], hold: 0 }), name = id.split("/")[1], base = join(ROOT, "records", "act", id.replace("/", "-"));
+    // a looping act's sheet is one cycle, like the effect's own sheet and the gallery's; one-shots keep the whole act
+    const frames = fx.meta.loop ? Math.max(1, Math.round(fx.meta.duration * fx.meta.fps)) : undefined;
+    const r = renderAct(fx, { fps: fx.meta.fps, bg: "none", target: !flags["no-target"], hold: 0, frames }), name = id.split("/")[1], base = join(ROOT, "records", "act", id.replace("/", "-"));
     const s = spriteSheet(fx, r, name);
     s.json.meta.pixelfx.pivot = r.pivot;
     save(`${base}.sheet.png`, s.png);

@@ -96,7 +96,7 @@ export function renderAct(fx, opts = {}) {
   const w = b.x1 - b.x0 + pad * 2, h = b.y1 - b.y0 + pad * 2, X = pad - b.x0, Y = pad - b.y0;
   const frame = createFrame(w, h), bgKind = opts.bg ?? meta.bg, bg = bgKind === "none" ? null : backdrop(bgKind, w, h, Y);
   const act = createAct(fx.mod, { x: X, y: Y, ...(opts.seed !== undefined ? { seed: opts.seed } : {}), ...(opts.options ?? {}) });
-  const frames = [], max = Math.round((opts.seconds ?? (meta.loop ? meta.duration * 2 - act.t : 8)) * fps);
+  const frames = [], max = Math.round((opts.seconds ?? (meta.loop ? meta.duration * 2 - act.t : 8)) * fps), limit = opts.frames ?? Infinity;
   const show = () => {
     clearFrame(frame);
     act.draw(frame, { body: opts.actor !== false, target: opts.target !== false });
@@ -104,7 +104,7 @@ export function renderAct(fx, opts = {}) {
     frames.push({ t: act.t, frozen: act.frozen, color: sx || sy ? shifted(rgba, w, h, sx, sy) : rgba, clear: rgba });
   };
   show();
-  for (let i = 0; i < max && !act.done(); i++) {
+  for (let i = 0; i < max && !act.done() && frames.length < limit; i++) {
     act.update(1 / fps);
     show();
   }
