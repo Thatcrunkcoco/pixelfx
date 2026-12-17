@@ -62,6 +62,11 @@ that loop come from `cycle`, motion from `fly`, noise from `loopNoise`/`tileFbm`
   silhouette and its own colors (`pixels`, a Uint32Array, 0 where empty) in local space, feet at (0, 0). Recolor
   `pixels` for frozen, poisoned, stone; outline `mask` for auras. Export `actorAlpha(t, o)` (0..1) when the
   character should vanish or appear; previews follow it.
+- **Locomotion** (`meta.locomotion`): an on-the-spot cycle states the speed it is drawn for —
+  `{ speed, step, stride, stepFrames, strideFrames }` in px and px/s (e.g. `movement/walk`: 41.25 px/s, 11 px per step,
+  22 px per 16-frame stride at 30 fps). An engine moves the sprite at `speed`; the frames never translate themselves
+  (the rig rounds every pixel to whole coordinates, so a sub-pixel slide would jitter). It is exported as
+  `meta.pixelfx.locomotion` in a sprite sheet's JSON.
 - **Acts** (`export const act`): what the body does around the effect. Any effect with a character should have one; see
   below.
 - **Credit.** If you adapt a specific recipe from one of Hugo's files, put a two-line credit at the top of yours:

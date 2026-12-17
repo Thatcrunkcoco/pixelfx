@@ -32,7 +32,7 @@ sliding, dashing, jumping, rolling: the basics of getting around.
 |---|---|---|---|---|
 | Boogie woogie | `movement/boogie-woogie` | loop 2.3s | 320×190 | He claps his hands, an impact frame snaps the room white, and he and the training dummy have traded places; he claps again and they snap back. |
 | Slide | `movement/slide` | one-shot 1.62s | 372×116 | He coils, throws himself flat and skids on his trailing boot: the ground tears past in streaks, dust sprays back in a wedge, and the skid leaves scuffs he climbs out of. |
-| Walk | `movement/walk` | loop 0.53s | 80×56 | A walk cycle on the spot: heel down, weight down, the back leg swings through, the toe pushes off, then the other side. |
+| Walk | `movement/walk` | loop 0.53s | 80×56 | A walk cycle on the spot: heel down, weight down, the back leg swings through, the toe pushes off, then the other side. Move the sprite at 41.25 px/s. |
 
 ## fire
 

@@ -5,7 +5,8 @@ import { hex } from "../../core/index.js";
 // stride, and the bob and the push-off that separate a walk from a body posing.
 //
 // He walks on the spot: the cycle is in the body alone, so it is the form an engine wants — a sheet you move yourself
-// at whatever pace you like. The gallery's own floor stands under him.
+// at the speed in `meta.locomotion` (41.25 px/s at 30 fps), or the planted foot skates. The gallery's own floor stands
+// under him.
 //
 // Built from core's primitives only. Nothing here is borrowed from Sprite Fusion's files.
 // One full loop: one stride (two steps) over 16 frames at 30 fps. The near foot lands at frame 0 and again at frame
@@ -13,12 +14,16 @@ import { hex } from "../../core/index.js";
 // walk keeps going whichever way it is driven. 16 is also an exact frame count, so every key lands on a rendered frame.
 const FRAMES = 16;
 const D = FRAMES / 30;
+const REACH = 5.5; // how far in front of and behind the hip a foot goes
+const STEP = REACH * 2; // px a planted foot travels in one step (half a stride), from +REACH to -REACH
+const STRIDE = STEP * 2; // px in one stride (two steps), the full loop
+const SPEED = STRIDE / D; // px/s the sprite must move at so the planted foot does not skate: 41.25 at 30 fps
 const SIDE = 40; // room for the stride either side of the feet
 const TOP = 46; // room above the feet for the crown
 
 export const meta = {
   name: "Walk",
-  desc: "A walk cycle on the spot: heel down, weight down, the back leg swings through, the toe pushes off, then the other side.",
+  desc: `A walk cycle on the spot: heel down, weight down, the back leg swings through, the toe pushes off, then the other side. Move the sprite at ${SPEED} px/s.`,
   tags: ["movement", "walk", "gait", "locomotion", "character", "cycle", "loop", "directional"],
   size: [SIDE * 2, TOP + 10],
   origin: [SIDE, TOP + 10], // the feet, 10 px above the canvas's bottom
@@ -27,6 +32,9 @@ export const meta = {
   fps: 30,
   bg: "ground",
   actor: 2,
+  // The walk plays on the spot: move the sprite yourself at `speed` px/s or the planted foot skates. Published here
+  // (and in a sprite sheet's `meta.pixelfx.locomotion`) because it is the one number an integrator cannot guess.
+  locomotion: { speed: SPEED, step: STEP, stride: STRIDE, stepFrames: FRAMES / 2, strideFrames: FRAMES },
   options: {
     seed: 1,
     dust: "#a99dbb", // the grey of the boot's dust
@@ -87,7 +95,6 @@ const SHAPES = [CONTACT, DOWN, PASS, UP, CONTACT]; // contact closes the step: t
 // ±8 px gives a 16 px stride, a longer, more laid-back step than ±7's 14, and still leaves the hips their 2 px of bob
 // (measured: 16.82 px of the leg's 16.9 at contact, so the leg is long but not locked — the knee still bends 14° at
 // contact and 24° at pass). Going much past 8 buys distance by straightening the leg and stiffening the gait.
-const REACH = 5.5; // how far in front of and behind the hip a foot goes
 // The figure is turned three-quarters to us, so its hips are not side by side in x: the near hip sits about 1.65 px
 // behind the far one. Feet placed at ±REACH therefore stretch the near leg further at a near-foot contact than the
 // far leg at a far-foot contact (7.15 px vs 3.85 px), and the knees read differently on the two steps (11° vs 40°).
@@ -96,9 +103,8 @@ const REACH = 5.5; // how far in front of and behind the hip a foot goes
 // for the full offset, which read as a limp).
 const FOOT_OFFSET = 0.7;
 const STANCE = 0.5; // the share of a stride a foot is on the ground: half, so one lands as the other lifts
-// A planted foot travels from +REACH to -REACH at a constant speed: 11 px over half a stride (8 frames at 30 fps).
-// The walk plays on the spot, so an engine that moves the sprite must match it — 11 px per step, 22 px per 16-frame
-// stride (0.533 s), 41.25 px/s at 30 fps — or the feet skate. This is the one number an integrator cannot guess.
+// A planted foot travels from +REACH to -REACH at a constant speed: STEP px over half a stride (stepFrames at 30 fps).
+// The walk plays on the spot, so an engine that moves the sprite must match SPEED — the numbers are in `meta.locomotion`.
 const LIFT = 4; // how high a swinging foot clears the floor: a casual walk skims, it does not pick its feet up
 // The rig's own standing pose holds the foot 4 px above the floor (STAND: ffy -4). A foot dropped flat to 0 asks
 // the leg to reach 4 px further than it has, which folds the knee right up and drags the hips down with it. Keeping

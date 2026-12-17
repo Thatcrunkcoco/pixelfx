@@ -123,6 +123,11 @@ That writes a transparent PNG of every frame in a grid and an Aseprite-style JSO
 `meta.pixelfx` with fps, loop, columns and the pivot). Phaser's atlas loader and the Aseprite importers for Godot
 and Unity read it. `node tools/sheets.mjs` exports the whole library to `sheets/`.
 
+Looping movement like `movement/walk` is drawn on the spot: the JSON carries `meta.pixelfx.locomotion` with the
+speed it was drawn for (the walk is 41.25 px/s at 30 fps, 11 px per step, 22 px per 16-frame stride). Move the
+sprite yourself at that speed — the frames never translate themselves, because the rig rounds every pixel to whole
+coordinates and a sub-pixel slide would jitter. Any other speed makes the planted foot skate.
+
 Any effect takes a `palette` (a dark-to-bright ramp of hex colors), so a fire can burn blue and a heal can glow
 pink without touching its code:
 
