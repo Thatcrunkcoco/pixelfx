@@ -213,21 +213,28 @@ const STEPS = FRAMES; // one key per frame
 //
 // How much bob is measured, not guessed. Slynyrd's Pixelblog 50 8-frame reference moves its head 8 px on a 399 px
 // figure — 2.0% of its height — with the low at contact/down, the peak at pass and the swing half-way down. Slynyrd
-// notes the shape is a TRIANGLE wave, not a sine: a sine's even rise and fall reads as floating, while a flat low,
-// a quick rise and a linear fall read as energy. Ours used to bob 4.2% of height, as a warped cosine, and the two
-// steps did not even agree with each other (the body dropped 1.6 px on one contact and 0.9 on the other).
+// notes the shape is a TRIANGLE wave, not a sine: a sine's even rise and fall reads as floating, while a linear rise
+// and fall reads as energy.
 //
 // The low is not free: the leg reaches the outstretched foot at contact, which puts the hips BOB_LOW below standing.
-// At pass the knee has to keep a little bend (a locked leg reads as a stilt), which keeps the hips BOB_HIGH down.
-const BOB_LOW = 1.11; // px below standing at contact — the leg's reach to the outstretched front foot
-const BOB_HIGH = 0.36; // px below standing at pass — enough bend in the stance knee to read as a leg
+// The high is set by the leg's straightness, not by the reference's 2.0%: at pass the hip-to-ankle distance is only
+// 16.1 px of the leg's 16.9, so holding the hips at BOB_HIGH 0.36 folded the stance knee 30-43° all through stance
+// (3D interior 131-158°) while the reference's planted leg is straight (a few degrees). Raising the pass to -0.39
+// (hips 0.39 px above standing) puts the knee at the rig's straight-leg limit (169°) at pass and keeps it ~145-169°
+// through stance; BOB_LOW 0.87 is where the contact leg already reaches its limit, so the solver does not have to
+// sink the pelvis. The bob is then 1.24 px = 3.3% of height, but the drawn head still moves 1 px, the same as before.
+const BOB_LOW = 0.87; // px below standing at contact — the leg's reach to the outstretched front foot
+const BOB_HIGH = -0.39; // px below standing at pass — negative: the hips ride just above standing to straighten the leg
 const SWAY = 0.4; // px the hips lean over the planted foot, and back over the other
-/** How high the hips ride at `u` through a step, 0 (contact/down) to 1 (pass). A triangle, per Slynyrd. */
+/**
+ * How high the hips ride at `u` through a step, 0 (contact) to 1 (pass). A pure triangle, per Slynyrd: the hips rise
+ * from the moment the foot lands, because any time spent flat at the low while the foot is coming under the body
+ * leaves the leg slack and folds the knee.
+ */
 function liftAt(u) {
   const v = u % STANCE; // one step, half a stride
-  if (v < 0.25 * STANCE) return 0; // contact to down: flat at the low
-  if (v < 0.5 * STANCE) return (v - 0.25 * STANCE) / (0.25 * STANCE); // down to pass: rise
-  return 1 - (v - 0.5 * STANCE) / (0.5 * STANCE); // pass to contact: fall, through the swing at half-way
+  const half = STANCE / 2; // pass is half-way through the step
+  return v < half ? v / half : 1 - (v - half) / half;
 }
 function pelvisAt(u) {
   const lift = liftAt(u);
