@@ -15,7 +15,9 @@ import * as moves_pistol_shots from "./moves/pistol-shots.js";
 import * as moves_rocket_launcher from "./moves/rocket-launcher.js";
 import * as moves_sword_combo from "./moves/sword-combo.js";
 import * as movement_boogie_woogie from "./movement/boogie-woogie.js";
+import * as movement_crouch from "./movement/crouch.js";
 import * as movement_slide from "./movement/slide.js";
+import * as movement_stand_up from "./movement/stand-up.js";
 import * as movement_walk from "./movement/walk.js";
 import * as fire_brazier from "./fire/brazier.js";
 import * as fire_campfire from "./fire/campfire.js";
@@ -295,7 +297,9 @@ export const effects = {
   "moves/rocket-launcher": moves_rocket_launcher,
   "moves/sword-combo": moves_sword_combo,
   "movement/boogie-woogie": movement_boogie_woogie,
+  "movement/crouch": movement_crouch,
   "movement/slide": movement_slide,
+  "movement/stand-up": movement_stand_up,
   "movement/walk": movement_walk,
   "fire/brazier": fire_brazier,
   "fire/campfire": fire_campfire,
