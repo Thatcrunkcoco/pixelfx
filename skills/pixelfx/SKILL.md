@@ -73,6 +73,10 @@ additive over dark scenes; for bright scenes, render a recolored version or keep
 
 For the full library: `node tools/render.mjs <category> --sheet` does a whole category.
 
+Locomotion loops (`movement/walk`) are drawn on the spot: the sheet's JSON carries `meta.pixelfx.locomotion` with
+the speed to move the sprite at (the walk is 41.25 px/s at 30 fps, 11 px per step). Move it yourself at that speed;
+any other speed skates, and the frames never translate themselves.
+
 **A hit needs a body behind it.** An effect alone looks like a sticker. Effects with a character carry an `act`: when the body winds
 up, when to freeze, how the target reacts. Use it whichever way the game is built:
 

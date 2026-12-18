@@ -1,6 +1,7 @@
 // The stance acts start from. A pose only says what differs from standing easy (STAND in rig.js), in screen terms, px from
 // the feet, y negative up. Give the hands and feet; the skeleton works out the rest.
 //   x, y       where the feet are, from the effect's origin
+//   hipX       the hips carried forward (+) or back (-) over the feet, without moving them: a walk's weight shift
 //   crouch     hips lowered; lean  the spine bent forward (+) or back (-); hx, hy  the head rolled, nodded
 //   fx, fy, fz the near (right) hand; bx, by, bz  the far (left) hand; ffx, ffy  the near foot; fbx, fby  the far foot
 //   turn       how far the chest faces us, in radians (it follows the hands if you leave it out); yaw  the whole body turned
@@ -10,7 +11,9 @@
 //   wl, wz     foreshorten the weapon towards (or, wz -1, away from) the viewer: wl is its length on screen, 1 is full
 //   pull, nocked  a bow drawn to the far hand, an arrow on the string
 //   offWeapon, sb  a weapon in the far hand and its angle
-//   toeF, toeB up on the toes; ghost  leave after-images
+//   toeF, toeB up on the toes: the NEAR foot and the FAR foot. `true` is the standing 55 degrees, a number is any
+//              other angle in that direction, so a foot can roll heel-to-toe instead of switching. Neither ever goes
+//              through the floor: a boot dropped too low is lifted until it sits on it. ghost  leave after-images
 //
 // How the body works. He faces right, three-quarters towards us, so his near shoulder is on the LEFT of the chest on screen and
 // his far shoulder on the right: for arms raised or open to us, the near hand goes left (fx < 0) and the far hand right (bx > 0). A hand

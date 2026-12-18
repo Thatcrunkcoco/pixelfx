@@ -36,10 +36,12 @@ const clamp01 = (v) => Math.max(0, Math.min(1, v));
 // ---- the body's measurements, in pixels
 const M = {
   pelvis: 19.7, spine1: 2.8, spine2: 4.6, shoulderUp: 2.5, shoulderOut: 5.9, neckUp: 4.0, headUp: 3.1,
-  hipDown: 1.1, hipOut: 2.8, thigh: 8.6, shin: 8.3, upper: 7.6, fore: 7.4, turn: 36 * DEG,
+  hipDown: 1.1, hipOut: 2.8, thigh: 7.9, shin: 9.0, upper: 7.6, fore: 7.4, turn: 36 * DEG,
 };
 /** Standing easy, in screen terms: hands and feet are where they should end up, y negative is up. */
 export const STAND = { lean: 0, crouch: 0, yaw: 0, fx: -3, fy: -15, bx: 5, by: -15, ffx: -2, ffy: -4, fbx: 3, fby: -4 };
+/** What `toeF: true` / `toeB: true` mean: the boot rolled up onto its toe by this much. */
+const TOE_ANGLE = 55;
 
 // ---- solving a pose: from where the hands and feet should be, to every joint
 function ik(a, target, L1, L2, pole) {
@@ -78,7 +80,7 @@ function solve(pose) {
   const Rp = mm(rotZ(-tilt * 0.25), rotY(-hipTurn)), Rc = mm(rotZ(-tilt), rotY(-turn));
   // feet first: the pelvis sinks if that's what it takes for both legs to reach them
   const ankleN = [q.ffx, -q.ffy - 1.8, q.fzz ?? 2.4], ankleF = [q.fbx, -q.fby - 1.8, q.bzz ?? -2.4];
-  let pelvis = [lean * 0.2, M.pelvis - q.crouch, 0];
+  let pelvis = [lean * 0.2 + (q.hipX ?? 0), M.pelvis - q.crouch, 0];
   const hipAt = (s) => add(pelvis, mv(Rp, [0, -M.hipDown, s * M.hipOut]));
   const maxLeg = (M.thigh + M.shin) * 0.995;
   for (const [s, a] of [[1, ankleN], [-1, ankleF]]) {
@@ -104,9 +106,13 @@ function solve(pose) {
   const farT = two ? [q.fx + axis[0] * W.two, -q.fy + axis[1] * W.two, nearZ + axis[2] * W.two] : [q.bx, -q.by, q.bz ?? (q.armsFront ? 5.5 : -4.5)];
   const sN = pick(1, nearT), sF = pick(-1, farT);
   const pole = (s, T, shoulder, hold) => {
-    // elbows hang down and back; overhead they go out and forward
+    // elbows hang down and a little forward; overhead they go out and forward. The lean is in the CHEST's frame, not
+    // the world's: a world-space pole is a single direction, and the body is turned, so it resolves to a different
+    // plane on each side. The far arm ends up with its elbow pinned (its upper arm stops swinging while the forearm
+    // does all the travelling), which reads as the forearm flaring out behind the body. Taking the pole through the
+    // chest's own turn gives both arms the same elbow travel as the hand swings.
     const up = clamp01((T[1] - shoulder[1] + 2) / 10);
-    const base = [-0.55 + up * 1.1, -1 + up * 0.9, s * (0.45 + up * 0.5)];
+    const base = mv(Rc, [up * 1.1, -1 + up * 0.9, s * (0.45 + up * 0.5)]);
     if (!hold) return base;
     // holding something, the forearm wants to meet the handle side on: try round the circle, keep the best
     const u = unit(sub(T, shoulder));
@@ -122,7 +128,11 @@ function solve(pose) {
   const holdN = W ? (W.across ? side : axis) : null, holdF = two ? (W.across ? side : axis) : OW ? [Math.cos(q.sb ?? Math.PI), -Math.sin(q.sb ?? Math.PI), 0] : null;
   const armN = ik(sN, nearT, M.upper, M.fore, pole(1, nearT, sN, holdN)), armF = ik(sF, farT, M.upper, M.fore, pole(-1, farT, sF, holdF));
   // the legs: knees forward, a little out
-  const kneePole = (s) => mv(Rp, [1, 0, s * 0.35]);
+  // knees point forward — and, on the far side, a little towards the viewer, so both legs resolve to the same bend.
+  // The pole is mirrored per side (x stays forward, z flips with the side) but then turned with the hips, which has
+  // the same effect on both: a shared world-space direction would resolve to different planes per side, and with
+  // identical mirrored foot positions the near knee bent 14.7 degrees against the far knee's 24.5.
+  const kneePole = (s) => mv(mm(rotZ(-tilt * 0.25), rotY(0)), [1, 0, s * 0.35]);
   const hipN = hipAt(1), hipF = hipAt(-1);
   const legN = ik(hipN, ankleN, M.thigh, M.shin, kneePole(1)), legF = ik(hipF, ankleF, M.thigh, M.shin, kneePole(-1));
   const footDir = (s) => { const t = hipTurn * 0.6 + s * 8 * DEG; return [Math.cos(t), 0, Math.sin(t)]; };
@@ -131,8 +141,28 @@ function solve(pose) {
     upperN: boneFrame(sN, armN.joint, armN.v), foreN: boneFrame(armN.joint, armN.end, armN.v), upperF: boneFrame(sF, armF.joint, armF.v), foreF: boneFrame(armF.joint, armF.end, armF.v),
     thighN: boneFrame(hipN, legN.joint, legN.v), shinN: boneFrame(legN.joint, legN.end, legN.v), thighF: boneFrame(hipF, legF.joint, legF.v), shinF: boneFrame(legF.joint, legF.end, legF.v),
   };
-  B.footN = frame(legN.end, mm(rotY(-Math.atan2(footDir(1)[2], footDir(1)[0])), rotZ(q.toeF ? -55 * DEG : 0)));
-  B.footF = frame(legF.end, mm(rotY(-Math.atan2(footDir(-1)[2], footDir(-1)[0])), rotZ(q.toeB ? -55 * DEG : 0)));
+  // the near foot answers to toeF and the far one to toeB — "F" and "B" name the foot's side, not near and far, and
+  // the two were bound to each other's foot until this was fixed: every `toeF: true` in the library lifted the NEAR foot.
+  //
+  // The toe is an angle, not a switch: `true` is the library's 55 degrees, a number is that many degrees. And it never
+  // asks the boot to pass through the floor. The rig clips everything below y = 0 (render()), so a boot tilting down
+  // past it was simply cut off — a 25 px figure lost 1-2 px of the front of the foot to it, leaving a flat stroke where
+  // the toe should be (the walk lost the near toe for the last third of every stance this way). Rolling the toe UP
+  // always has room: the heel stays above the floor even at a full 55 degrees.
+  const footAt = (weak, toe) => {
+    const end = weak > 0 ? legN.end : legF.end;
+    const yaw = -Math.atan2(footDir(weak)[2], footDir(weak)[0]);
+    const want = toe === true ? TOE_ANGLE * DEG : typeof toe === "number" ? toe * DEG : 0;
+    const R0 = mm(rotY(yaw), rotZ(-want));
+    // the toe as it hangs off the ankle: heel at the ankle, toe out along the boot
+    const heel = add(end, mv(R0, [-1.5, -0.6, 0])), tip = add(heel, mv(R0, [6.1, -0.5, 0]));
+    // if the toe is through the floor, lift the ankle just enough to sit the boot on it — the heel is the pivot a foot
+    // really rolls on, so this raises the boot rather than tilting it a second time
+    const under = Math.max(0, -Math.min(heel[1], tip[1]));
+    return frame(add(end, [0, under, 0]), R0);
+  };
+  B.footN = footAt(1, q.toeF);
+  B.footF = footAt(-1, q.toeB);
   return { B, W, OW, q, axis, side, armN, armF, legN, legF, sN, sF, hipN, hipF, turn };
 }
 
@@ -230,6 +260,9 @@ function drawBody(S) {
     sweep(L.joint, L.end, 2.15, 1.4, sh, 0, 0.4);
     useFrame(nameFt);
     const R = F_(nameFt).R, a = F_(nameFt).t;
+    // the boot: a short shaft with a cuff that sits proud of the shin (so the boot has a readable top edge), then the
+    // foot from heel to toe
+    sweep(add(a, mv(R, [0, 1.0, 0])), add(a, mv(R, [0, 0.1, 0])), 1.75, 1.9, fo, 0);
     sweep(add(a, mv(R, [-1.5, -0.6, 0])), add(a, mv(R, [4.6, -1.1, 0])), 1.7, 1.25, fo, 0);
   };
   leg(false, legN, hipN, PART.thighN, PART.kneeN, PART.shinN, PART.footN, "thighN", "shinN", "footN");
@@ -488,7 +521,7 @@ const keyOf = (p) => {
   let s = (p.y ?? 0) < -0.5 ? "air," : "";
   for (const k of Object.keys(p).sort()) {
     const v = p[k];
-    if (v === undefined || k === "x" || k === "y" || k === "ghost") continue;
+    if (v === undefined || k === "x" || k === "y" || k === "ghost" || k === "deletedPoses") continue;
     s += k + (typeof v === "number" ? (k === "sa" || k === "sb" || k === "wl" || k === "yaw" || k === "turn" ? Math.round(v * 20) : Math.round(v)) : v) + ",";
   }
   return s;

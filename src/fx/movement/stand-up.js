@@ -1,0 +1,48 @@
+import { STAND_POSE, CROUCH_POSE, dust } from "./_crouch.js";
+
+// Crouch to standing: the way back out of movement/crouch. He starts in the held crouch, leans forward to bring his
+// weight over his feet, pushes up with the hands off his knees and settles upright in the rig's standing pose. One
+// shot, 20 frames at 30 fps, on the same 80x56 canvas and pivot as movement/walk.
+
+const FRAMES = 20;
+const D = FRAMES / 30;
+const PUSH = 3 / 30; // the frame he pushes off the boots and the dust kicks up
+
+export const meta = {
+  name: "Stand up",
+  desc: "He leans forward out of the crouch, pushes up off his boots and settles upright, arms swinging back down to his sides. A little dust lifts as he rises.",
+  tags: ["movement", "stand", "stand-up", "crouch", "rise", "character", "transition", "one-shot", "directional"],
+  size: [80, 56],
+  origin: [40, 56], // the feet, same pivot as movement/walk
+  duration: D,
+  loop: false,
+  fps: 30,
+  bg: "ground",
+  actor: 2,
+  options: { seed: 1, dust: "#a99dbb" }, // the same boot grey as the walk's dust
+};
+
+// The push: weight comes forward over the toes, chest tips further ahead and the head lifts to look up.
+const PUSH_POSE = { ...CROUCH_POSE, lean: 5, hipX: 0.5, hy: -1, fx: 1, fy: -10, bx: 8, by: -12 };
+// Half-way up: the hips rise, the knees open, the hands leave the knees and swing back down.
+const RISE = { ...STAND_POSE, crouch: 3.5, lean: 2.5, hy: -0.5, fx: -2, fy: -13, bx: 6, by: -14 };
+// The top: a hair taller than standing with the chest still a touch back, before settling easy.
+const TOP = { ...STAND_POSE, crouch: -0.6, lean: -1, hy: -0.5, fx: -4, fy: -15.5, bx: 6.5, by: -15.5 };
+
+export const act = {
+  poses: [
+    [0, { ...CROUCH_POSE }],
+    [PUSH, PUSH_POSE],
+    [8 / 30, RISE, "out"], // pushes up fast, then eases into the top
+    [15 / 30, TOP, "out"],
+    [D, { ...STAND_POSE }], // settles the last hair into standing
+  ],
+};
+
+// The effect's own art: dust off both boots as he pushes off. The rise itself is the act.
+export function draw(p, t, o) {
+  dust(p, t, o, [
+    { t: PUSH, x: -2, dir: -1, n: 3 }, // near boot, puffing out to the left
+    { t: PUSH, x: 3, dir: 1, n: 3 }, // far boot, out to the right
+  ]);
+}

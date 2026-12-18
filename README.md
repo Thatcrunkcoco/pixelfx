@@ -4,7 +4,7 @@
 
 # pixelfx.
 
-**<!-- count -->275<!-- /count --> pixel art effects and animations, every one a small piece of code.** Fire,
+**<!-- count -->278<!-- /count --> pixel art effects and animations, every one a small piece of code.** Fire,
 explosions, magic, weather, UI, pickups, critters and more. Play them live, recolor and mirror them, drop them into
 a browser game, or export sprite sheets for any engine. Plus a Claude Code skill that makes new ones the way a
 picky pixel artist would: draft, render, look, refine.
@@ -31,7 +31,7 @@ the idea at library scale, with a skill to keep going.
 | category | effects | some of them |
 |---|---|---|
 | **moves** | 14 | arrow shot, card throw, dash strike, earth stomp, fireball throw, grenade launcher... |
-| **movement** | 2 | boogie woogie, slide |
+| **movement** | 5 | boogie woogie, crouch, slide, stand up, walk |
 | **fire** | 12 | brazier, campfire, candle, fire breath, fire ring, fire tornado... |
 | **explosions** | 12 | barrel explosion, big explosion, cartoon pow, dirt explosion, firework burst, firework rocket... |
 | **water** | 12 | bubbles, drip, fountain, geyser, rain splash, ripples... |
@@ -122,6 +122,11 @@ node tools/render.mjs ice/frost-nova --sheet
 That writes a transparent PNG of every frame in a grid and an Aseprite-style JSON (frame rects, durations, and
 `meta.pixelfx` with fps, loop, columns and the pivot). Phaser's atlas loader and the Aseprite importers for Godot
 and Unity read it. `node tools/sheets.mjs` exports the whole library to `sheets/`.
+
+Looping movement like `movement/walk` is drawn on the spot: the JSON carries `meta.pixelfx.locomotion` with the
+speed it was drawn for (the walk is 41.25 px/s at 30 fps, 11 px per step, 22 px per 16-frame stride). Move the
+sprite yourself at that speed — the frames never translate themselves, because the rig rounds every pixel to whole
+coordinates and a sub-pixel slide would jitter. Any other speed makes the planted foot skate.
 
 Any effect takes a `palette` (a dark-to-bright ramp of hex colors), so a fire can burn blue and a heal can glow
 pink without touching its code:
@@ -254,8 +259,10 @@ node tools/serve.mjs
 open http://localhost:8080/gallery/?against=a841596
 ```
 
-Either way the left pane is your working tree, the right is that commit's `src/`, and both run from one clock. Nothing
-is checked out or stashed. Use any commit hash, branch or tag.
+Either way the left pane is your working tree, the right is that commit's `src/`, and both run from one clock. The
+detail controls — pause/again, speed, frame scrubber, backdrop, palette, seed, mirror and character — drive both panes
+together; sprite sheet stays with the working tree. Nothing is checked out or stashed. Use any commit hash, branch or
+tag.
 
 ## publish it on patch.
 

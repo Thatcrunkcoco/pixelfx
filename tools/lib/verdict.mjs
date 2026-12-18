@@ -63,6 +63,7 @@ export const CODES = {
   "act-loop-seam": { fail: false, hint: "make the body's last pose match its first" },
   "act-ends-early": { fail: true, hint: "an act's poses cannot all be before the effect starts" },
   "act-hand-jump": { fail: false, hint: "add a key or mark the key \"snap\"" },
+  "act-elbow-starved": { fail: false, hint: "the elbow solver should swing the upper arm too: check the pole vector in src/core/rig.js" },
   "act-never-ends": { fail: true, hint: "the act must reach done(): check its last key" },
   // --- drawing (check)
   "throws": { fail: true, hint: "the effect threw while drawing: read the message" },
