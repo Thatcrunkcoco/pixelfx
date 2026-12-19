@@ -37,7 +37,8 @@ export function poseAt(track, t) {
   if (t <= track[0][0]) return track[0][1];
   for (let i = 0; i < track.length - 1; i++) {
     const [t0, a] = track[i], [t1, b, how] = track[i + 1];
-    if (t >= t1) continue;
+    // an accumulated 1/fps clock can land a hair short of a key (0.1 - 1e-17); treat that as the key, not a hold
+    if (t >= t1 - 1e-9) continue;
     if (how === "snap") return a;
     const e = eases[how] ?? ((u) => u * u * (3 - 2 * u));
     const stepped = t0 + Math.floor((t - t0) * 12 + 1e-6) / 12;
