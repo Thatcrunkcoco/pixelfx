@@ -28,16 +28,17 @@ export const RISE_POSE = {
 };
 
 /**
- * Airborne and falling: chest tipped a little forward, arms spread out for balance, near leg reaching down and
- * forward, far leg trailing behind, both toes relaxed down. The feet are 2-3 px above the floor line.
+ * Airborne and falling: chest slightly forward, head looking down for the landing, both arms raised with bent
+ * elbows and hands above the head, legs extended downward under the body with pointed toes. The feet are 2-3 px
+ * above the floor line so the pose reads as off the ground.
  */
 export const FALL_POSE = {
   ...STAND_POSE,
-  crouch: 1,
-  lean: 3,
-  hy: 0,
-  fx: -10, fy: -24, // near arm out to the side for balance
-  bx: 11, by: -26, // far arm out and a little higher
-  ffx: 4, ffy: -6, toeF: 20, // near leg reaching down and forward
-  fbx: -3, fby: -7, toeB: 25, // far leg trailing behind
+  crouch: -1.2,
+  lean: 2,
+  hy: 0.9, // head angled down, looking for the ground
+  fx: 2, fy: -40, // near arm raised, bent elbow, hand above the head
+  bx: 8, by: -42, // far arm raised, bent elbow, hand above the head
+  ffx: -2, ffy: -6.5, toeF: 15, // near leg extended down under the body, toe pointed
+  fbx: 3, fby: -7.5, toeB: 20, // far leg extended down under the body, toe pointed
 };

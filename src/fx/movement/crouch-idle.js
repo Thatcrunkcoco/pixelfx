@@ -53,7 +53,7 @@ export const keyframes = [
 const KEYS = [...keyframes.map((k) => [k.t, k.pose]), [D, { ...REST }]];
 
 export const act = {
-  poses: perFramePoses(KEYS, FRAMES, FPS).map(([t, pose]) => [t, { ...pose, clean: true }]),
+  poses: perFramePoses(KEYS, FRAMES, FPS).map(([t, pose], i) => [t, i === 0 ? { ...pose, clean: true, cleanKeep: true } : { ...pose, clean: true }]),
 };
 
 // The held crouch is the act itself: there is no separate effect art around him, so the frame is empty and the

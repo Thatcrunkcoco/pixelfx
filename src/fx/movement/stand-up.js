@@ -52,7 +52,7 @@ const KEYS = [
 ];
 
 export const act = {
-  poses: perFramePoses(KEYS, FRAMES, FPS).map(([t, pose]) => [t, { ...pose, clean: true }]),
+  poses: perFramePoses(KEYS, FRAMES, FPS).map(([t, pose], i) => [t, i === 0 || i === FRAMES ? { ...pose, clean: true, cleanKeep: true } : { ...pose, clean: true }]),
 };
 
 // The effect's own art: dust off both boots as he pushes off. The rise itself is the act.
