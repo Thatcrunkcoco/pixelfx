@@ -65,12 +65,15 @@ const LEAN_LAG = 0.6; // radians the lean breathes behind the bob (about three-q
 const HEAD = -0.5;
 const SWAY = 0.55; // px the hips shift over the planted foot, and back over the other
 const SHOULDER_SWAY = 0.65; // px the shoulders counter-sway relative to the hips, keeping them over the feet
-const SWAY_LAG = 0.12; // radians of lag in the shoulder sway and roll
+const SWAY_LAG = 0.22; // radians of lag in the shoulder sway and roll (about half a frame)
 const TWIST = 11 * DEG; // chest turn against the legs, either side of the rig's own facing
 const HIP_TWIST = 6 * DEG; // hips turn with the legs, opposite the chest
-const CHEST_LAG = 0.18; // radians the chest twist trails the hips
-const ROLL = 0.035; // radians the shoulder line rolls toward the stance side
-const HEAD_ROLL = 0.18; // how much the head counter-rolls to stay level
+const CHEST_LAG = 0.35; // radians the chest twist trails the hips (about nine-tenths of a frame)
+const ROLL = 0.07; // radians the shoulder line rolls toward the stance side (4 degrees, enough to read at pixel size)
+const HEAD_ROLL = 0.24; // how much the head counter-rolls to stay level
+const NECK = 0.45; // px the neck lifts over the compressed stance and sinks in flight, steadying the head over the bob
+const ARM_LAG = 0.5 / FRAMES; // half a frame of follow-through: the arms trail the legs instead of snapping with them
+const BOOT_ALIGN = 0.8; // how much of the body's three-quarter turn the boots cancel to point down the lane
 
 // Forefoot landing, heel dropping through the load, then rolling onto the toe for the drive. A sprint lands on the
 // ball of the foot rather than reaching with the heel, so the contact starts with the heel already lifted.
@@ -123,12 +126,13 @@ function foot(u) {
 // hands ride an oval path so the driving hand goes forward and up while the returning one passes lower by the hip;
 // neither arm reaches straight back or folds shut in front of the chest.
 function arms(u) {
-  const phase = u * Math.PI * 2;
+  const phase = (u - ARM_LAG) * Math.PI * 2;
   const swing = -Math.cos(phase); // -1 when the near foot lands (near hand back), +1 when the far foot lands
   const lag = Math.sin(phase); // +1 as the near hand drives forward, -1 as it draws back: gives each hand an oval path
   return {
-    near: { x: 2.0 + 8.0 * swing + 1.4 * lag, y: -20 - 2.5 * swing - 1.2 * lag, z: 4.5 - 0.35 * swing },
-    far: { x: 6.75 - 7.25 * swing - 1.4 * lag, y: -18.5 + 2.0 * swing + 1.2 * lag, z: -4.5 + 0.35 * swing },
+    // Targets tuned so both elbows stay in a compact sprint pump, about 65-105 degrees through the whole stride.
+    near: { x: 2.2 + 7.5 * swing + 1.2 * lag, y: -20 - 2.3 * swing - 1.0 * lag, z: 4.5 - 0.35 * swing },
+    far: { x: 7.3 - 7.0 * swing - 1.2 * lag, y: -18.6 + 1.8 * swing + 0.7 * lag, z: -4.5 + 0.35 * swing },
   };
 }
 
@@ -152,7 +156,8 @@ function bodyAt(u) {
     hipTurn: TURN + Math.sin(phase) * HIP_TWIST,
     turn: TURN - Math.sin(phase - CHEST_LAG) * TWIST,
     hy: HEAD + 0.16 * Math.sin(phase - 0.45),
-    hx: -HEAD_ROLL * Math.sin(phase - SWAY_LAG - 0.15),
+    hx: -HEAD_ROLL * Math.sin(phase - SWAY_LAG - 0.3),
+    neck: NECK * wave,
     x: 0,
   };
 }
@@ -164,6 +169,9 @@ export const act = {
   poses: Array.from({ length: STEPS + 1 }, (_, i) => {
     const u = (i % STEPS) / STEPS;
     const near = foot(u), far = foot((u + 0.5) % 1), arm = arms(u), body = bodyAt(u);
+    // The boots follow the hips, but only partly: a sprinter's feet point down the lane rather than splaying out
+    // with the three-quarter turn of the body.
+    const footTurn = body.hipTurn * 0.6;
     const q = {
       ...STAND_POSE,
       crouch: body.crouch,
@@ -172,12 +180,13 @@ export const act = {
       lean: body.lean,
       sway: body.sway,
       roll: body.roll,
+      neck: body.neck,
       hipTurn: body.hipTurn,
       turn: body.turn,
       hy: body.hy,
       hx: body.hx,
-      ffx: near.x - FOOT_OFFSET, ffy: near.y,
-      fbx: far.x + FOOT_OFFSET, fby: far.y,
+      ffx: near.x - FOOT_OFFSET, ffy: near.y, ffyaw: (footTurn + 8 * DEG) * BOOT_ALIGN,
+      fbx: far.x + FOOT_OFFSET, fby: far.y, fbyaw: (footTurn - 8 * DEG) * BOOT_ALIGN,
       fx: arm.near.x, fy: arm.near.y, fz: arm.near.z,
       bx: arm.far.x, by: arm.far.y, bz: arm.far.z,
       // always a number: leaving the 0 out makes the runtime fill the missing key from the next pose, popping the toe

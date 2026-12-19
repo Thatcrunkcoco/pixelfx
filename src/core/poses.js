@@ -8,6 +8,7 @@
 //              about its feet (0 faces right, pi faces left, in between towards us; a spin is really a spin)
 //   hipTurn    the hips' own facing in radians, for a run's counter-rotation; unset follows the chest at 45%
 //   sway       px the upper body bends sideways relative to the pelvis; roll  radians the shoulder line rolls about the spine
+//   neck       px the neck and head lift (+) or sink (-) relative to the chest, for keeping the gaze steady over a bob
 //   twist      extra chest turn; armsFront  the far hand comes round in front of the chest
 //   weapon, sa what the near hand holds and its angle on screen (radians, 0 points forward); two  both hands on it
 //   wl, wz     foreshorten the weapon towards (or, wz -1, away from) the viewer: wl is its length on screen, 1 is full

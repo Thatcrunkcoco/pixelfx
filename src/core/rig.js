@@ -99,7 +99,8 @@ function solve(pose) {
   const sway = q.sway ?? 0;
   const waist = add(pelvis, [Math.sin(tilt * 0.45) * M.spine1 + sway * 0.35, Math.cos(tilt * 0.45) * M.spine1, 0]);
   const chest = add(waist, [Math.sin(tilt) * M.spine2 + sway * 0.65, Math.cos(tilt) * M.spine2, 0]);
-  const neck = add(chest, mv(Rc, [0, M.neckUp, 0]));
+  // neck lifts (+) or sinks (-) the head relative to the chest, so a run can keep the gaze steady over the bob
+  const neck = add(chest, mv(Rc, [0, M.neckUp + (q.neck ?? 0), 0]));
   // the head keeps looking where he's going: it takes only part of the lean and part of the turn
   const headTurn = M.turn * 0.9 + (turn - M.turn) * 0.35, nod = tilt * 0.35 + (q.hy ?? 0) * 7 * DEG, headRoll = (q.hx ?? 0) * 7 * DEG;
   const Rh = mm(rotZ(-nod - headRoll), rotY(-headTurn));
