@@ -187,7 +187,7 @@ main { max-width: 1240px; margin: 0 auto; }
 .scrub:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px var(--ink); }
 .scrub-keys { position: absolute; top: 0; bottom: 0; left: calc(var(--thumb) / 2); right: calc(var(--thumb) / 2); pointer-events: none; }
 .scrub-key { position: absolute; top: 50%; width: 2px; height: 12px; margin: -6px 0 0 -1px; border-radius: 1px; background: var(--key); }
-.frame-count { font: 400 11px/1 var(--mono); color: var(--quiet); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.frame-count { flex: none; display: inline-block; font: 400 11px/1 var(--mono); color: var(--quiet); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .frame-count.on-key { color: var(--key); }
 .stepb { padding: 2px 8px; }
 .close {
