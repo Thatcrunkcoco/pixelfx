@@ -28,6 +28,7 @@ const len = (a) => Math.hypot(a[0], a[1], a[2]);
 const unit = (a) => mul(a, 1 / (len(a) || 1e-6));
 const rotY = (t) => { const c = Math.cos(t), s = Math.sin(t); return [c, 0, s, 0, 1, 0, -s, 0, c]; };
 const rotZ = (t) => { const c = Math.cos(t), s = Math.sin(t); return [c, -s, 0, s, c, 0, 0, 0, 1]; };
+const rotX = (t) => { const c = Math.cos(t), s = Math.sin(t); return [1, 0, 0, 0, c, -s, 0, s, c]; };
 const mm = (A, B) => { const o = new Array(9); for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) o[r * 3 + c] = A[r * 3] * B[c] + A[r * 3 + 1] * B[3 + c] + A[r * 3 + 2] * B[6 + c]; return o; };
 const mv = (M, v) => [M[0] * v[0] + M[1] * v[1] + M[2] * v[2], M[3] * v[0] + M[4] * v[1] + M[5] * v[2], M[6] * v[0] + M[7] * v[1] + M[8] * v[2]];
 const tv = (M, v) => [M[0] * v[0] + M[3] * v[1] + M[6] * v[2], M[1] * v[0] + M[4] * v[1] + M[7] * v[2], M[2] * v[0] + M[5] * v[1] + M[8] * v[2]];
@@ -76,8 +77,12 @@ function solve(pose) {
   let turn = M.turn + (fwd >= 0 ? -44 * DEG * Math.min(1, fwd) : 28 * DEG * Math.min(1, -fwd * 1.8));
   turn += (farFwd > 0 ? 34 * DEG * Math.min(1, farFwd) : 0) + (q.twist ?? 0) * 4 * DEG;
   if (q.turn !== undefined) turn = q.turn;
-  const hipTurn = M.turn + (turn - M.turn) * 0.45, tilt = Math.atan2(lean, 13);
-  const Rp = mm(rotZ(-tilt * 0.25), rotY(-hipTurn)), Rc = mm(rotZ(-tilt), rotY(-turn));
+  // hipTurn overrides the hips' facing so a run can counter-rotate them against the chest; unset keeps the old follow
+  const hipTurn = q.hipTurn ?? M.turn + (turn - M.turn) * 0.45, tilt = Math.atan2(lean, 13);
+  // roll tilts the shoulder line about the spine's forward axis; zero keeps the chest frame exactly as before
+  const chest0 = mm(rotZ(-tilt), rotY(-turn)), chestRoll = q.roll ?? 0;
+  const Rc = chestRoll ? mm(chest0, rotX(chestRoll)) : chest0;
+  const Rp = mm(rotZ(-tilt * 0.25), rotY(-hipTurn));
   // feet first: the pelvis sinks if that's what it takes for both legs to reach them
   const ankleN = [q.ffx, -q.ffy - 1.8, q.fzz ?? 2.4], ankleF = [q.fbx, -q.fby - 1.8, q.bzz ?? -2.4];
   let pelvis = [lean * 0.2 + (q.hipX ?? 0), M.pelvis - q.crouch, 0];
@@ -90,12 +95,14 @@ function solve(pose) {
       if (h[1] > top) pelvis = [pelvis[0], pelvis[1] - (h[1] - top), pelvis[2]];
     }
   }
-  const waist = add(pelvis, [Math.sin(tilt * 0.45) * M.spine1, Math.cos(tilt * 0.45) * M.spine1, 0]);
-  const chest = add(waist, [Math.sin(tilt) * M.spine2, Math.cos(tilt) * M.spine2, 0]);
+  // sway bends the upper body sideways relative to the pelvis: the waist takes a third, the chest the rest
+  const sway = q.sway ?? 0;
+  const waist = add(pelvis, [Math.sin(tilt * 0.45) * M.spine1 + sway * 0.35, Math.cos(tilt * 0.45) * M.spine1, 0]);
+  const chest = add(waist, [Math.sin(tilt) * M.spine2 + sway * 0.65, Math.cos(tilt) * M.spine2, 0]);
   const neck = add(chest, mv(Rc, [0, M.neckUp, 0]));
   // the head keeps looking where he's going: it takes only part of the lean and part of the turn
-  const headTurn = M.turn * 0.9 + (turn - M.turn) * 0.35, nod = tilt * 0.35 + (q.hy ?? 0) * 7 * DEG, roll = (q.hx ?? 0) * 7 * DEG;
-  const Rh = mm(rotZ(-nod - roll), rotY(-headTurn));
+  const headTurn = M.turn * 0.9 + (turn - M.turn) * 0.35, nod = tilt * 0.35 + (q.hy ?? 0) * 7 * DEG, headRoll = (q.hx ?? 0) * 7 * DEG;
+  const Rh = mm(rotZ(-nod - headRoll), rotY(-headTurn));
   const head = add(neck, mv(Rh, [0.15, M.headUp, 0]));
   // the arms: shoulders reach a little towards a far hand
   const pick = (s, target) => {

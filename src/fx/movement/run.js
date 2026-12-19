@@ -56,12 +56,21 @@ const DEG = Math.PI / 180;
 const SOLE = -4; // the rig's own standing foot height, so the leg keeps its length instead of folding up
 
 // The torso is held forward through the whole stride: lean 4.4 is about 19 degrees, and the head is carried a little
-// up (hy -0.5) so he looks ahead instead of at the floor. The chest counter-rotates against the hips over the stride
-// (turn), which keeps the pumping arms and the legs from moving like one stiff block.
+// up (hy -0.5) so he looks ahead instead of at the floor. It is not a plank: the chest twists against the hips, the
+// hips shift over the planted foot while the shoulders counter-sway to stay over the feet, the shoulder line rolls
+// slightly toward the stance side, and the forward lean breathes a little behind the vertical bob.
 const LEAN = 4.4;
+const LEAN_SWING = 0.6; // how much the forward lean deepens at compression and lifts in flight
+const LEAN_LAG = 0.6; // radians the lean breathes behind the bob (about three-quarters of a frame)
 const HEAD = -0.5;
-const SWAY = 0.5; // px the hips lean over the planted foot, and back over the other
-const TWIST = 10 * DEG; // chest counter-rotation either side of the rig's own facing
+const SWAY = 0.55; // px the hips shift over the planted foot, and back over the other
+const SHOULDER_SWAY = 0.65; // px the shoulders counter-sway relative to the hips, keeping them over the feet
+const SWAY_LAG = 0.12; // radians of lag in the shoulder sway and roll
+const TWIST = 11 * DEG; // chest turn against the legs, either side of the rig's own facing
+const HIP_TWIST = 6 * DEG; // hips turn with the legs, opposite the chest
+const CHEST_LAG = 0.18; // radians the chest twist trails the hips
+const ROLL = 0.035; // radians the shoulder line rolls toward the stance side
+const HEAD_ROLL = 0.18; // how much the head counter-rolls to stay level
 
 // Forefoot landing, heel dropping through the load, then rolling onto the toe for the drive. A sprint lands on the
 // ball of the foot rather than reaching with the heel, so the contact starts with the heel already lifted.
@@ -118,23 +127,32 @@ function arms(u) {
   const swing = -Math.cos(phase); // -1 when the near foot lands (near hand back), +1 when the far foot lands
   const lag = Math.sin(phase); // +1 as the near hand drives forward, -1 as it draws back: gives each hand an oval path
   return {
-    near: { x: 2.0 + 8.0 * swing + 1.4 * lag, y: -20 - 2.5 * swing - 1.2 * lag },
-    far: { x: 6.75 - 7.25 * swing - 1.4 * lag, y: -18.5 + 2.0 * swing + 1.2 * lag },
+    near: { x: 2.0 + 8.0 * swing + 1.4 * lag, y: -20 - 2.5 * swing - 1.2 * lag, z: 4.5 - 0.35 * swing },
+    far: { x: 6.75 - 7.25 * swing - 1.4 * lag, y: -18.5 + 2.0 * swing + 1.2 * lag, z: -4.5 + 0.35 * swing },
   };
 }
 
 // The body rises through flight and gives at mid-stance: lowest just after touchdown (v = 0.125), highest half-way
-// through the flight phase (v = 0.625). One rise and fall per step, two per stride. The lean eases with it, a touch
-// deeper through the compressed stance and a touch taller in the air, while the head stays level.
+// through the flight phase (v = 0.625). One rise and fall per step, two per stride. The forward lean breathes with
+// it, a touch deeper through the compressed stance and taller in the air, trailing the bob by about a frame.
 const BOB_MID = 1.5;
 const BOB_AMP = 1.1;
-function pelvisAt(u) {
+function bodyAt(u) {
+  const phase = u * Math.PI * 2;
   const v = (u * 2) % 1; // step phase, 0 at touchdown
   const wave = Math.cos((v - 0.125) * Math.PI * 2);
+  const leanWave = Math.cos((v - 0.125) * Math.PI * 2 - LEAN_LAG);
+  const side = Math.sin(phase - SWAY_LAG);
   return {
     crouch: BOB_MID + BOB_AMP * wave,
-    lean: LEAN + 0.3 * wave,
-    hipX: -Math.sin(u * Math.PI * 2) * SWAY,
+    lean: LEAN + LEAN_SWING * leanWave,
+    hipX: -Math.sin(phase) * SWAY,
+    sway: side * SHOULDER_SWAY,
+    roll: side * ROLL,
+    hipTurn: TURN + Math.sin(phase) * HIP_TWIST,
+    turn: TURN - Math.sin(phase - CHEST_LAG) * TWIST,
+    hy: HEAD + 0.16 * Math.sin(phase - 0.45),
+    hx: -HEAD_ROLL * Math.sin(phase - SWAY_LAG - 0.15),
     x: 0,
   };
 }
@@ -145,19 +163,23 @@ const STEPS = FRAMES;
 export const act = {
   poses: Array.from({ length: STEPS + 1 }, (_, i) => {
     const u = (i % STEPS) / STEPS;
-    const near = foot(u), far = foot((u + 0.5) % 1), arm = arms(u), pelvis = pelvisAt(u);
+    const near = foot(u), far = foot((u + 0.5) % 1), arm = arms(u), body = bodyAt(u);
     const q = {
       ...STAND_POSE,
-      crouch: pelvis.crouch,
-      hipX: pelvis.hipX,
-      x: pelvis.x,
-      lean: pelvis.lean,
-      hy: HEAD,
-      turn: TURN + Math.sin(u * Math.PI * 2) * TWIST,
+      crouch: body.crouch,
+      hipX: body.hipX,
+      x: body.x,
+      lean: body.lean,
+      sway: body.sway,
+      roll: body.roll,
+      hipTurn: body.hipTurn,
+      turn: body.turn,
+      hy: body.hy,
+      hx: body.hx,
       ffx: near.x - FOOT_OFFSET, ffy: near.y,
       fbx: far.x + FOOT_OFFSET, fby: far.y,
-      fx: arm.near.x, fy: arm.near.y,
-      bx: arm.far.x, by: arm.far.y,
+      fx: arm.near.x, fy: arm.near.y, fz: arm.near.z,
+      bx: arm.far.x, by: arm.far.y, bz: arm.far.z,
       // always a number: leaving the 0 out makes the runtime fill the missing key from the next pose, popping the toe
       toeF: near.toe,
       toeB: far.toe,
