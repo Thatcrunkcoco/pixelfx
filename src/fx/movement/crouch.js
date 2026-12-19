@@ -1,4 +1,5 @@
-import { STAND_POSE, CROUCH_POSE, dust } from "./_crouch.js";
+import { STAND_POSE, CROUCH_POSE } from "./_poses.js";
+import { dust } from "./_crouch.js";
 
 // Standing to crouch: he starts upright in the rig's standing pose, takes a quick breath up, then drops onto his
 // knees into a low ready crouch and holds it. One shot, 20 frames at 30 fps, on the same 80x56 canvas and pivot as

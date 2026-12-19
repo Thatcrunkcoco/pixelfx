@@ -169,7 +169,9 @@ async function checkOne(id) {
           if (sp > spill) (spill = sp), (spillSeed = seed), bounds();
         }
       }
-      if (maxPx === 0) errors.push(note("draws-nothing", "no frame draws a pixel with the default seed: check draw/drawBack and the origin", { seed: opts.seed }));
+      // An act can be the whole performance: movement/idle draws no effect art of its own, the body is the effect.
+      // `draws-nothing` is about a broken draw, so only raise it when there is no act drawing the character instead.
+      if (maxPx === 0 && !mod.act) errors.push(note("draws-nothing", "no frame draws a pixel with the default seed: check draw/drawBack and the origin", { seed: opts.seed }));
       if (spill > 0) notes.push(note("outside-canvas", `${spill} px drawn outside the ${W}x${H} canvas (drawing spans x ${bx0}..${bx1}, y ${by0}..${by1}): grow size or move origin`, { px: spill, span: [bx0, by0, bx1, by1], seed: spillSeed }));
       if (spillLight > 60) notes.push(note("glow-spill", `glow spills ${spillLight} px past the canvas`, { px: spillLight }));
       // one-shots end clean

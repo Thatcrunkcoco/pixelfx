@@ -16,7 +16,19 @@ import * as moves_rocket_launcher from "./moves/rocket-launcher.js";
 import * as moves_sword_combo from "./moves/sword-combo.js";
 import * as movement_boogie_woogie from "./movement/boogie-woogie.js";
 import * as movement_crouch from "./movement/crouch.js";
-import * as movement_slide from "./movement/slide.js";
+import * as movement_crouch_idle from "./movement/crouch-idle.js";
+import * as movement_crouch_walk from "./movement/crouch-walk.js";
+import * as movement_fall from "./movement/fall.js";
+import * as movement_hard_land from "./movement/hard-land.js";
+import * as movement_idle from "./movement/idle.js";
+import * as movement_jump from "./movement/jump.js";
+import * as movement_land from "./movement/land.js";
+import * as movement_rise from "./movement/rise.js";
+import * as movement_run from "./movement/run.js";
+import * as movement_skid from "./movement/skid.js";
+import * as movement_slide_end from "./movement/slide-end.js";
+import * as movement_slide_loop from "./movement/slide-loop.js";
+import * as movement_slide_start from "./movement/slide-start.js";
 import * as movement_stand_up from "./movement/stand-up.js";
 import * as movement_walk from "./movement/walk.js";
 import * as fire_brazier from "./fire/brazier.js";
@@ -298,7 +310,19 @@ export const effects = {
   "moves/sword-combo": moves_sword_combo,
   "movement/boogie-woogie": movement_boogie_woogie,
   "movement/crouch": movement_crouch,
-  "movement/slide": movement_slide,
+  "movement/crouch-idle": movement_crouch_idle,
+  "movement/crouch-walk": movement_crouch_walk,
+  "movement/fall": movement_fall,
+  "movement/hard-land": movement_hard_land,
+  "movement/idle": movement_idle,
+  "movement/jump": movement_jump,
+  "movement/land": movement_land,
+  "movement/rise": movement_rise,
+  "movement/run": movement_run,
+  "movement/skid": movement_skid,
+  "movement/slide-end": movement_slide_end,
+  "movement/slide-loop": movement_slide_loop,
+  "movement/slide-start": movement_slide_start,
   "movement/stand-up": movement_stand_up,
   "movement/walk": movement_walk,
   "fire/brazier": fire_brazier,

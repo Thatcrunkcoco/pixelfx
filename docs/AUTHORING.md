@@ -93,6 +93,9 @@ export const act = {
 
 - **Time** is the effect's own: t = 0 is its first frame, so a negative key is a wind-up. A one-shot's act runs to its last
   key, which may be after the effect has ended. A loop's keys run 0 to `duration` and match at both ends.
+- **An act can be the whole effect.** Movement states like `movement/idle` have no effect art of their own: `draw` is
+  empty and the body in `act.poses` is everything. `check` steps aside on `draws-nothing` when there is an act, and
+  the gallery and `tools/act.mjs` render the act as the sprite sheet.
 - **Poses** only say what differs from standing easy. `src/core/poses.js` lists every field and how the body works: where the feet and
   hands are, crouch, lean, turn, what's held and at what angle. The character is a real skeleton in 3D, drawn down to pixels: hands and
   feet are placed where they should end up, in px from the feet, and elbows, knees, spine and shoulders work themselves out. Between keys, limbs step at 12 fps and the feet's position stays smooth.

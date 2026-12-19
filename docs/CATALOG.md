@@ -1,6 +1,6 @@
 # Catalog
 
-278 effects in 23 categories. Every one is a file in
+290 effects in 23 categories. Every one is a file in
 `src/fx/<category>/<name>.js`; render any of them with `node tools/render.mjs <id> --gif`.
 
 ## moves
@@ -32,7 +32,19 @@ sliding, dashing, jumping, rolling: the basics of getting around.
 |---|---|---|---|---|
 | Boogie woogie | `movement/boogie-woogie` | loop 2.3s | 320×190 | He claps his hands, an impact frame snaps the room white, and he and the training dummy have traded places; he claps again and they snap back. |
 | Crouch | `movement/crouch` | one-shot 0.67s | 80×56 | He stands easy and drops into a low ready crouch: hips sink, knees fold, hands come forward to brace, and a little dust kicks off his boots. Holds the crouch. |
-| Slide | `movement/slide` | one-shot 1.62s | 372×116 | He coils, throws himself flat and skids on his trailing boot: the ground tears past in streaks, dust sprays back in a wedge, and the skid leaves scuffs he climbs out of. |
+| Crouch idle | `movement/crouch-idle` | loop 2s | 80×56 | Held low in the ready crouch, he breathes: hips and braced hands lift a pixel, chest opens a touch, then he settles back down. The held state between crouch and stand-up. |
+| Crouch walk | `movement/crouch-walk` | loop 0.4s | 80×56 | A low crouch-walk on the spot: he stays sunk in the ready crouch and takes short, flat-footed steps, hands braced, hips swaying as the weight passes. Move the sprite at 25 px/s. |
+| Fall | `movement/fall` | loop 0.27s | 80×56 | Airborne and falling: chest tipped forward, arms spread for balance, legs reaching down and trailing, fluttering a little as he drops. A loop for the downward part of a jump. |
+| Hard land | `movement/hard-land` | one-shot 0.3s | 80×56 | He hits the floor hard out of the air, folds deep into his knees with his arms thrown out and a heavy puff of dust off his boots, then gathers up into the ready crouch. |
+| Idle | `movement/idle` | loop 2s | 80×56 | He stands easy and breathes: chest and hands lift a pixel, shoulders open, then he settles a pixel below rest and comes back. The standing hub of the movement set. |
+| Jump | `movement/jump` | one-shot 0.23s | 80×56 | He dips, drives up through pointed toes and swings his arms overhead into the rising airborne pose, dust kicking off his boots. Play rise next. |
+| Land | `movement/land` | one-shot 0.23s | 80×56 | He comes down out of the air, plants both boots and lets his knees take the weight, arms out for balance, then rises and settles upright with a little dust off his boots. |
+| Rise | `movement/rise` | loop 0.27s | 80×56 | Airborne and rising: chest up, arms thrown up, knees tucked and toes pointed, fluttering a little as the air rushes past. A loop for the upward part of a jump. |
+| Run | `movement/run` | loop 0.4s | 80×56 | A run cycle on the spot: heel strike, compression, knee drive and a flight phase between steps, chest forward and arms pumping. Move the sprite at 112.5 px/s. |
+| Skid | `movement/skid` | one-shot 0.3s | 80×56 | Running to a stop: both heels dig in, hips drop and the chest rocks back, arms out for balance, dust kicking off the boots, then he straightens up into standing. |
+| Slide end | `movement/slide-end` | one-shot 0.3s | 80×56 | He plants a hand and drags his feet under him out of the skid, rising out of the low slide and settling into the ready crouch. Play after slide-loop. |
+| Slide loop | `movement/slide-loop` | loop 0.4s | 80×56 | A low skid on the spot: he holds the slide on his trailing boot while dust puffs and thin streaks tear back along the floor. Move the sprite at 180 px/s. |
+| Slide start | `movement/slide-start` | one-shot 0.27s | 80×56 | He coils, drops and throws himself flat into a low slide on his trailing boot, one leg out ahead, dust kicking off the floor. Play slide-loop next. |
 | Stand up | `movement/stand-up` | one-shot 0.67s | 80×56 | He leans forward out of the crouch, pushes up off his boots and settles upright, arms swinging back down to his sides. A little dust lifts as he rises. |
 | Walk | `movement/walk` | loop 0.53s | 80×56 | A walk cycle on the spot: heel down, weight down, the back leg swings through, the toe pushes off, then the other side. Move the sprite at 41.25 px/s. |
 

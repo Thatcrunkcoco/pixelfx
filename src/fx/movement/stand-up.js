@@ -1,4 +1,5 @@
-import { STAND_POSE, CROUCH_POSE, dust } from "./_crouch.js";
+import { STAND_POSE, CROUCH_POSE } from "./_poses.js";
+import { dust } from "./_crouch.js";
 
 // Crouch to standing: the way back out of movement/crouch. He starts in the held crouch, leans forward to bring his
 // weight over his feet, pushes up with the hands off his knees and settles upright in the rig's standing pose. One
