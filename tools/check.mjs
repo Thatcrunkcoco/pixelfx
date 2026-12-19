@@ -12,7 +12,7 @@
 import { readFileSync } from "node:fs";
 import { shortfall, skeleton } from "../src/core/rig.js";
 import { resolveIds, allIds, loadEffect } from "./lib/fxlib.mjs";
-import { note, parseFlags, statusOf, finish } from "./lib/verdict.mjs";
+import { note, parseFlags, statusOf, finish, progress } from "./lib/verdict.mjs";
 import { createFrame, clearFrame, painterFor, createFx, createAct, poseAt, stockActor, resolveOptions, Painter, BACKDROPS } from "../src/core/index.js";
 
 const { flags, ids: args } = parseFlags(process.argv.slice(2));
@@ -278,7 +278,12 @@ async function checkOne(id) {
   }
 }
 
-for (const id of ids) effects.push(await checkOne(id));
+const bar = progress("check", ids.length);
+for (let i = 0; i < ids.length; i++) {
+  bar.step(i + 1, ids[i]);
+  effects.push(await checkOne(ids[i]));
+}
+bar.done();
 
 finish({
   tool: "check",

@@ -22,7 +22,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { ROOT, allIds, resolveIds, loadEffect, renderFrames } from "./lib/fxlib.mjs";
-import { note, parseFlags, statusOf, finish, engine } from "./lib/verdict.mjs";
+import { note, parseFlags, statusOf, finish, engine, progress } from "./lib/verdict.mjs";
 
 const { flags, ids: args } = parseFlags(process.argv.slice(2));
 const ids = args.length ? resolveIds(args) : allIds();
@@ -55,7 +55,10 @@ function diff(a, b) {
 }
 
 const effects = [], accepted = {};
-for (const id of ids) {
+const bar = progress("snapshot", ids.length);
+for (let i = 0; i < ids.length; i++) {
+  const id = ids[i];
+  bar.step(i + 1, id);
   try {
     const fx = await loadEffect(id), current = entry(fx);
     if (!comparing) {
@@ -79,6 +82,7 @@ for (const id of ids) {
     effects.push({ id, status: "fail", errors: [note("throws", String(e.message ?? e).split("\n")[0])], notes: [] });
   }
 }
+bar.done();
 
 if (!comparing) {
   // --accept merges into the existing file: other effects' entries are kept as they are

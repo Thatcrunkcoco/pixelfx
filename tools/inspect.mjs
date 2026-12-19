@@ -17,7 +17,7 @@
 
 import { join, relative } from "node:path";
 import { ROOT, resolveIds, loadEffect, renderFrames, canvas, save } from "./lib/fxlib.mjs";
-import { note, parseFlags, statusOf, finish } from "./lib/verdict.mjs";
+import { note, parseFlags, statusOf, finish, progress } from "./lib/verdict.mjs";
 
 const parsed = parseFlags(process.argv.slice(2));
 const flags = parsed.flags, ids = parsed.ids;
@@ -66,7 +66,11 @@ function spark(values, width, height) {
   return img;
 }
 
-for (const id of resolveIds(ids.length ? ids : ["*"])) {
+const list = resolveIds(ids.length ? ids : ["*"]);
+const bar = progress("inspect", list.length);
+for (let index = 0; index < list.length; index++) {
+  const id = list[index];
+  bar.step(index + 1, id);
   const fx = await loadEffect(id);
   const verdict = (metrics, notes = []) => ({ id, status: statusOf([], notes, { strict: flags.strict === true || flags["strict-to-fail"] === true }), errors: [], notes, ...(metrics ? { metrics } : {}) });
   const r = renderFrames(fx, {
@@ -191,11 +195,13 @@ for (const id of resolveIds(ids.length ? ids : ["*"])) {
   head.paste(bars.data, bars.w, bars.h, 0, 30);
   made.push(save(join(dir, "timing.png"), head.png()));
 
+  bar.done(); // clear the live line before the normal text output
   console.log(`${id}  ${n} frames, ${fx.meta.loop ? "loop" : "one-shot"}  ->  ${made.map((m) => relative(join(ROOT, "records"), m)).join("  ")}`);
   console.log(`      change per frame: median ${record.metrics.median}, peak ${record.metrics.peak}${record.metrics.seam !== undefined ? `, seam ${record.metrics.seam} (typical step ${typical})` : ""}`);
   for (const f of notes) console.log(`      ${f.message}`);
   effects.push(record);
 }
+bar.done();
 
 if (verdictOnly) {
   if (verdictFile) flags.out = verdictFile;

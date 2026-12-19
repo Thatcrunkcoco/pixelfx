@@ -168,6 +168,27 @@ export function envelope(tool, effects, extra = {}) {
   return { tool, version: VERSION, ranAt: new Date().toISOString(), engine: engine(), effects, summary: summaryOf(effects), ...extra };
 }
 
+/** A one-line stderr progress readout (`[tool] 12/290 id`), only when stderr is a terminal, so piped output,
+ *  --json and logs stay clean. `step(i, id)` overwrites the line; `done()` clears it. */
+export function progress(tool, total) {
+  const tty = process.stderr.isTTY === true;
+  const width = String(total).length;
+  let last = 0;
+  return {
+    step(i, id) {
+      if (!tty) return;
+      const line = `[${tool}] ${String(i).padStart(width)}/${total} ${id}`;
+      process.stderr.write(`\r${line}${" ".repeat(Math.max(0, last - line.length))}`);
+      last = line.length;
+    },
+    done() {
+      if (!tty || !last) return;
+      process.stderr.write("\r" + " ".repeat(last) + "\r");
+      last = 0;
+    },
+  };
+}
+
 /** Where `--out` writes when it names a directory: a stable name an agent never has to invent. */
 export function outPath(out, tool) {
   // a directory exists, or looks like one: no extension and not yet a file

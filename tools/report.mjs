@@ -25,15 +25,22 @@ const { flags, ids } = parseFlags(process.argv.slice(2));
 const strict = flags.strict === true;
 const baseline = join(ROOT, "tests", "baseline", "snapshot.json");
 
-// No ids means every effect for every part: each tool already defaults to all of them.
-const run = (tool, extra = []) =>
-  spawnSync(process.execPath, [join(ROOT, "tools", `${tool}.mjs`), ...ids, "--json", ...extra, ...(strict ? ["--strict"] : [])], { cwd: ROOT, maxBuffer: 64 * 1024 * 1024 });
+// No ids means every effect for every part: each tool already defaults to all of them. stderr is inherited so the
+// tools' live per-effect progress reaches the terminal, while stdout stays captured for parsing.
+const tty = process.stderr.isTTY === true;
+const run = (tool, extra = []) => {
+  if (tty) process.stderr.write(`[verify] ${tool}...\n`);
+  const t0 = Date.now();
+  const result = spawnSync(process.execPath, [join(ROOT, "tools", `${tool}.mjs`), ...ids, "--json", ...extra, ...(strict ? ["--strict"] : [])], { cwd: ROOT, maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "inherit"] });
+  if (tty) process.stderr.write(`[verify] ${tool} done in ${((Date.now() - t0) / 1000).toFixed(1)}s\n`);
+  return result;
+};
 
 const parse = (result) => {
   try {
     return JSON.parse(result.stdout.toString());
   } catch {
-    const err = result.stderr.toString().trim().split("\n").pop();
+    const err = result.stderr?.toString().trim().split("\n").pop();
     return { effects: [], summary: {}, error: err || "no output" };
   }
 };
