@@ -42,6 +42,14 @@ const DROP = {
   ffyaw: 2.4, fbyaw: 2.4, // boots halfway round to trailing
 };
 
+// The named keyframes stored with the asset: stand, coil, drop, skid.
+export const keyframes = [
+  { name: "Stand", t: 0, pose: { ...STAND_POSE } },
+  { name: "Coil", t: 2 / 30, pose: COIL },
+  { name: "Drop", t: LAUNCH, pose: DROP },
+  { name: "Skid", t: 6 / 30, pose: { ...SKID } },
+];
+
 // Four drawings, each held two frames: stand, coil, drop, skid. The spans are shorter than the rig's 12 fps
 // limb step, so each key is a held drawing and lands exactly on its frame; the last key holds SKID into the loop.
 export const act = {

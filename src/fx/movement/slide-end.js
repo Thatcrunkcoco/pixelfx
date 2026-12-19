@@ -65,6 +65,15 @@ const RISE = {
   ffyaw: 0, fbyaw: 0,
 };
 
+// The named keyframes stored with the asset: skid, plant, gather, rise, crouch.
+export const keyframes = [
+  { name: "Skid", t: 0, pose: { ...SKID } },
+  { name: "Plant", t: PLANT, pose: PLANT_POSE },
+  { name: "Gather", t: 4 / 30, pose: GATHER },
+  { name: "Rise", t: 6 / 30, pose: RISE },
+  { name: "Crouch", t: 8 / 30, pose: { ...CROUCH_POSE } },
+];
+
 // Five drawings, each held two frames: skid, plant, gather, rise, crouch. The spans are shorter than the rig's
 // 12 fps limb step, so each key lands exactly on its frame; the last key holds CROUCH_POSE into the crouch set.
 export const act = {

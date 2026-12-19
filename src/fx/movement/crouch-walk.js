@@ -78,6 +78,15 @@ function pose(u) {
   };
 }
 
+// The named keyframes stored with the asset: the two landings and the two passes through the crouch-walk stride.
+const PHASES = [
+  [0, "Far landing"],
+  [6, "Far pass"],
+  [12, "Near landing"],
+  [18, "Near pass"],
+];
+export const keyframes = PHASES.map(([frame, name]) => ({ name, t: frame * (D / FRAMES), pose: pose(frame / FRAMES) }));
+
 // One key per frame of the loop, 24 at 60 fps. One stride leads with each foot and returns to exactly where it
 // began, so frame 24 is frame 0 by construction and the crouch-walk continues the same however it is driven. The
 // `clean` flag adds a cyclic three-frame despike; frame 0 is kept exact (`cleanKeep`) because it is the shared

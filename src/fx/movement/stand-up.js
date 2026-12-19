@@ -32,6 +32,15 @@ const RISE = { ...STAND_POSE, crouch: 3.5, lean: 2.5, hy: -0.5, fx: -2, fy: -13,
 // The top: a hair taller than standing with the chest still a touch back, before settling easy.
 const TOP = { ...STAND_POSE, crouch: -0.6, lean: -1, hy: -0.5, fx: -4, fy: -15.5, bx: 6.5, by: -15.5 };
 
+// The named keyframes stored with the asset; the act below resamples them to one pose per 60 fps frame.
+export const keyframes = [
+  { name: "Crouch", t: 0, pose: { ...CROUCH_POSE } },
+  { name: "Push", t: PUSH, pose: PUSH_POSE },
+  { name: "Rise", t: 16 / FPS, pose: RISE },
+  { name: "Top", t: 30 / FPS, pose: TOP },
+  { name: "Stand", t: D, pose: { ...STAND_POSE } },
+];
+
 // The keys are resampled to one pose per 60 fps frame, keeping the old 30 fps poses exact on the even frames and
 // easing the in-betweens; `clean` despikes one-frame pixel flicker while keeping the start and end poses exact.
 const KEYS = [

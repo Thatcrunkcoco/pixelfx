@@ -30,6 +30,14 @@ const ANTIC = { ...STAND_POSE, crouch: -0.5, lean: -1, hy: -1, fx: -4, fy: -15.5
 // The low point: a touch deeper than the hold and tipped further forward, arms thrown forward to check the drop.
 const DROP = { ...CROUCH_POSE, crouch: 10, lean: 4.5, hipX: -1.5, hy: 1, fx: 0, fy: -9.5, bx: 10, by: -12 };
 
+// The named keyframes stored with the asset; the act below resamples them to one pose per 60 fps frame.
+export const keyframes = [
+  { name: "Stand", t: 0, pose: { ...STAND_POSE } },
+  { name: "Anticipation", t: 6 / FPS, pose: ANTIC },
+  { name: "Drop", t: BOTTOM, pose: DROP },
+  { name: "Crouch", t: 26 / FPS, pose: CROUCH_POSE },
+];
+
 // The keys are resampled to one pose per 60 fps frame, keeping the old 30 fps poses exact on the even frames and
 // easing the in-betweens; `clean` despikes one-frame pixel flicker while keeping the start and end poses exact.
 const KEYS = [

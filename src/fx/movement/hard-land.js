@@ -33,6 +33,15 @@ const ABSORB = { ...CROUCH_POSE, crouch: 12, lean: 5, hipX: -1, fx: -1, fy: -11,
 // Recoil: nearly in the held crouch, hands finding their braced places.
 const RECOIL = { ...CROUCH_POSE, crouch: 10, lean: 4, hipX: -1, fx: 0, fy: -10, bx: 9, by: -12 };
 
+// The named keyframes stored with the asset: fall, hit, absorb, recoil, crouch.
+export const keyframes = [
+  { name: "Fall", t: 0, pose: { ...FALL_POSE } },
+  { name: "Impact", t: IMPACT, pose: HIT },
+  { name: "Absorb", t: 4 / 30, pose: ABSORB },
+  { name: "Recoil", t: 6 / 30, pose: RECOIL },
+  { name: "Crouch", t: 8 / 30, pose: { ...CROUCH_POSE } },
+];
+
 // Five drawings, each held two frames: fall, hit, absorb, recoil, crouch. The last key holds CROUCH_POSE into
 // crouch-idle, crouch-walk or stand-up.
 export const act = {

@@ -509,6 +509,27 @@ export function createAct(mod, o = {}) {
 }
 
 /**
+ * The named keyframes of an asset, as frame indices into its rendered timeline (0..frameCount-1). An asset can
+ * export `keyframes: [{ name, t, pose }, ...]`; otherwise its act's pose keys are used as unnamed keyframes. The
+ * result is deduped by frame and sorted, so the gallery and sheets see one tick per frame.
+ */
+export function keyframesOf(mod) {
+  const m = mod.meta ?? {}, fps = m.fps || 30, D = m.duration ?? 1, loop = !!m.loop;
+  const loopN = Math.max(1, Math.round(D * fps)), total = loopN + (loop ? 0 : 1);
+  const raw = Array.isArray(mod.keyframes) && mod.keyframes.length ? mod.keyframes : (mod.act?.poses ?? []).map(([t, pose]) => ({ name: "", t, pose }));
+  const out = new Map();
+  for (const k of raw) {
+    if (!k || typeof k.t !== "number" || !Number.isFinite(k.t)) continue;
+    let f;
+    if (loop) f = ((Math.round((((k.t % D) + D) % D) * fps) % loopN) + loopN) % loopN;
+    else { f = Math.round(k.t * fps); if (f < 0 || f >= total) continue; }
+    if (out.has(f)) { const e = out.get(f); if (!e.name && k.name) e.name = k.name; continue; }
+    out.set(f, { name: k.name ?? "", t: k.t, frame: f, ...(k.pose ? { pose: k.pose } : {}) });
+  }
+  return [...out.values()].sort((a, b) => a.frame - b.frame);
+}
+
+/**
  * An act as plain data, for a game with its own character: how long the wind-up and recovery are, when to freeze and shake,
  * what a target should do, and the poses themselves. Times are in the effect's own seconds: start the effect at 0.
  */
@@ -522,6 +543,7 @@ export function actTiming(mod) {
     onBody: !!a.onBody,
     targets: (a.targets ?? (a.target ? [a.target] : [])).map((g) => g.x ?? 66),
     hits: (a.hits ?? []).map((h) => ({ t: h.t, freeze: h.stop ?? 0, shake: h.shake ?? 0, amp: h.amp ?? 0, push: h.target === false ? 0 : h.push ?? 1.2, skin: h.skin, at: h.at, to: h.to, glide: h.glide })),
+    keyframes: keyframesOf(mod).map(({ name, t, frame }) => ({ name, t, frame })),
     poses: (a.poses ?? []).map(([t, pose, how]) => ({ t, how: how ?? "smooth", pose })),
   };
 }

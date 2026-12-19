@@ -42,15 +42,15 @@ const LOW = { ...STAND_POSE, crouch: 1, lean: 1, hy: 1, fy: -14, by: -14, fx: -2
 // the top, lets it out (FALL, LOW), holds the bottom, and recovers to rest for the last third of the loop. The
 // `clean` flag adds a cyclic three-frame despike across the loop so the 60 fps outline does not flicker.
 const STEP = 1 / 12;
-const DRAWINGS = [
-  [0, REST],
-  [2, RISE],
-  [5, PEAK],
-  [9, FALL],
-  [12, LOW],
-  [17, REST],
+export const keyframes = [
+  { name: "Rest", t: 0, pose: REST },
+  { name: "Rise", t: 2 * STEP, pose: RISE },
+  { name: "Peak", t: 5 * STEP, pose: PEAK },
+  { name: "Fall", t: 9 * STEP, pose: FALL },
+  { name: "Low", t: 12 * STEP, pose: LOW },
+  { name: "Settle", t: 17 * STEP, pose: REST },
 ];
-const KEYS = [...DRAWINGS.map(([slot, pose]) => [slot * STEP, pose]), [D, { ...REST }]];
+const KEYS = [...keyframes.map((k) => [k.t, k.pose]), [D, { ...REST }]];
 
 export const act = {
   poses: perFramePoses(KEYS, FRAMES, FPS).map(([t, pose]) => [t, { ...pose, clean: true }]),

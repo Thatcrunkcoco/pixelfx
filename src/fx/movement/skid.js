@@ -48,6 +48,16 @@ const SLOW_POSE = { ...NEUTRAL, crouch: 5, lean: -1.8, hipX: -1.2, hy: 0.2, fx: 
 // Gathered: nearly upright, boots back in the standing stance, hands at his sides.
 const GATHER_POSE = { ...NEUTRAL, crouch: 2, lean: 0, hipX: 0, fx: -2, fy: -15.2, bx: 4, by: -15, ffx: -1.5, ffy: -4, fbx: 2.5, fby: -4 };
 
+// The named keyframes stored with the asset; the act below resamples them to one pose per 60 fps frame.
+export const keyframes = [
+  { name: "Run contact", t: 0, pose: { ...RUN_CONTACT } },
+  { name: "Brake", t: BRAKE, pose: BRAKE_POSE },
+  { name: "Hold", t: SCRAPE, pose: HOLD_POSE },
+  { name: "Slow", t: SLOW, pose: SLOW_POSE },
+  { name: "Gather", t: GATHER, pose: GATHER_POSE },
+  { name: "Stand", t: STAND, pose: { ...STAND_POSE } },
+];
+
 // Per-frame keys at 60 fps: the old 30 fps beats stay as anchors and the odd frames are eased in-betweens. `clean`
 // despikes one-frame pixel flicker while keeping the run-contact start and standing end poses exact.
 const KEYS = [

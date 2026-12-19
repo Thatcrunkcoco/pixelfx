@@ -51,6 +51,9 @@ const DRAWINGS = [
   { ...SKID, crouch: 11.5, lean: -18, hy: -2, fx: -24, fy: -21, bx: -20, by: -25 }, // 11 approaching mid
 ];
 
+const NAMES = ["Neutral", "Sink", "Back", "Bottom", "Rebound", "Through", "Rise", "Near up", "Near up extreme", "Top", "Settle", "Approach"];
+export const keyframes = DRAWINGS.map((pose, i) => ({ name: NAMES[i], t: i * (D / FRAMES), pose }));
+
 export const act = {
   poses: [...DRAWINGS.map((pose, i) => [i * (D / FRAMES), pose]), [D, { ...SKID }]],
 };

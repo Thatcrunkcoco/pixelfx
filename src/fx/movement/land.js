@@ -31,6 +31,14 @@ const PLANT = { ...STAND_POSE, crouch: 6, lean: 3, hy: 0, fx: -6, fy: -19, bx: 9
 // Settling: almost upright, knees still soft, hands coming back down to the sides.
 const SETTLE = { ...STAND_POSE, crouch: 2, lean: 1, fx: -4, fy: -16, bx: 7, by: -16 };
 
+// The named keyframes stored with the asset: fall, plant, settle, stand.
+export const keyframes = [
+  { name: "Fall", t: 0, pose: { ...FALL_POSE } },
+  { name: "Plant", t: CONTACT, pose: PLANT },
+  { name: "Settle", t: 4 / 30, pose: SETTLE },
+  { name: "Stand", t: 6 / 30, pose: { ...STAND_POSE } },
+];
+
 // Four drawings, each held two frames: fall, plant, settle, stand. The last key holds STAND_POSE into idle.
 export const act = {
   poses: [

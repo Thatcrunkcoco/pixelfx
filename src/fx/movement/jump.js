@@ -39,16 +39,26 @@ const DRIVE_POSE = { ...STAND_POSE, crouch: 2, lean: 3.5, hipX: 0.5, hy: -1.6, s
 // Toe-off: full stretch leaving the floor, pointed toes just clear the ground, body long, arms thrown high.
 const TOEOFF_POSE = { ...STAND_POSE, crouch: -1, lean: 0.5, hipX: 0.2, hy: -1.6, sway: 0, fx: -1, fy: -37, bx: 9, by: -39, ffx: -4, ffy: -6, toeF: 50, fbx: 5, fby: -8, toeB: 46 };
 
+// The approved keyframes, stored in the project for future reference and for the gallery scrubber. These are the
+// exact poses and times that build the act below.
+export const keyframes = [
+  { name: "Ready", t: 0, pose: { ...STAND_POSE } },
+  { name: "Coil", t: COIL, pose: COIL_POSE },
+  { name: "Drive", t: DRIVE, pose: DRIVE_POSE },
+  { name: "Toe-off", t: TOEOFF, pose: TOEOFF_POSE },
+  { name: "Airborne", t: AIR, pose: { ...RISE_POSE } },
+];
+
 // Per-frame keys at 60 fps: the five approved key poses stay exact on their frames and the in-betweens ease between
 // them. The coil arrives fast and settles; the drive accelerates out of it; toe-off snaps into full extension; the
 // airborne handoff eases into RISE_POSE. `clean` despikes one-frame pixel flicker while keeping both boundary poses
 // (STAND_POSE and RISE_POSE) pixel-exact.
 const KEYS = [
-  [0, { ...STAND_POSE }],
-  [COIL, COIL_POSE, "out"],
-  [DRIVE, DRIVE_POSE, "in"],
-  [TOEOFF, TOEOFF_POSE, "out"],
-  [AIR, { ...RISE_POSE }],
+  [keyframes[0].t, keyframes[0].pose],
+  [keyframes[1].t, keyframes[1].pose, "out"],
+  [keyframes[2].t, keyframes[2].pose, "in"],
+  [keyframes[3].t, keyframes[3].pose, "out"],
+  [keyframes[4].t, keyframes[4].pose],
   [D, { ...RISE_POSE }], // holds the airborne pose into movement/rise
 ];
 

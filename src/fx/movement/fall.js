@@ -34,6 +34,8 @@ const F3 = { ...FALL_POSE, lean: 3, fx: -9, fy: -25, bx: 10, by: -26, ffy: -6, f
 const F4 = { ...FALL_POSE, lean: 2, hy: 1, fx: -9, fy: -24, bx: 10, by: -25 };
 const F5 = { ...FALL_POSE, lean: 2, fx: -10, fy: -23, bx: 11, by: -25 };
 const DRAWINGS = [F0, F1, F2, F3, F4, F5, F0, F0];
+const NAMES = ["Fall", "Tip", "Drift", "Settle", "Hover", "Drop"];
+export const keyframes = NAMES.map((name, i) => ({ name, t: i * (D / FRAMES), pose: DRAWINGS[i] }));
 
 export const act = {
   poses: [...DRAWINGS.map((pose, i) => [i * (D / FRAMES), pose]), [D, { ...FALL_POSE }]],

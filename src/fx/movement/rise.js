@@ -35,6 +35,8 @@ const R4 = { ...RISE_POSE, crouch: 0, lean: 3, hy: -1.5, fx: 6, fy: -32, bx: 11,
 const R5 = { ...RISE_POSE, crouch: 0, lean: 2.5, hy: -1.5, fx: 7, fy: -33, bx: 12, by: -28 };
 const R6 = { ...RISE_POSE, crouch: 0, lean: 2.5, hy: -1.5, fx: 6, fy: -32, bx: 11, by: -27 };
 const DRAWINGS = [R0, R1, R2, R3, R4, R5, R6, R0];
+const NAMES = ["Rise", "Sink", "Drift", "Tuck", "Lift", "Reach", "Settle"];
+export const keyframes = NAMES.map((name, i) => ({ name, t: i * (D / FRAMES), pose: DRAWINGS[i] }));
 
 export const act = {
   poses: [...DRAWINGS.map((pose, i) => [i * (D / FRAMES), pose]), [D, { ...RISE_POSE }]],

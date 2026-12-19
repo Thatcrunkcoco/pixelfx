@@ -95,6 +95,29 @@ function checkAct(fx, errs, notes) {
   }
   if (!meta.loop && !inst.done()) errs.push(note("act-never-ends", "the act never ends"));
 }
+// explicit keyframes: named poses on the asset's timeline that the gallery and sprite sheets mark
+function checkKeyframes(fx, errs, notes) {
+  const { mod, meta } = fx;
+  if (mod.keyframes === undefined) return;
+  const ks = mod.keyframes;
+  if (!Array.isArray(ks)) return errs.push(note("keyframe-shape", "keyframes must be an array of { name, t, pose }"));
+  let lastT = -Infinity;
+  ks.forEach((k, i) => {
+    if (!k || typeof k !== "object") return errs.push(note("keyframe-shape", `keyframes[${i}] is not an object`, { key: i }));
+    if (typeof k.name !== "string" || !k.name.trim()) errs.push(note("keyframe-name", `keyframes[${i}] needs a non-empty name`, { key: i }));
+    if (typeof k.t !== "number" || !Number.isFinite(k.t) || k.t < -1e-9 || k.t > meta.duration + 1e-9) errs.push(note("keyframe-time", `keyframes[${i}] t must be in 0..${meta.duration}`, { key: i, t: k.t }));
+    else {
+      if (k.t < lastT - 1e-9) errs.push(note("keyframe-order", `keyframes[${i}] goes back in time`, { key: i, t: k.t }));
+      lastT = k.t;
+      const f = k.t * meta.fps;
+      if (Math.abs(f - Math.round(f)) > 1e-3) notes.push(note("keyframe-grid", `keyframes[${i}] (${k.name || "unnamed"}) is at frame ${f.toFixed(2)}: put it on a whole frame`, { key: i, frame: +f.toFixed(2) }));
+    }
+    if (k.pose !== undefined) {
+      if (!k.pose || typeof k.pose !== "object") errs.push(note("keyframe-pose", `keyframes[${i}] pose must be an object`, { key: i }));
+      else for (const n of Object.keys(k.pose)) if (!POSE_KEYS.has(n)) errs.push(note("keyframe-pose", `keyframes[${i}] pose has unknown field "${n}"`, { key: i, field: n }));
+    }
+  });
+}
 const count = (buf, test) => {
   let n = 0;
   for (let i = 0; i < buf.length; i++) if (test(buf[i], i)) n++;
@@ -121,6 +144,7 @@ async function checkOne(id) {
     const taken = Object.keys(meta.options ?? {}).filter((k) => ["x", "y", "flip", "angle", "light"].includes(k));
     if (taken.length) errors.push(note("option-reserved", `option ${taken.join(", ")} is reserved for placement and glow: rename it`, { options: taken }));
     if (/Math\.random/.test(src)) errors.push(note("unseeded-random", "uses Math.random: use rng/rand/burst/cycle so frames repeat"));
+    checkKeyframes(fx, errors, notes);
     if (mod.act) checkAct(fx, errors, notes);
     if (errors.length) return done();
 
