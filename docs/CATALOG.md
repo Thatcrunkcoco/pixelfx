@@ -1,6 +1,6 @@
 # Catalog
 
-290 effects in 23 categories. Every one is a file in
+291 effects in 23 categories. Every one is a file in
 `src/fx/<category>/<name>.js`; render any of them with `node tools/render.mjs <id> --gif`.
 
 ## moves
@@ -41,6 +41,7 @@ standing, walking, jumping and sliding: the basics of getting around.
 | Land | `movement/land` | one-shot 0.3s | 80×56 | He comes down out of the air, plants both boots and lets his knees take the weight with his arms braced in front, then rises and settles upright with a little dust off his boots. |
 | Rise | `movement/rise` | loop 0.4s | 80×56 | Airborne and rising: chest lifted, near knee high, legs tucked under, arms split for balance, floating through a small flutter. A loop for the upward part of a jump. |
 | Run | `movement/run` | loop 0.53s | 80×56 | A sprint-style run cycle on the spot: long stride, forefoot landing, rear extension, heel recovery, high knee and a clear flight phase. Move at 160 px/s. |
+| Shadow box | `movement/shadow-box` | loop 4.8s | 80×56 | Combat-ready idle: tight guard, bounce, left jab, right cross, bob-and-weave, flat right hook, high left uppercut, quick flurry, then settle to stand. White smears trail punches. |
 | Skid | `movement/skid` | one-shot 0.4s | 80×56 | Running to a stop: both heels dig in, hips drop and the chest rocks back, arms out for balance, dust kicking off the boots, a brief brake, then he straightens up into standing. |
 | Slide end | `movement/slide-end` | one-shot 0.3s | 80×56 | He rocks up off his knees, plants a hand and drags his feet under him out of the knee slide, settling into the ready crouch. Play after slide-loop. |
 | Slide loop | `movement/slide-loop` | loop 0.4s | 80×56 | A comedic knee slide on the spot: he rocks back on both knees, arms flung up and out, while dust and thin streaks tear back along the floor. Move the sprite at 180 px/s. |
