@@ -1,30 +1,34 @@
 import { hex } from "../../core/index.js";
 import { STAND_POSE, TURN } from "./_poses.js";
 
-// A run cycle: the faster gait of the movement set, on the same 80x56 canvas and pivot as movement/walk. He runs
-// on the spot, so the cycle is in the body alone: an engine moves the sprite at `meta.locomotion.speed` (112.5 px/s
-// at 30 fps) and the planted foot does not skate.
+// A sprint-style run cycle: the faster gait of the movement set, on the same 80x56 canvas and pivot as movement/walk.
+// He runs on the spot, so the cycle is in the body alone: an engine moves the sprite at `meta.locomotion.speed`
+// (160 px/s at 30 fps) and the planted foot does not skate.
 //
-// Where the walk is upright and easy, the run is driven forward: the chest leans into it, the arms pump bent at
-// the elbow, the swing foot kicks up behind, and each step has a flight phase — both feet off the floor — between
-// toe-off and the next heel strike. One full loop is one stride (two steps) over 12 frames at 30 fps (0.4 s).
-const FRAMES = 12;
+// Where the walk is upright and easy, the run is a real sprint: a forefoot contact under the body, a long rear-leg
+// extension, a clear flight phase, the trailing heel snapping up toward the butt, a high knee drive, and bent arms
+// pumping from chest height back past the hip. One full loop is one stride (two steps) over 16 frames at 30 fps
+// (0.533 s), so the long stride reads smoothly instead of flashing past in a handful of frames.
+const FRAMES = 16;
 const D = FRAMES / 30;
-const REACH = 7.5; // how far in front of and behind the hip a foot goes at contact and toe-off
-const FOOT_OFFSET = 0.7; // near foot nudged towards its own hip, far foot towards its own: evens the two knees
-const STANCE_FRAMES = 4; // frames a foot is planted per step: 4 of the 6, with 2 frames of flight between steps
+const FRONT = 6.0; // how far in front of the hip a foot lands at touchdown
+const BACK = 10.0; // how far behind the hip the leg extends at toe-off
+// The figure is turned three-quarters to us, so the far hip sits about 3.5 px ahead of the near one. Nudging the
+// near foot back and the far foot forward by this much gives both legs the same reach at full extension.
+const FOOT_OFFSET = 1.7;
+const STANCE_FRAMES = 3; // frames a foot is planted per step: 3 on the ground, then 5 frames of flight
 const STANCE = STANCE_FRAMES / FRAMES;
-const PLANTED = REACH * 2; // px a planted foot travels while it is on the floor: 15 px over 4 frames
-const SPEED = (PLANTED * 30) / STANCE_FRAMES; // px/s the sprite must move at so the planted foot does not skate: 112.5
-const STRIDE = (SPEED * FRAMES) / 30; // px in one stride (two steps, one full loop): 45
-const STEP = STRIDE / 2; // px in one step (half a stride): 22.5; the planted foot covers 15, the flight the other 7.5
+const PLANTED = FRONT + BACK; // px a planted foot travels while it is on the floor: 16 px over 3 frames
+const SPEED = (PLANTED * 30) / STANCE_FRAMES; // px/s the sprite must move at so the planted foot does not skate: 160
+const STRIDE = (SPEED * FRAMES) / 30; // px in one stride (two steps, one full loop): 85.33
+const STEP = STRIDE / 2; // px in one step (half a stride): 42.67; the planted foot covers 16, the flight the rest
 const SIDE = 40; // room for the stride either side of the feet
 const TOP = 46; // room above the feet for the crown and the lifted arms
 
 export const meta = {
   name: "Run",
-  desc: `A run cycle on the spot: heel strike, compression, knee drive and a flight phase between steps, chest forward and arms pumping. Move the sprite at ${SPEED} px/s.`,
-  tags: ["movement", "run", "gait", "locomotion", "character", "cycle", "loop", "directional"],
+  desc: `A sprint-style run cycle on the spot: long stride, forefoot landing, rear extension, heel recovery, high knee and a clear flight phase. Move at ${SPEED} px/s.`,
+  tags: ["movement", "run", "sprint", "gait", "locomotion", "character", "cycle", "loop", "directional"],
   size: [SIDE * 2, TOP + 10],
   origin: [SIDE, TOP + 10], // the feet, same pivot as movement/walk
   duration: D,
@@ -34,7 +38,7 @@ export const meta = {
   actor: 2,
   // The run plays on the spot: move the sprite yourself at `speed` px/s or the planted foot skates. `step` is the
   // distance covered in one step (half a stride) and `stepFrames` the frames between footfalls; the planted foot
-  // itself covers 15 px of the 22.5 px step in its 4 stance frames, and the remaining 7.5 px is the flight phase.
+  // itself covers 16 px of the 42.67 px step in its 3 stance frames, and the remaining 26.67 px is the flight phase.
   locomotion: { speed: SPEED, step: STEP, stride: STRIDE, stepFrames: FRAMES / 2, strideFrames: FRAMES },
   options: {
     seed: 1,
@@ -43,74 +47,100 @@ export const meta = {
 };
 
 // ---- the gait
-// A run reads from four things: the forward lean of the torso, the flight phase, the high heel kick of the swing
-// foot, and the arms pumping bent instead of hanging. The legs are placed by where they are in their own stride
-// (as in the walk), the hands ride opposite them, and the body bobs over the planted leg.
+// A sprint reads from four things: a brief contact under the body, a long flight phase, a fully extended push-off
+// behind the hip, and the heel snapping up as the knee drives through, with the arms pumping bent instead of hanging.
+// The legs are placed by where they are in their own stride (as in the walk), the hands ride opposite them, and the
+// body rises through flight and gives at mid-stance. The stride length comes from rear extension and flight, not from
+// overreaching the front foot.
 const DEG = Math.PI / 180;
 const SOLE = -4; // the rig's own standing foot height, so the leg keeps its length instead of folding up
-const LIFT = 8.5; // how high a swinging foot clears the floor at the top of its kick
-const smooth = (u) => u * u * (3 - 2 * u);
 
-// The torso is held forward through the whole stride: lean 4 is about 17 degrees, and the head is carried a little
-// up (hy -1) so he looks ahead instead of at the floor. The chest counter-rotates against the hips over the stride
-// (turn), which is what keeps the pumping arms and the legs from moving like one stiff block.
-const LEAN = 4;
-const HEAD = -1;
-const SWAY = 0.6; // px the hips lean over the planted foot, and back over the other
-const TWIST = 8 * DEG; // chest counter-rotation either side of the rig's own facing
+// The torso is held forward through the whole stride: lean 4.4 is about 19 degrees, and the head is carried a little
+// up (hy -0.5) so he looks ahead instead of at the floor. The chest counter-rotates against the hips over the stride
+// (turn), which keeps the pumping arms and the legs from moving like one stiff block.
+const LEAN = 4.4;
+const HEAD = -0.5;
+const SWAY = 0.5; // px the hips lean over the planted foot, and back over the other
+const TWIST = 10 * DEG; // chest counter-rotation either side of the rig's own facing
 
-// Toe roll: heel strike with the toe up, flat through the weight, heel lifts and drives onto the toe at push-off,
-// then relaxes in the air and lifts ready for the next heel strike.
-function toeAngle(u) {
-  if (u < 0.08) return -14 * (1 - u / 0.08); // heel strike, toe up
-  if (u < 0.2) return 0; // flat, taking the weight
-  if (u < STANCE) return 55 * ((u - 0.2) / (STANCE - 0.2)); // heel lifts, rolling onto the toe
-  if (u < STANCE + 0.14) return 55; // toe-off, heel well up
-  if (u < 0.86) return 55 * (1 - (u - STANCE - 0.14) / (0.86 - STANCE - 0.14)); // relaxes in the air
-  return -14 * ((u - 0.86) / 0.14); // toe lifts ready for the heel strike
+// Forefoot landing, heel dropping through the load, then rolling onto the toe for the drive. A sprint lands on the
+// ball of the foot rather than reaching with the heel, so the contact starts with the heel already lifted.
+const TOUCHDOWN_TOE = 20;
+function stanceToe(k) {
+  if (k < 1 / 3) return 20 - 12 * (k * 3); // forefoot touches, heel lowers as the weight comes onto it
+  return 8 + 44 * ((k - 1 / 3) * 1.5); // heel lifts and rolls onto the toe for push-off
 }
+
+// The airborne swing, one row per frame from the frame after toe-off to the frame before the next landing:
+// [x from the hip, height above the floor, toe angle]. The leg holds its long extension behind the hip for the first
+// two airborne frames, folds the heel hard up toward the butt, drives the knee through to its highest point, then
+// unfolds and drops under the body for the next forefoot landing. Keeping the table explicit makes the timing of
+// every phase easy to tune.
+const SWING = [
+  [-10.0, 2.6, 36], // toe-off: the leg is still long behind the hip, boot just off the floor
+  [-10.5, 3.6, 42], // residual: hip extension finishes as the leg starts to fold
+  [-8.5, 7.5, 44], // heel recovery: the knee folds and the boot snaps up
+  [-5.0, 11.5, 40], // heel near the butt, thigh still under the hip
+  [-2.5, 11.5, 32], // heel kick peaks as the thigh starts driving through
+  [0.3, 9.0, 22], // passing under the hip, knee coming forward
+  [2.5, 8.0, 12], // knee drive: thigh rising toward horizontal
+  [4.0, 7.6, 4], // peak knee lift, foot tucked under the knee
+  [4.9, 7.0, 6], // switch: the thigh starts down as the shin unfolds
+  [5.4, 5.6, 12], // shin swings forward
+  [5.75, 3.8, 18], // foot descends under the body
+  [5.92, 2.2, 21], // almost down
+  [6.0, 1.4, 22], // last airborne frame before touchdown
+];
 
 // Where a foot is, u (0..1) through its own stride. Planted for the first STANCE of the stride, travelling back
-// under the body at a steady pace; in the air for the rest, kicking up behind first, passing under the hip, then
-// reaching out to land exactly where the next stance begins. The other foot is half a stride behind at all times,
-// so the two never drift apart and the gap between one foot's stance and the other's is the flight phase.
+// under the body at a steady pace; in the air for the rest, running through SWING and landing exactly where the
+// next stance begins. The other foot is half a stride behind at all times, so the gap between one foot's stance and
+// the other's is the flight phase.
 function foot(u) {
-  const toe = toeAngle(u);
   if (u < STANCE) {
-    const k = u / STANCE; // planted: from in front of the hip to REACH behind it
-    return { x: REACH - k * REACH * 2, y: SOLE, toe };
+    const k = u / STANCE; // planted: from FRONT of the hip to BACK behind it
+    return { x: FRONT - k * (FRONT + BACK), y: SOLE, toe: stanceToe(k) };
   }
-  const k = (u - STANCE) / (1 - STANCE); // in the air: from behind the hip to in front of it
-  // the foot kicks up behind early, hangs high through the pass, and drops to meet the floor at the landing
-  const lift = LIFT * Math.pow(Math.sin(Math.PI * Math.pow(k, 0.85)), 1.25);
-  return { x: -REACH + smooth(k) * REACH * 2, y: SOLE - lift, toe };
+  const k = (u - STANCE) / (1 - STANCE); // in the air: from toe-off to the next touchdown
+  if (k >= 1 - 1e-9) return { x: FRONT, y: SOLE, toe: TOUCHDOWN_TOE };
+  const j = Math.round(k * (FRAMES - STANCE_FRAMES)); // 0..SWING.length-1
+  const row = SWING[j];
+  return { x: row[0], y: SOLE - row[1], toe: row[2] };
 }
 
-// The arms pump opposite the legs and opposite each other: the near hand is back at the near foot's contact
-// (u = 0), drives forward through the pass, and is full forward when the near foot is behind at toe-off; the far
-// arm does the same half a stride later. Hands stay in a bent-elbow range near the shoulder — forward at chest
-// height, back by the hip — rather than swinging straight like the walk's.
+// The arms pump opposite the legs and opposite each other, with both elbows staying bent through the whole swing:
+// the near hand is back by the hip at the near foot's touchdown (u = 0), drives forward through the pass, and is full
+// forward at chest height when the near foot is behind at toe-off; the far arm does the same half a stride later. The
+// hands ride an oval path so the driving hand goes forward and up while the returning one passes lower by the hip;
+// neither arm reaches straight back or folds shut in front of the chest.
 function arms(u) {
-  const swing = -Math.cos(u * Math.PI * 2); // -1 when the near foot lands (near hand back), +1 when the far foot lands
+  const phase = u * Math.PI * 2;
+  const swing = -Math.cos(phase); // -1 when the near foot lands (near hand back), +1 when the far foot lands
+  const lag = Math.sin(phase); // +1 as the near hand drives forward, -1 as it draws back: gives each hand an oval path
   return {
-    near: { x: -0.5 + 7.5 * swing, y: -19.5 - 3.5 * swing },
-    far: { x: 3.5 - 7.0 * swing, y: -19.5 + 3.5 * swing },
+    near: { x: 2.0 + 8.0 * swing + 1.4 * lag, y: -20 - 2.5 * swing - 1.2 * lag },
+    far: { x: 6.75 - 7.25 * swing - 1.4 * lag, y: -18.5 + 2.0 * swing + 1.2 * lag },
   };
 }
 
-// The body bobs over each step: lowest through the compression just after contact (v = 0.2), riding up through
-// push-off to its highest just before the flight phase (v = 0.7). One rise and fall per step, two per stride.
+// The body rises through flight and gives at mid-stance: lowest just after touchdown (v = 0.125), highest half-way
+// through the flight phase (v = 0.625). One rise and fall per step, two per stride. The lean eases with it, a touch
+// deeper through the compressed stance and a touch taller in the air, while the head stays level.
+const BOB_MID = 1.5;
+const BOB_AMP = 1.1;
 function pelvisAt(u) {
-  const v = (u % 0.5) / 0.5; // step phase
+  const v = (u * 2) % 1; // step phase, 0 at touchdown
+  const wave = Math.cos((v - 0.125) * Math.PI * 2);
   return {
-    crouch: 1.8 + 1.6 * Math.cos((v - 0.2) * Math.PI * 2),
+    crouch: BOB_MID + BOB_AMP * wave,
+    lean: LEAN + 0.3 * wave,
     hipX: -Math.sin(u * Math.PI * 2) * SWAY,
     x: 0,
   };
 }
 
-// One key per frame of the loop, 12 at 30 fps. One stride leads with each foot and returns to exactly where it
-// began, so frame 12 is frame 0 by construction and the run continues the same however it is driven.
+// One key per frame of the loop, 16 at 30 fps. One stride leads with each foot and returns to exactly where it
+// began, so frame 16 is frame 0 by construction and the run continues the same however it is driven.
 const STEPS = FRAMES;
 export const act = {
   poses: Array.from({ length: STEPS + 1 }, (_, i) => {
@@ -121,7 +151,7 @@ export const act = {
       crouch: pelvis.crouch,
       hipX: pelvis.hipX,
       x: pelvis.x,
-      lean: LEAN,
+      lean: pelvis.lean,
       hy: HEAD,
       turn: TURN + Math.sin(u * Math.PI * 2) * TWIST,
       ffx: near.x - FOOT_OFFSET, ffy: near.y,
@@ -136,13 +166,18 @@ export const act = {
   }),
 };
 
-// A little dust kicked back off each boot at the heel strike: short-lived specks that drift back and die. Every
-// puff is a function of the loop's phase, so t and t + D draw the same pixels and the loop has no seam.
+// A little dust kicked off each boot at touchdown and again as the toe drives off the floor: short-lived specks
+// that drift back and die. Every puff is a function of the loop's phase, so t and t + D draw the same pixels and
+// the loop has no seam.
+const PUSH_T = ((STANCE_FRAMES - 1) * D) / FRAMES;
+const PUSH_X = FRONT - ((STANCE_FRAMES - 1) / STANCE_FRAMES) * (FRONT + BACK);
 const PUFFS = [
-  { t: 0, x: REACH - FOOT_OFFSET }, // near boot lands forward
-  { t: D / 2, x: REACH + FOOT_OFFSET }, // far boot lands forward, half a stride later
+  { t: 0, x: FRONT - FOOT_OFFSET, n: 5, sp: 5 }, // near boot lands forward
+  { t: PUSH_T, x: PUSH_X - FOOT_OFFSET, n: 4, sp: 7 }, // near boot pushes off
+  { t: D / 2, x: FRONT + FOOT_OFFSET, n: 5, sp: 5 }, // far boot lands forward, half a stride later
+  { t: D / 2 + PUSH_T, x: PUSH_X + FOOT_OFFSET, n: 4, sp: 7 }, // far boot pushes off
 ];
-const PUFF_LIFE = 0.26;
+const PUFF_LIFE = 0.24;
 
 // The effect's own art: the dust. The run itself is the act, and an engine exports that as the body's motion, so
 // there is nothing else on the canvas to draw — no glow or particle over him to invent for the sake of it.
@@ -152,9 +187,9 @@ export function draw(p, t, o) {
     const age = (((t - host.t) % D_) + D_) % D_;
     if (age > PUFF_LIFE) continue;
     const k = age / PUFF_LIFE, fade = 1 - k;
-    // six specks: the landing boot throws them up and back, each with its own little drift
-    for (let i = 0; i < 6; i++) {
-      const dir = i % 2 ? -1 : 1, sp = 5 + i * 2.6;
+    // each speck is placed deterministically from its index: the boot throws it up and back, then it falls a little
+    for (let i = 0; i < host.n; i++) {
+      const dir = i % 2 ? -1 : 1, sp = host.sp + i * 2.6;
       const x = host.x - k * (3 + sp) + dir * (1 + k * 2) + (i % 3) - 1;
       const y = -1 - k * (3 + (i % 4) * 0.8) + k * k * 1.8;
       p.dot(x, y, C, fade * (i < 2 ? 1 : 0.7));

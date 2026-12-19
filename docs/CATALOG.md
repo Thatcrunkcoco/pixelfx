@@ -40,7 +40,7 @@ standing, walking, jumping and sliding: the basics of getting around.
 | Jump | `movement/jump` | one-shot 0.23s | 80×56 | He dips, drives up through pointed toes and swings his arms overhead into the rising airborne pose, dust kicking off his boots. Play rise next. |
 | Land | `movement/land` | one-shot 0.23s | 80×56 | He comes down out of the air, plants both boots and lets his knees take the weight, arms out for balance, then rises and settles upright with a little dust off his boots. |
 | Rise | `movement/rise` | loop 0.27s | 80×56 | Airborne and rising: chest up, arms thrown up, knees tucked and toes pointed, fluttering a little as the air rushes past. A loop for the upward part of a jump. |
-| Run | `movement/run` | loop 0.4s | 80×56 | A run cycle on the spot: heel strike, compression, knee drive and a flight phase between steps, chest forward and arms pumping. Move the sprite at 112.5 px/s. |
+| Run | `movement/run` | loop 0.53s | 80×56 | A sprint-style run cycle on the spot: long stride, forefoot landing, rear extension, heel recovery, high knee and a clear flight phase. Move at 160 px/s. |
 | Skid | `movement/skid` | one-shot 0.3s | 80×56 | Running to a stop: both heels dig in, hips drop and the chest rocks back, arms out for balance, dust kicking off the boots, then he straightens up into standing. |
 | Slide end | `movement/slide-end` | one-shot 0.3s | 80×56 | He rocks up off his knees, plants a hand and drags his feet under him out of the knee slide, settling into the ready crouch. Play after slide-loop. |
 | Slide loop | `movement/slide-loop` | loop 0.4s | 80×56 | A comedic knee slide on the spot: he rocks back on both knees, arms flung up and out, while dust and thin streaks tear back along the floor. Move the sprite at 180 px/s. |
