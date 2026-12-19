@@ -4,13 +4,13 @@
 
 # pixelfx.
 
-**<!-- count -->278<!-- /count --> pixel art effects and animations, every one a small piece of code.** Fire,
+**<!-- count -->290<!-- /count --> pixel art effects and animations, every one a small piece of code.** Fire,
 explosions, magic, weather, UI, pickups, critters and more. Play them live, recolor and mirror them, drop them into
 a browser game, or export sprite sheets for any engine. Plus a Claude Code skill that makes new ones the way a
 picky pixel artist would: draft, render, look, refine.
 
 Every effect that involves a character is **acted out**: he winds up, lets go, freezes on contact and recovers, and a
-target takes the hit. Twelve whole moves chain the effects into attacks from wind-up to recovery.
+target takes the hit. Whole moves chain the effects into attacks from wind-up to recovery.
 
 It's also a block on Patch: [play pixelfx on Patch](https://patch.gg/patch/pixel-effects), pick an effect and a
 palette, and start a browser game from it.
@@ -30,8 +30,8 @@ the idea at library scale, with a skill to keep going.
 <!-- catalog -->
 | category | effects | some of them |
 |---|---|---|
-| **moves** | 14 | arrow shot, card throw, dash strike, earth stomp, fireball throw, grenade launcher... |
-| **movement** | 5 | boogie woogie, crouch, slide, stand up, walk |
+| **moves** | 15 | arrow shot, boogie woogie, card throw, dash strike, earth stomp, fireball throw... |
+| **movement** | 16 | crouch, crouch idle, crouch walk, fall, hard land, idle... |
 | **fire** | 12 | brazier, campfire, candle, fire breath, fire ring, fire tornado... |
 | **explosions** | 12 | barrel explosion, big explosion, cartoon pow, dirt explosion, firework burst, firework rocket... |
 | **water** | 12 | bubbles, drip, fountain, geyser, rain splash, ripples... |

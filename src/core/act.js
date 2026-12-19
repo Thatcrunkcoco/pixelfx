@@ -37,7 +37,8 @@ export function poseAt(track, t) {
   if (t <= track[0][0]) return track[0][1];
   for (let i = 0; i < track.length - 1; i++) {
     const [t0, a] = track[i], [t1, b, how] = track[i + 1];
-    if (t >= t1) continue;
+    // an accumulated 1/fps clock can land a hair short of a key (0.1 - 1e-17); treat that as the key, not a hold
+    if (t >= t1 - 1e-9) continue;
     if (how === "snap") return a;
     const e = eases[how] ?? ((u) => u * u * (3 - 2 * u));
     const stepped = t0 + Math.floor((t - t0) * 12 + 1e-6) / 12;
@@ -224,22 +225,55 @@ export function createAct(mod, o = {}) {
   // after-images take the effect's own color unless the act names one
   const ramp = o.palette ?? meta.options?.palette, ghosts = [], gc = hex(a.ghost ?? ramp?.[Math.floor(ramp.length * 0.7)] ?? "#8fb4ff");
   let t = span.from, stop = 0, stopped = false, shakeT = 0, shake0 = 0, amp = 0, nh = 0, nd = 0, loopN = 0, gAcc = 0, last = null;
-  const poseNow = () => {
-    let tt = t;
-    if (meta.loop && t >= D) tt = t % D;
+  const poseForTime = (tt) => {
     let q = poseAt(track, tt);
-    // nothing is asked of him: he breathes
-    if (!meta.loop && isHeld(track, tt)) {
+    // nothing is asked of him: he breathes (but never at the finished pose: one-shots end exact for the next clip)
+    if (!meta.loop && tt < D - 1e-9 && isHeld(track, tt)) {
       const up = Math.floor(tt * 3) & 1;
       q = { ...STAND, ...q, crouch: (q.crouch ?? 0) + up, fy: (q.fy ?? STAND.fy) + up, by: (q.by ?? STAND.by) + up };
     }
-    last = q;
     return q;
+  };
+  const poseNow = () => {
+    let tt = t;
+    if (meta.loop && t >= D) tt = t % D;
+    last = poseForTime(tt);
+    return last;
   };
   let scratch = null;
   const scratchFor = (f) => {
     if (!scratch || scratch.a.w !== f.w || scratch.a.h !== f.h) scratch = { a: createFrame(f.w, f.h, f.ox, f.oy), b: createFrame(f.w, f.h, f.ox, f.oy) };
     return scratch;
+  };
+  // An act that asks for clean pixels gets a three-frame despike: a pixel that differs for one frame from two
+  // matching neighbours is a flicker, not motion, so it settles to the neighbours. Real moving edges have different
+  // neighbours on each side and pass through untouched. Loops wrap around their cycle; one-shots clamp at the ends
+  // so their first and last poses stay exact.
+  const cleanOn = !!track.some(([, q]) => q?.clean), cleanCache = [];
+  const cleanFrame = (i) => {
+    const fps = meta.fps || 30, n = meta.loop ? Math.max(1, Math.round(D * fps)) : Math.max(1, Math.round(D * fps) + 1);
+    if (!cleanCache.length) {
+      const maps = [], keep = [], key = (x, y) => (y + 128) * 512 + (x + 128);
+      for (let k = 0; k < n; k++) {
+        const tt = meta.loop ? k / fps : Math.min(D, k / fps), q = poseForTime(tt), r = posed(q), m = new Map();
+        for (let j = 0; j < r.n; j++) m.set(key(r.xs[j], r.ys[j]), r.color[j]);
+        maps.push(m);
+        keep.push(!!q.cleanKeep);
+      }
+      for (let k = 0; k < n; k++) {
+        const pi = meta.loop ? (k + n - 1) % n : Math.max(0, k - 1), ni = meta.loop ? (k + 1) % n : Math.min(n - 1, k + 1);
+        const prev = keep[k] ? maps[k] : maps[pi], cur = maps[k], next = keep[k] ? maps[k] : maps[ni], all = new Set([...cur.keys(), ...prev.keys(), ...next.keys()]);
+        const xs = [], ys = [], color = [];
+        for (const q of all) {
+          const a = prev.get(q) ?? 0, b = cur.get(q) ?? 0, c = next.get(q) ?? 0, v = a === c ? a : b;
+          if (!v) continue;
+          const y = Math.floor(q / 512) - 128, x = (q % 512) - 128;
+          xs.push(x); ys.push(y); color.push(v);
+        }
+        cleanCache.push({ n: xs.length, xs: Int16Array.from(xs), ys: Int16Array.from(ys), color: Uint32Array.from(color) });
+      }
+    }
+    return cleanCache[meta.loop ? ((i % n) + n) % n : Math.max(0, Math.min(n - 1, i))];
   };
   const out = {
     fx, meta, act: a, targets,
@@ -338,7 +372,19 @@ export function createAct(mod, o = {}) {
         return;
       }
       const rx = Math.round(q.x ?? 0), ry = Math.round(q.y ?? 0), BX = FX + (flip ? -rx : rx), BY = FY + ry;
-      const r = posed(q), mirror = flip;
+      // on an exact frame of a clean act, draw the despiked sprite; off-grid times keep the plain pose
+      let clean = null;
+      if (cleanOn) {
+        const fps = meta.fps || 30;
+        if (meta.loop) {
+          const tt = t < 0 ? 0 : (t >= D ? t % D : t), at = tt * fps, fi = Math.round(at);
+          if (Math.abs(at - fi) < 1e-3) clean = cleanFrame(fi);
+        } else if (t >= -1e-9 && t <= D + 1e-9) {
+          const at = Math.max(0, t) * fps, fi = Math.round(at);
+          if (Math.abs(at - fi) < 1e-3) clean = cleanFrame(fi);
+        }
+      }
+      const r = clean ?? posed(q), mirror = flip;
       const paint = (i, color) => {
         const px = mirror ? BX - r.xs[i] - 1 : BX + r.xs[i], py = BY + r.ys[i];
         if (px < 0 || py < 0 || px >= W || py >= H) return;
@@ -463,6 +509,27 @@ export function createAct(mod, o = {}) {
 }
 
 /**
+ * The named keyframes of an asset, as frame indices into its rendered timeline (0..frameCount-1). An asset can
+ * export `keyframes: [{ name, t, pose }, ...]`; otherwise its act's pose keys are used as unnamed keyframes. The
+ * result is deduped by frame and sorted, so the gallery and sheets see one tick per frame.
+ */
+export function keyframesOf(mod) {
+  const m = mod.meta ?? {}, fps = m.fps || 30, D = m.duration ?? 1, loop = !!m.loop;
+  const loopN = Math.max(1, Math.round(D * fps)), total = loopN + (loop ? 0 : 1);
+  const raw = Array.isArray(mod.keyframes) && mod.keyframes.length ? mod.keyframes : (mod.act?.poses ?? []).map(([t, pose]) => ({ name: "", t, pose }));
+  const out = new Map();
+  for (const k of raw) {
+    if (!k || typeof k.t !== "number" || !Number.isFinite(k.t)) continue;
+    let f;
+    if (loop) f = ((Math.round((((k.t % D) + D) % D) * fps) % loopN) + loopN) % loopN;
+    else { f = Math.round(k.t * fps); if (f < 0 || f >= total) continue; }
+    if (out.has(f)) { const e = out.get(f); if (!e.name && k.name) e.name = k.name; continue; }
+    out.set(f, { name: k.name ?? "", t: k.t, frame: f, ...(k.pose ? { pose: k.pose } : {}) });
+  }
+  return [...out.values()].sort((a, b) => a.frame - b.frame);
+}
+
+/**
  * An act as plain data, for a game with its own character: how long the wind-up and recovery are, when to freeze and shake,
  * what a target should do, and the poses themselves. Times are in the effect's own seconds: start the effect at 0.
  */
@@ -476,6 +543,7 @@ export function actTiming(mod) {
     onBody: !!a.onBody,
     targets: (a.targets ?? (a.target ? [a.target] : [])).map((g) => g.x ?? 66),
     hits: (a.hits ?? []).map((h) => ({ t: h.t, freeze: h.stop ?? 0, shake: h.shake ?? 0, amp: h.amp ?? 0, push: h.target === false ? 0 : h.push ?? 1.2, skin: h.skin, at: h.at, to: h.to, glide: h.glide })),
+    keyframes: keyframesOf(mod).map(({ name, t, frame }) => ({ name, t, frame })),
     poses: (a.poses ?? []).map(([t, pose, how]) => ({ t, how: how ?? "smooth", pose })),
   };
 }

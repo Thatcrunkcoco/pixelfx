@@ -2,7 +2,7 @@
 // opens one effect with its options, a sprite sheet and the code to use it.
 
 import { effects, categories } from "../src/fx/index.js";
-import { createFrame, clearFrame, createFx, createAct, actBounds, composite, backdrop, drawActor, painterFor, stockActor, actorAlphaOf, PAL, BACKDROPS } from "../src/core/index.js";
+import { createFrame, clearFrame, createFx, createAct, actBounds, keyframesOf, composite, backdrop, drawActor, painterFor, stockActor, actorAlphaOf, PAL, BACKDROPS } from "../src/core/index.js";
 
 const REPO = "https://github.com/patch-gg/pixelfx";
 const FX = Object.entries(effects).map(([id, mod]) => {
@@ -22,8 +22,9 @@ function el(tag, props = {}, kids = []) {
 // ---- a live effect on a canvas, at an integer scale that fits the stage
 class Player {
   constructor(canvas, fx, aspect, pad) {
-    Object.assign(this, { canvas, fx, ctx: canvas.getContext("2d"), opts: {}, flip: false, actor: true, speed: 1, playing: true });
+    Object.assign(this, { canvas, fx, ctx: canvas.getContext("2d"), opts: {}, flip: false, actor: true, speed: 1, playing: true, screen: isScreen(fx) });
     this.bg = fx.meta.bg;
+    this.ro = new ResizeObserver(() => this.fit());
     this.layout(aspect, pad);
   }
   // the art-pixel stage: the effect's canvas plus some room, stretched to the tile's aspect; CSS scales it up
@@ -41,13 +42,39 @@ class Player {
     this.y = acted ? Math.max(oy + 2, this.H - b.y1 - 2) : Math.floor((this.H - h) / 2) + oy;
     this.canvas.width = this.W;
     this.canvas.height = this.H;
-    // shrinking pixel art nearest-neighbour drops whole 1 px lines; smooth it only when it has to shrink
-    const shown = this.canvas.getBoundingClientRect().width * devicePixelRatio;
-    this.canvas.style.imageRendering = shown && shown < this.W ? "auto" : "";
+    this.ro.disconnect();
+    if (this.canvas.parentElement) this.ro.observe(this.canvas.parentElement);
+    this.fit();
     this.frame = createFrame(this.W, this.H);
     this.img = this.ctx.createImageData(this.W, this.H);
     this.setBg(this.bg);
     this.restart();
+  }
+  // Fit the canvas to its stage at a whole number of device pixels per art pixel. A fractional nearest-neighbour
+  // scale gives some pixels an extra row/column (mixels), which reads as aliasing once the motion is smooth.
+  fit() {
+    const stage = this.canvas.parentElement;
+    if (!stage) return;
+    const dpr = window.devicePixelRatio || 1, sw = stage.clientWidth * dpr, sh = stage.clientHeight * dpr;
+    if (!sw || !sh) return;
+    if (this.screen) {
+      // full-screen effects fill the stage; they cannot letterbox without showing its edges
+      this.canvas.style.width = "100%";
+      this.canvas.style.height = "100%";
+      this.canvas.style.imageRendering = sw < this.W ? "auto" : "";
+      return;
+    }
+    const k = Math.floor(Math.min(sw / this.W, sh / this.H));
+    if (k >= 1) {
+      this.canvas.style.width = `${(this.W * k) / dpr}px`;
+      this.canvas.style.height = `${(this.H * k) / dpr}px`;
+      this.canvas.style.imageRendering = "pixelated";
+    } else {
+      // too small to fit even one device pixel per art pixel: shrink smoothly rather than drop whole lines
+      this.canvas.style.width = "100%";
+      this.canvas.style.height = "100%";
+      this.canvas.style.imageRendering = "auto";
+    }
   }
   setBg(kind) {
     this.bg = kind;
@@ -142,27 +169,50 @@ function build() {
     note.title = `Open an effect to see it beside ${AGAINST}`;
   }
   const main = $("#grid");
+  const makeTile = (fx, grid) => {
+    const cv = el("canvas", { ariaLabel: fx.name });
+    const b = fx.mod.act ? actBounds(fx.mod) : null, [fw, fh] = b ? [b.x1 - b.x0, b.y1 - b.y0] : fx.meta.size;
+    const fig = el("figure", { className: isScreen(fx) ? "tile big screen" : fw > 200 || fh > 170 || (b && (fw > 130 || fx.mod.act.target || fx.mod.act.targets)) ? "tile big" : "tile", tabIndex: 0 }, [
+      el("div", { className: "stage" }, cv),
+      el("figcaption", {}, [el("b", { textContent: fx.name }), el("small", { textContent: fx.meta.loop ? "loop" : `${+fx.meta.duration.toFixed(2)}s` })]),
+    ]);
+    const t = { fx, fig, cv, player: null, visible: false, hover: false };
+    fig.addEventListener("click", () => openDetail(fx));
+    fig.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), openDetail(fx)));
+    fig.addEventListener("pointerenter", () => (t.hover = true));
+    fig.addEventListener("pointerleave", () => (t.hover = false));
+    grid.append(fig);
+    tiles.push(t);
+  };
   for (const c of categories) {
     const list = FX.filter((f) => f.cat === c.id);
     if (!list.length) continue;
-    const grid = el("div", { className: "grid" });
-    const sec = el("section", { id: c.id }, [el("div", { className: "section-head" }, [el("h2", { textContent: c.name + "." }), el("p", { textContent: c.blurb })]), grid]);
-    sections.push({ c, sec, grid, list });
-    for (const fx of list) {
-      const cv = el("canvas", { ariaLabel: fx.name });
-      const b = fx.mod.act ? actBounds(fx.mod) : null, [fw, fh] = b ? [b.x1 - b.x0, b.y1 - b.y0] : fx.meta.size;
-      const fig = el("figure", { className: isScreen(fx) ? "tile big screen" : fw > 200 || fh > 170 || (b && (fw > 130 || fx.mod.act.target || fx.mod.act.targets)) ? "tile big" : "tile", tabIndex: 0 }, [
-        el("div", { className: "stage" }, cv),
-        el("figcaption", {}, [el("b", { textContent: fx.name }), el("small", { textContent: fx.meta.loop ? "loop" : `${+fx.meta.duration.toFixed(2)}s` })]),
-      ]);
-      const t = { fx, fig, cv, player: null, visible: false, hover: false };
-      fig.addEventListener("click", () => openDetail(fx));
-      fig.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), openDetail(fx)));
-      fig.addEventListener("pointerenter", () => (t.hover = true));
-      fig.addEventListener("pointerleave", () => (t.hover = false));
-      grid.append(fig);
-      tiles.push(t);
+    const sec = el("section", { id: c.id }, [el("div", { className: "section-head" }, [el("h2", { textContent: c.name + "." }), el("p", { textContent: c.blurb })])]);
+    const blocks = [], grouped = new Set();
+    if (c.groups?.length) {
+      const byName = new Map(list.map((fx) => [fx.id.slice(c.id.length + 1), fx]));
+      for (const g of c.groups) {
+        const glist = g.ids.map((n) => byName.get(n)).filter(Boolean);
+        if (!glist.length) continue;
+        glist.forEach((fx) => grouped.add(fx));
+        const grid = el("div", { className: "grid" });
+        const wrap = el("div", { className: "group" }, [
+          el("div", { className: "group-head" }, [el("h3", { textContent: g.name + "." }), ...(g.blurb ? [el("p", { textContent: g.blurb })] : [])]),
+          grid,
+        ]);
+        sec.append(wrap);
+        blocks.push({ el: wrap, grid, list: glist });
+      }
     }
+    // a group list that misses an effect leaves it in a plain grid under the category rather than losing it
+    const rest = list.filter((fx) => !grouped.has(fx));
+    if (rest.length) {
+      const grid = el("div", { className: "grid" });
+      sec.append(grid);
+      blocks.push({ el: grid, grid, list: rest });
+    }
+    sections.push({ c, sec, blocks, list });
+    for (const b of blocks) for (const fx of b.list) makeTile(fx, b.grid);
     main.append(sec);
   }
   const io = new IntersectionObserver((entries) => {
@@ -230,22 +280,27 @@ function filter() {
   const pats = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean).map(pattern);
   let shown = 0;
   for (const s of sections) {
-    // the same category held in one order, so a search can put the effects named for it first: grid-auto-flow is dense,
-    // so moving a tile up leaves no hole behind
-    const order = s.list.map((fx) => ({ fx, hit: score(fx, s.c.name.toLowerCase(), pats) })).sort((a, b) => b.hit - a.hit);
     let any = false;
-    if (pats.length) {
-      // JS sort is stable, so equals keep their source order; reinserting a node that is already in place does nothing
-      for (const { fx } of order) s.grid.append(tileFor(fx).fig);
-    } else if (s.list.some((fx, i) => s.grid.children[i] !== tileFor(fx).fig)) {
-      // no query: put the category back the way it was built, however a past search left it
-      for (const fx of s.list) s.grid.append(tileFor(fx).fig);
-    }
-    for (const { fx, hit } of order) {
-      const live = hit > 0 && (state.cat === "all" || state.cat === s.c.id);
-      tileFor(fx).fig.hidden = !live;
-      any ||= live;
-      shown += live;
+    for (const b of s.blocks) {
+      // the same group held in one order, so a search can put the effects named for it first: grid-auto-flow is dense,
+      // so moving a tile up leaves no hole behind
+      const order = b.list.map((fx) => ({ fx, hit: score(fx, s.c.name.toLowerCase(), pats) })).sort((a, b) => b.hit - a.hit);
+      if (pats.length) {
+        // JS sort is stable, so equals keep their source order; reinserting a node that is already in place does nothing
+        for (const { fx } of order) b.grid.append(tileFor(fx).fig);
+      } else if (b.list.some((fx, i) => b.grid.children[i] !== tileFor(fx).fig)) {
+        // no query: put the group back the way it was built, however a past search left it
+        for (const fx of b.list) b.grid.append(tileFor(fx).fig);
+      }
+      let blockAny = false;
+      for (const { fx, hit } of order) {
+        const live = hit > 0 && (state.cat === "all" || state.cat === s.c.id);
+        tileFor(fx).fig.hidden = !live;
+        blockAny ||= live;
+        any ||= live;
+        shown += live;
+      }
+      b.el.hidden = !blockAny;
     }
     s.sec.hidden = !any;
   }
@@ -267,16 +322,48 @@ const AGAINST = new URLSearchParams(location.search).get("against") ?? globalThi
  * panes and replays to the same frame, so two versions can be compared frame for frame.
  */
 function wireScrub() {
-  const range = $("#d-scrub"), out = $("#d-frame"), prev = $("#d-prev"), next = $("#d-next");
+  const range = $("#d-scrub"), out = $("#d-frame"), prev = $("#d-prev"), next = $("#d-next"), ticks = $("#d-keys");
   const players = panes;
   const n = detail.frameCount;
   range.max = String(n - 1);
   range.value = "0";
   frameNote = "";
+  // keyframes of this asset: yellow ticks on the track, and the knob turns yellow on those frames
+  const keyFrames = new Set(), keyNames = new Map();
+  let maxName = 0;
+  ticks.replaceChildren();
+  for (const kf of keyframesOf(detail.fx.mod)) {
+    const f = Math.max(0, Math.min(n - 1, kf.frame));
+    if (keyFrames.has(f)) continue;
+    keyFrames.add(f);
+    const name = kf.name || "keyframe";
+    keyNames.set(f, name);
+    maxName = Math.max(maxName, name.length);
+    const tick = el("span", { className: "scrub-key" });
+    tick.style.left = `${n > 1 ? (f / (n - 1)) * 100 : 0}%`;
+    tick.title = kf.name ? `${kf.name} · frame ${f}` : `keyframe · frame ${f}`;
+    ticks.append(tick);
+  }
+  // Reserve the readout's full width up front so showing a keyframe name never squeezes the slider.
+  const fps = detail.fx.meta.fps;
+  const baseLen = `${n - 1} / ${n - 1} · ${((n - 1) / fps).toFixed(2)}s`.length;
+  const reserve = () => {
+    const len = baseLen + (maxName ? 3 + maxName : 0) + frameNote.length + 1;
+    out.style.width = `${len}ch`;
+  };
+  reserve();
+  const paint = (k) => {
+    range.value = String(k);
+    range.style.setProperty("--p", `${n > 1 ? (k / (n - 1)) * 100 : 0}%`);
+    const onKey = keyFrames.has(k), name = onKey ? keyNames.get(k) : "";
+    range.classList.toggle("on-key", onKey);
+    out.classList.toggle("on-key", onKey);
+    out.textContent = `${k} / ${n - 1} · ${(k / fps).toFixed(2)}s${name ? ` · ${name}` : ""}${frameNote}`;
+    range.setAttribute("aria-valuetext", `${k} of ${n - 1}${name ? `, keyframe ${name}` : ""}`);
+  };
   const show = (i) => {
     const k = Math.max(0, Math.min(n - 1, i));
-    range.value = String(k);
-    out.textContent = `${k} / ${n - 1} · ${(k / detail.fx.meta.fps).toFixed(2)}s${frameNote}`;
+    paint(k);
     for (const p of players()) p.scrubTo(Math.min(k, p.frameCount - 1));
     $("#d-play").textContent = "play";
     $("#d-play").setAttribute("aria-pressed", "false");
@@ -286,9 +373,9 @@ function wireScrub() {
   range.oninput = () => show(+range.value);
   prev.onclick = () => show(+range.value - 1);
   next.onclick = () => show(+range.value + 1);
-  out.textContent = `0 / ${n - 1} · 0.00s`;
+  paint(0);
   // exposed so the play button and a new effect both start cleanly from a scrubbed frame
-  scrub = { show, players };
+  scrub = { show, players, reserve };
 }
 let scrub = null;
 // "(that version: N frames)" when the two halves differ; kept out of show()'s own text so scrubbing doesn't erase it
@@ -354,6 +441,7 @@ function openAgainst(fx, screen) {
       if (p.frameCount !== opening.frameCount) {
         frameNote = ` (that version: ${p.frameCount} frames)`;
         $("#d-frame").textContent += frameNote;
+        scrub?.reserve();
       }
     } catch (e) {
       if (detail !== opening) return;

@@ -1,6 +1,6 @@
 # Catalog
 
-278 effects in 23 categories. Every one is a file in
+290 effects in 23 categories. Every one is a file in
 `src/fx/<category>/<name>.js`; render any of them with `node tools/render.mjs <id> --gif`.
 
 ## moves
@@ -10,6 +10,7 @@ whole attacks, wind-up to recovery, chained from the effects below.
 | effect | id | | size | what it does |
 |---|---|---|---|---|
 | Arrow shot | `moves/arrow-shot` | one-shot 1.9s | 300×74 | He raises the bow, draws to his cheek, holds his breath and looses: the string snaps forward, the arrow crosses the floor and thuds home. |
+| Boogie woogie | `moves/boogie-woogie` | loop 2.3s | 320×190 | He claps his hands, an impact frame snaps the room white, and he and the training dummy have traded places; he claps again and they snap back. |
 | Card throw | `moves/card-throw` | one-shot 4.7s | 356×260 | He thumbs out a playing card, the purple aura pours into its patterned back, and he flicks it tumbling flat across the room; it detonates on the straw in a burst of purple plasma. |
 | Dash strike | `moves/dash-strike` | one-shot 2.3s | 372×156 | A crouch, then he's across the floor in a blur of after-images and already cutting: a critical hit, a beat, and he hops back to where he started. |
 | Earth stomp | `moves/earth-stomp` | one-shot 3.46s | 290×142 | A knee comes up, the boot slams down, the floor heaves under the target and a stone spike rams up through it. |
@@ -26,13 +27,24 @@ whole attacks, wind-up to recovery, chained from the effects below.
 
 ## movement
 
-sliding, dashing, jumping, rolling: the basics of getting around.
+standing, walking, jumping and sliding: the basics of getting around.
 
 | effect | id | | size | what it does |
 |---|---|---|---|---|
-| Boogie woogie | `movement/boogie-woogie` | loop 2.3s | 320×190 | He claps his hands, an impact frame snaps the room white, and he and the training dummy have traded places; he claps again and they snap back. |
 | Crouch | `movement/crouch` | one-shot 0.67s | 80×56 | He stands easy and drops into a low ready crouch: hips sink, knees fold, hands come forward to brace, and a little dust kicks off his boots. Holds the crouch. |
-| Slide | `movement/slide` | one-shot 1.62s | 372×116 | He coils, throws himself flat and skids on his trailing boot: the ground tears past in streaks, dust sprays back in a wedge, and the skid leaves scuffs he climbs out of. |
+| Crouch idle | `movement/crouch-idle` | loop 2s | 80×56 | Held low in the ready crouch, he breathes: hips and braced hands lift a pixel, chest opens a touch, then he settles back down. The held state between crouch and stand-up. |
+| Crouch walk | `movement/crouch-walk` | loop 0.4s | 80×56 | A low crouch-walk on the spot: he stays sunk in the ready crouch and takes short, flat-footed steps, hands braced, hips swaying as the weight passes. Move the sprite at 25 px/s. |
+| Fall | `movement/fall` | loop 0.4s | 80×56 | Airborne and falling: looking down for the landing, arms raised with bent elbows above the head, legs extended downward, fluttering as he drops. A loop for the way down. |
+| Hard land | `movement/hard-land` | one-shot 0.4s | 80×56 | He slams down out of the air into a three-point superhero landing — one knee and a hand on the floor — with a heavy dust puff off his boots, then pushes up into the ready crouch. |
+| Idle | `movement/idle` | loop 2s | 80×56 | He stands easy and breathes: chest and hands lift a pixel, shoulders open, then he settles a pixel below rest and comes back. The standing hub of the movement set. |
+| Jump | `movement/jump` | one-shot 0.37s | 80×56 | He coils deep, drives up through pointed toes with his arms thrown high and rises into the airborne pose, dust kicking off his boots. Play rise next. |
+| Land | `movement/land` | one-shot 0.3s | 80×56 | He comes down out of the air, plants both boots and lets his knees take the weight with his arms braced in front, then rises and settles upright with a little dust off his boots. |
+| Rise | `movement/rise` | loop 0.4s | 80×56 | Airborne and rising: chest lifted, near knee high, legs tucked under, arms split for balance, floating through a small flutter. A loop for the upward part of a jump. |
+| Run | `movement/run` | loop 0.53s | 80×56 | A sprint-style run cycle on the spot: long stride, forefoot landing, rear extension, heel recovery, high knee and a clear flight phase. Move at 160 px/s. |
+| Skid | `movement/skid` | one-shot 0.4s | 80×56 | Running to a stop: both heels dig in, hips drop and the chest rocks back, arms out for balance, dust kicking off the boots, a brief brake, then he straightens up into standing. |
+| Slide end | `movement/slide-end` | one-shot 0.3s | 80×56 | He rocks up off his knees, plants a hand and drags his feet under him out of the knee slide, settling into the ready crouch. Play after slide-loop. |
+| Slide loop | `movement/slide-loop` | loop 0.4s | 80×56 | A comedic knee slide on the spot: he rocks back on both knees, arms flung up and out, while dust and thin streaks tear back along the floor. Move the sprite at 180 px/s. |
+| Slide start | `movement/slide-start` | one-shot 0.27s | 80×56 | He coils, drops onto both knees and throws his chest, head and arms back into a comedic knee slide, dust kicking up under him. Play slide-loop. |
 | Stand up | `movement/stand-up` | one-shot 0.67s | 80×56 | He leans forward out of the crouch, pushes up off his boots and settles upright, arms swinging back down to his sides. A little dust lifts as he rises. |
 | Walk | `movement/walk` | loop 0.53s | 80×56 | A walk cycle on the spot: heel down, weight down, the back leg swings through, the toe pushes off, then the other side. Move the sprite at 41.25 px/s. |
 

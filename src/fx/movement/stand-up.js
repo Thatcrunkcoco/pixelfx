@@ -1,12 +1,15 @@
-import { STAND_POSE, CROUCH_POSE, dust } from "./_crouch.js";
+import { STAND_POSE, CROUCH_POSE } from "./_poses.js";
+import { perFramePoses } from "./_anim.js";
+import { dust } from "./_crouch.js";
 
 // Crouch to standing: the way back out of movement/crouch. He starts in the held crouch, leans forward to bring his
 // weight over his feet, pushes up with the hands off his knees and settles upright in the rig's standing pose. One
-// shot, 20 frames at 30 fps, on the same 80x56 canvas and pivot as movement/walk.
+// shot, 40 frames at 60 fps, on the same 80x56 canvas and pivot as movement/walk.
 
-const FRAMES = 20;
-const D = FRAMES / 30;
-const PUSH = 3 / 30; // the frame he pushes off the boots and the dust kicks up
+const FPS = 60;
+const FRAMES = 40;
+const D = FRAMES / FPS;
+const PUSH = 6 / FPS; // the frame he pushes off the boots and the dust kicks up
 
 export const meta = {
   name: "Stand up",
@@ -16,7 +19,7 @@ export const meta = {
   origin: [40, 56], // the feet, same pivot as movement/walk
   duration: D,
   loop: false,
-  fps: 30,
+  fps: FPS,
   bg: "ground",
   actor: 2,
   options: { seed: 1, dust: "#a99dbb" }, // the same boot grey as the walk's dust
@@ -29,14 +32,27 @@ const RISE = { ...STAND_POSE, crouch: 3.5, lean: 2.5, hy: -0.5, fx: -2, fy: -13,
 // The top: a hair taller than standing with the chest still a touch back, before settling easy.
 const TOP = { ...STAND_POSE, crouch: -0.6, lean: -1, hy: -0.5, fx: -4, fy: -15.5, bx: 6.5, by: -15.5 };
 
+// The named keyframes stored with the asset; the act below resamples them to one pose per 60 fps frame.
+export const keyframes = [
+  { name: "Crouch", t: 0, pose: { ...CROUCH_POSE } },
+  { name: "Push", t: PUSH, pose: PUSH_POSE },
+  { name: "Rise", t: 16 / FPS, pose: RISE },
+  { name: "Top", t: 30 / FPS, pose: TOP },
+  { name: "Stand", t: D, pose: { ...STAND_POSE } },
+];
+
+// The keys are resampled to one pose per 60 fps frame, keeping the old 30 fps poses exact on the even frames and
+// easing the in-betweens; `clean` despikes one-frame pixel flicker while keeping the start and end poses exact.
+const KEYS = [
+  [0, { ...CROUCH_POSE }],
+  [PUSH, PUSH_POSE],
+  [16 / FPS, RISE, "out"], // pushes up fast, then eases into the top
+  [30 / FPS, TOP, "out"],
+  [D, { ...STAND_POSE }], // settles the last hair into standing
+];
+
 export const act = {
-  poses: [
-    [0, { ...CROUCH_POSE }],
-    [PUSH, PUSH_POSE],
-    [8 / 30, RISE, "out"], // pushes up fast, then eases into the top
-    [15 / 30, TOP, "out"],
-    [D, { ...STAND_POSE }], // settles the last hair into standing
-  ],
+  poses: perFramePoses(KEYS, FRAMES, FPS).map(([t, pose], i) => [t, i === 0 || i === FRAMES ? { ...pose, clean: true, cleanKeep: true } : { ...pose, clean: true }]),
 };
 
 // The effect's own art: dust off both boots as he pushes off. The rise itself is the act.

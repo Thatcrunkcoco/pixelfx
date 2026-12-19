@@ -5,19 +5,20 @@ import { hex } from "../../core/index.js";
 // stride, and the bob and the push-off that separate a walk from a body posing.
 //
 // He walks on the spot: the cycle is in the body alone, so it is the form an engine wants — a sheet you move yourself
-// at the speed in `meta.locomotion` (41.25 px/s at 30 fps), or the planted foot skates. The gallery's own floor stands
+// at the speed in `meta.locomotion` (41.25 px/s at 60 fps), or the planted foot skates. The gallery's own floor stands
 // under him.
 //
 // Built from core's primitives only. Nothing here is borrowed from Sprite Fusion's files.
-// One full loop: one stride (two steps) over 16 frames at 30 fps. The near foot lands at frame 0 and again at frame
-// 16, the far one lands half-way between, so 16 frames already bring the body back to exactly where it began and the
-// walk keeps going whichever way it is driven. 16 is also an exact frame count, so every key lands on a rendered frame.
-const FRAMES = 16;
-const D = FRAMES / 30;
+// One full loop: one stride (two steps) over 32 frames at 60 fps. The near foot lands at frame 0 and again at frame
+// 32, the far one lands half-way between, so 32 frames already bring the body back to exactly where it began and the
+// walk keeps going whichever way it is driven. 32 is also an exact frame count, so every key lands on a rendered frame.
+const FPS = 60;
+const FRAMES = 32;
+const D = FRAMES / FPS;
 const REACH = 5.5; // how far in front of and behind the hip a foot goes
 const STEP = REACH * 2; // px a planted foot travels in one step (half a stride), from +REACH to -REACH
 const STRIDE = STEP * 2; // px in one stride (two steps), the full loop
-const SPEED = STRIDE / D; // px/s the sprite must move at so the planted foot does not skate: 41.25 at 30 fps
+const SPEED = STRIDE / D; // px/s the sprite must move at so the planted foot does not skate: 41.25 at 60 fps
 const SIDE = 40; // room for the stride either side of the feet
 const TOP = 46; // room above the feet for the crown
 
@@ -29,7 +30,7 @@ export const meta = {
   origin: [SIDE, TOP + 10], // the feet, 10 px above the canvas's bottom
   duration: D,
   loop: true,
-  fps: 30,
+  fps: FPS,
   bg: "ground",
   actor: 2,
   // The walk plays on the spot: move the sprite yourself at `speed` px/s or the planted foot skates. Published here
@@ -196,10 +197,10 @@ function hand(footAt) {
 }
 
 // ---- the keys
-// One key per frame of the loop, 16 of them at 30 fps. One stride leads with each foot and returns to exactly where it
-// began, so frame 16 is frame 0 by construction and the walk continues the same however it is driven. The feet are
+// One key per frame of the loop, 32 of them at 60 fps. One stride leads with each foot and returns to exactly where it
+// began, so frame 32 is frame 0 by construction and the walk continues the same however it is driven. The feet are
 // placed by their own stance (see `foot`), the hands swing opposite them, and the shapes supply only the rise and fall
-// of the body over the top.
+// of the body over the top. `clean` adds a cyclic three-frame despike so the 60 fps outline does not flicker.
 const STEPS = FRAMES; // one key per frame
 
 // ---- the body's movement over the legs
@@ -248,50 +249,63 @@ function pelvisAt(u) {
     x: 0,
   };
 }
+function poseAt(u) {
+  // one stride per loop, the far foot half a stride behind the near: each is a continuous function of the phase,
+  // so no key ever renames a foot and nothing jumps
+  const near = foot(u), far = foot((u + 0.5) % 1);
+  // The arms swing with the OPPOSITE foot: the near arm is forward when the near foot is back, and the near foot
+  // is at its most back half a stride into its stance. Taking that straight from the foot's own phase means the
+  // two can never drift into step, which is what a hand-picked sine got wrong before.
+  const swing = hand(u), pelvis = pelvisAt(u);
+  const q = {
+    ...BASE,
+    crouch: pelvis.crouch,
+    hipX: pelvis.hipX,
+    x: pelvis.x,
+    // The lean is the walk's posture, not part of its bounce: it holds through the stride and tips a couple of
+    // degrees further as the weight lands (contact), easing back as the hips ride up over the planted foot (pass).
+    // `bob` is -1 at contact and +1 at pass, so the lean is greatest where the bob is lowest.
+    // The reference's spine does not tilt at all, so the lean stays at BASE's upright 0 through the stride.
+    lean: BASE.lean,
+    // The chest turns against the hips: the shoulder line swings one way over a stride while the pelvis swings the
+    // other, which is what stops the torso travelling as one rigid block (measured before this: every joint from
+    // the pelvis to the crown moved within 1.5 px of every other). `turn` is the chest's facing in radians, and
+    // the rig puts the hips at 45% of it, so a swing here is a real counter-rotation rather than a whole-body turn.
+    // Six degrees either side of the rig's own 36 is a casual swagger; more starts to read as strutting.
+    turn: TURN + Math.sin(u * Math.PI * 2) * 6 * DEG,
+    // The head stays LEVEL through the stride: a fixed, upright nod. It used to nod 1..1.4 (an 8-11° tilt that
+    // rocked with every step), which Williams flags as the first thing the eye picks up; the reference's head block
+    // does not rotate at all. `hy` 0 is the rig's standing head, stacked over the neck now that the torso is upright.
+    hy: 0,
+    ffx: near.x - FOOT_OFFSET, ffy: near.y,
+    fbx: far.x + FOOT_OFFSET, fby: far.y,
+    fx: swing.near.x, fy: swing.near.y, fz: swing.near.z,
+    bx: swing.far.x, by: swing.far.y, bz: swing.far.z,
+  };
+  // toeF is the near foot and toeB the far one (the rig used to cross them; see rig's footAt). Always a number:
+  // leaving the 0 out made the runtime's lerpPose fill the missing key from the NEXT pose, popping the toe 0.72 px.
+  q.toeF = near.toe;
+  q.toeB = far.toe;
+  return q;
+}
+
+// The named keyframes stored with the asset: the four classic walk shapes on each side of the stride.
+const PHASES = [
+  [0, "Contact (near)"],
+  [4, "Down (near)"],
+  [8, "Pass (near)"],
+  [12, "Up (near)"],
+  [16, "Contact (far)"],
+  [20, "Down (far)"],
+  [24, "Pass (far)"],
+  [28, "Up (far)"],
+];
+export const keyframes = PHASES.map(([frame, name]) => ({ name, t: frame * (D / FRAMES), pose: poseAt(frame / FRAMES) }));
+
 export const act = {
   poses: Array.from({ length: STEPS + 1 }, (_, i) => {
-    const t = (i % STEPS) / STEPS; // 0..1 around the whole loop, wrapping at STEPS so frame 0 and the last agree
-    // one stride per loop, the far foot half a stride behind the near: each is a continuous function of the phase,
-    // so no key ever renames a foot and nothing jumps
-    const strideF = t;
-    // each foot runs its own stride, the far one half a stride behind the near
-    const near = foot(strideF % 1), far = foot((strideF + 0.5) % 1);
-    // The arms swing with the OPPOSITE foot: the near arm is forward when the near foot is back, and the near foot
-    // is at its most back half a stride into its stance. Taking that straight from the foot's own phase means the
-    // two can never drift into step, which is what a hand-picked sine got wrong before.
-    const swing = hand(strideF % 1);
-    const pelvis = pelvisAt(strideF % 1);
-    const u = strideF % 1; // this stride's phase, 0..1
-    const q = {
-      ...BASE,
-      crouch: pelvis.crouch,
-      hipX: pelvis.hipX,
-      x: pelvis.x,
-      // The lean is the walk's posture, not part of its bounce: it holds through the stride and tips a couple of
-      // degrees further as the weight lands (contact), easing back as the hips ride up over the planted foot (pass).
-      // `bob` is -1 at contact and +1 at pass, so the lean is greatest where the bob is lowest.
-      // The reference's spine does not tilt at all, so the lean stays at BASE's upright 0 through the stride.
-      lean: BASE.lean,
-      // The chest turns against the hips: the shoulder line swings one way over a stride while the pelvis swings the
-      // other, which is what stops the torso travelling as one rigid block (measured before this: every joint from
-      // the pelvis to the crown moved within 1.5 px of every other). `turn` is the chest's facing in radians, and
-      // the rig puts the hips at 45% of it, so a swing here is a real counter-rotation rather than a whole-body turn.
-      // Six degrees either side of the rig's own 36 is a casual swagger; more starts to read as strutting.
-      turn: TURN + Math.sin(u * Math.PI * 2) * 6 * DEG,
-      // The head stays LEVEL through the stride: a fixed, upright nod. It used to nod 1..1.4 (an 8-11° tilt that
-      // rocked with every step), which Williams flags as the first thing the eye picks up; the reference's head block
-      // does not rotate at all. `hy` 0 is the rig's standing head, stacked over the neck now that the torso is upright.
-      hy: 0,
-      ffx: near.x - FOOT_OFFSET, ffy: near.y,
-      fbx: far.x + FOOT_OFFSET, fby: far.y,
-      fx: swing.near.x, fy: swing.near.y, fz: swing.near.z,
-      bx: swing.far.x, by: swing.far.y, bz: swing.far.z,
-    };
-    // toeF is the near foot and toeB the far one (the rig used to cross them; see rig's footAt). Always a number:
-    // leaving the 0 out made the runtime's lerpPose fill the missing key from the NEXT pose, popping the toe 0.72 px.
-    q.toeF = near.toe;
-    q.toeB = far.toe;
-    return [i * (D / STEPS), q];
+    const u = (i % STEPS) / STEPS; // 0..1 around the whole loop, wrapping at STEPS so frame 0 and the last agree
+    return [i * (D / STEPS), { ...poseAt(u), clean: true }];
   }),
 };
 

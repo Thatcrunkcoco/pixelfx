@@ -172,9 +172,18 @@ export function canvas(w, h, fill = [12, 11, 16, 255]) {
         for (let xx = 0; xx < sw; xx++) {
           const tx = x + xx;
           if (tx < 0 || tx >= w) continue;
-          const s = (yy * sw + xx) * 4, d = (ty * w + tx) * 4, a = src[s + 3] / 255;
-          for (let c = 0; c < 3; c++) data[d + c] = src[s + c] * a + data[d + c] * (1 - a);
-          data[d + 3] = Math.max(data[d + 3], src[s + 3]);
+          const s = (yy * sw + xx) * 4, d = (ty * w + tx) * 4, sa = src[s + 3] / 255;
+          if (!sa) continue;
+          const da = data[d + 3] / 255;
+          if (da === 0) {
+            // onto transparency: copy the straight RGBA as it is (sprite sheets must not premultiply translucent pixels)
+            data[d] = src[s]; data[d + 1] = src[s + 1]; data[d + 2] = src[s + 2]; data[d + 3] = src[s + 3];
+          } else {
+            // straight-alpha over: when the destination is opaque this is the same blend as before
+            const oa = sa + da * (1 - sa);
+            for (let c = 0; c < 3; c++) data[d + c] = (src[s + c] * sa + data[d + c] * da * (1 - sa)) / oa;
+            data[d + 3] = oa * 255;
+          }
         }
       }
     },

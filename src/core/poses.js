@@ -6,6 +6,11 @@
 //   fx, fy, fz the near (right) hand; bx, by, bz  the far (left) hand; ffx, ffy  the near foot; fbx, fby  the far foot
 //   turn       how far the chest faces us, in radians (it follows the hands if you leave it out); yaw  the whole body turned
 //              about its feet (0 faces right, pi faces left, in between towards us; a spin is really a spin)
+//   hipTurn    the hips' own facing in radians, for a run's counter-rotation; unset follows the chest at 45%
+//   sway       px the upper body bends sideways relative to the pelvis; roll  radians the shoulder line rolls about the spine
+//   neck       px the neck and head lift (+) or sink (-) relative to the chest, for keeping the gaze steady over a bob
+//   clean      true asks an act for clean pixels: a three-frame despike removes 1-frame flicker (cyclic for loops, clamped at the ends for one-shots)
+//   cleanKeep  true leaves that frame's pixels exactly as posed, for a clean loop's boundary frame shared with another clip
 //   twist      extra chest turn; armsFront  the far hand comes round in front of the chest
 //   weapon, sa what the near hand holds and its angle on screen (radians, 0 points forward); two  both hands on it
 //   wl, wz     foreshorten the weapon towards (or, wz -1, away from) the viewer: wl is its length on screen, 1 is full
@@ -13,7 +18,9 @@
 //   offWeapon, sb  a weapon in the far hand and its angle
 //   toeF, toeB up on the toes: the NEAR foot and the FAR foot. `true` is the standing 55 degrees, a number is any
 //              other angle in that direction, so a foot can roll heel-to-toe instead of switching. Neither ever goes
-//              through the floor: a boot dropped too low is lifted until it sits on it. ghost  leave after-images
+//              through the floor: a boot dropped too low is lifted until it sits on it.
+//   ffyaw, fbyaw  turn the NEAR / FAR boot about the ankle, in radians: 0 points it where the body faces, pi points
+//              it back behind him (a kneeling slide, a boot lying flat behind the shin). ghost  leave after-images
 //
 // How the body works. He faces right, three-quarters towards us, so his near shoulder is on the LEFT of the chest on screen and
 // his far shoulder on the right: for arms raised or open to us, the near hand goes left (fx < 0) and the far hand right (bx > 0). A hand
