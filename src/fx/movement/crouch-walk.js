@@ -6,17 +6,18 @@ import { CROUCH_POSE, TURN } from "./_poses.js";
 // so crouch -> crouch-idle -> crouch-walk and back meet pixel for pixel.
 //
 // He walks on the spot: the cycle is in the body alone, so an engine moves the sprite at the speed in
-// `meta.locomotion` (25 px/s at 30 fps) or the planted foot skates. One full loop is one stride (two steps) over
-// 12 frames at 30 fps (0.4 s).
+// `meta.locomotion` (25 px/s at 60 fps) or the planted foot skates. One full loop is one stride (two steps) over
+// 24 frames at 60 fps (0.4 s).
 
-const FRAMES = 12;
-const D = FRAMES / 30;
+const FPS = 60;
+const FRAMES = 24;
+const D = FRAMES / FPS;
 const BACK = -2; // CROUCH_POSE's near boot, the back of every crouch-walk step
 const FRONT = 3; // CROUCH_POSE's far boot, the front of every crouch-walk step
 const STEP = FRONT - BACK; // px a planted foot travels in one step: 5
 const STANCE_FRAMES = FRAMES / 2; // a foot is planted for half the stride, the other half swinging
-const SPEED = (STEP * 30) / STANCE_FRAMES; // px/s the sprite must move at so the planted foot does not skate: 25
-const STRIDE = (SPEED * FRAMES) / 30; // px in one stride (two steps, one full loop): 10
+const SPEED = (STEP * FPS) / STANCE_FRAMES; // px/s the sprite must move at so the planted foot does not skate: 25
+const STRIDE = (SPEED * FRAMES) / FPS; // px in one stride (two steps, one full loop): 10
 
 export const meta = {
   name: "Crouch walk",
@@ -26,7 +27,7 @@ export const meta = {
   origin: [40, 56], // the feet, same pivot as movement/walk and movement/crouch
   duration: D,
   loop: true,
-  fps: 30,
+  fps: FPS,
   bg: "ground",
   actor: 2,
   // The crouch-walk plays on the spot: move the sprite yourself at `speed` px/s or the planted foot skates.
@@ -77,13 +78,25 @@ function pose(u) {
   };
 }
 
-// One key per frame of the loop, 12 at 30 fps. One stride leads with each foot and returns to exactly where it
-// began, so frame 12 is frame 0 by construction and the crouch-walk continues the same however it is driven.
+// The named keyframes stored with the asset: the two landings and the two passes through the crouch-walk stride.
+const PHASES = [
+  [0, "Far landing"],
+  [6, "Far pass"],
+  [12, "Near landing"],
+  [18, "Near pass"],
+];
+export const keyframes = PHASES.map(([frame, name]) => ({ name, t: frame * (D / FRAMES), pose: pose(frame / FRAMES) }));
+
+// One key per frame of the loop, 24 at 60 fps. One stride leads with each foot and returns to exactly where it
+// began, so frame 24 is frame 0 by construction and the crouch-walk continues the same however it is driven. The
+// `clean` flag adds a cyclic three-frame despike; frame 0 is kept exact (`cleanKeep`) because it is the shared
+// CROUCH_POSE boundary with crouch-idle and stand-up.
 const STEPS = FRAMES;
 export const act = {
   poses: Array.from({ length: STEPS + 1 }, (_, i) => {
     const u = (i % STEPS) / STEPS;
-    return [i * (D / STEPS), pose(u)];
+    const q = pose(u);
+    return [i * (D / STEPS), i === 0 ? { ...q, clean: true, cleanKeep: true } : { ...q, clean: true }];
   }),
 };
 

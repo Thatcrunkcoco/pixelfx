@@ -1,16 +1,19 @@
 import { STAND_POSE } from "./_poses.js";
+import { perFramePoses } from "./_anim.js";
 import { SKID } from "./_slide.js";
 import { kick } from "./_dust.js";
 
 // Standing to knee-sliding: the way into movement/slide-loop. He starts upright in STAND_POSE, takes a quick coil
 // (hips drop, chest pitches forward, arms swing back), throws himself down onto both knees with his chest and head
-// snapping back and his arms flung up and out, and boots dust up off the floor. One shot, 8 frames at 30 fps
+// snapping back and his arms flung up and out, and boots dust up off the floor. One shot, 16 frames at 60 fps
 // (0.27 s), on the same 80x56 canvas and pivot as movement/walk. It ends in the shared SKID pose, which is
 // exactly where movement/slide-loop starts.
 
-const FRAMES = 8;
-const D = FRAMES / 30;
-const LAUNCH = 4 / 30; // the frame his knees hit the floor and the dust kicks up
+const FPS = 60;
+const FRAMES = 16;
+const D = FRAMES / FPS;
+const LAUNCH = 8 / FPS; // the frame his knees hit the floor and the dust kicks up
+const SKID_T = 12 / FPS; // the frame he settles into the shared SKID pose
 
 export const meta = {
   name: "Slide start",
@@ -20,7 +23,7 @@ export const meta = {
   origin: [40, 56], // the feet, same pivot as movement/walk and movement/crouch
   duration: D,
   loop: false,
-  fps: 30,
+  fps: FPS,
   bg: "ground",
   actor: 2,
   options: { seed: 1, dust: "#a99dbb", spark: "#efe3d6" },
@@ -42,16 +45,27 @@ const DROP = {
   ffyaw: 2.4, fbyaw: 2.4, // boots halfway round to trailing
 };
 
-// Four drawings, each held two frames: stand, coil, drop, skid. The spans are shorter than the rig's 12 fps
-// limb step, so each key is a held drawing and lands exactly on its frame; the last key holds SKID into the loop.
+// The named keyframes stored with the asset: stand, coil, drop, skid.
+export const keyframes = [
+  { name: "Stand", t: 0, pose: { ...STAND_POSE } },
+  { name: "Coil", t: 4 / FPS, pose: COIL },
+  { name: "Drop", t: LAUNCH, pose: DROP },
+  { name: "Skid", t: SKID_T, pose: { ...SKID } },
+];
+
+// The keys are resampled to one pose per 60 fps frame, keeping the old 30 fps poses exact on the even frames and
+// easing the in-betweens; `clean` despikes one-frame pixel flicker while keeping the STAND_POSE start and SKID hold
+// exact for the neighboring clips.
+const KEYS = [
+  [keyframes[0].t, keyframes[0].pose],
+  [keyframes[1].t, keyframes[1].pose],
+  [keyframes[2].t, keyframes[2].pose],
+  [keyframes[3].t, keyframes[3].pose],
+  [D, { ...SKID }], // holds the knee slide into movement/slide-loop
+];
+
 export const act = {
-  poses: [
-    [0, { ...STAND_POSE }],
-    [2 / 30, COIL],
-    [LAUNCH, DROP],
-    [6 / 30, { ...SKID }],
-    [D, { ...SKID }], // holds the knee slide into movement/slide-loop
-  ],
+  poses: perFramePoses(KEYS, FRAMES, FPS).map(([t, pose], i) => [t, i === 0 || i === FRAMES || t >= SKID_T - 1e-9 ? { ...pose, clean: true, cleanKeep: true } : { ...pose, clean: true }]),
 };
 
 // The effect's own art: dust kicks up off the floor as both knees and shins drop onto it. Both hosts finish by

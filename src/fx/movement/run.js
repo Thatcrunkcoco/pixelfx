@@ -181,40 +181,53 @@ function bodyAt(u) {
   };
 }
 
+function poseAt(u) {
+  const near = foot(u), far = foot((u + 0.5) % 1), arm = arms(u), body = bodyAt(u);
+  // The boots follow the hips, but only partly: a sprinter's feet point down the lane rather than splaying out
+  // with the three-quarter turn of the body.
+  const footTurn = body.hipTurn * 0.6;
+  return {
+    ...STAND_POSE,
+    clean: true, // three-frame despike across the loop: removes 1-frame pixel flicker at 60 fps
+    crouch: body.crouch,
+    hipX: body.hipX,
+    x: body.x,
+    lean: body.lean,
+    sway: body.sway,
+    roll: body.roll,
+    neck: body.neck,
+    hipTurn: body.hipTurn,
+    turn: body.turn,
+    hy: body.hy,
+    hx: body.hx,
+    ffx: near.x - FOOT_OFFSET, ffy: near.y, ffyaw: (footTurn + 8 * DEG) * BOOT_ALIGN,
+    fbx: far.x + FOOT_OFFSET, fby: far.y, fbyaw: (footTurn - 8 * DEG) * BOOT_ALIGN,
+    fx: arm.near.x, fy: arm.near.y, fz: arm.near.z,
+    bx: arm.far.x, by: arm.far.y, bz: arm.far.z,
+    // always a number: leaving the 0 out makes the runtime fill the missing key from the next pose, popping the toe
+    toeF: near.toe,
+    toeB: far.toe,
+  };
+}
+
+// The named keyframes stored with the asset: the contacts, compressions, toe-offs and flight peaks of both steps.
+const PHASES = [
+  [0, "Near contact"],
+  [2, "Near compression"],
+  [6, "Near toe-off"],
+  [10, "Flight (near)"],
+  [16, "Far contact"],
+  [18, "Far compression"],
+  [22, "Far toe-off"],
+  [26, "Flight (far)"],
+];
+export const keyframes = PHASES.map(([frame, name]) => ({ name, t: frame * (D / FRAMES), pose: poseAt(frame / FRAMES) }));
+
 // One key per frame of the loop, 32 at 60 fps. One stride leads with each foot and returns to exactly where it
 // began, so frame 32 is frame 0 by construction and the run continues the same however it is driven.
 const STEPS = FRAMES;
 export const act = {
-  poses: Array.from({ length: STEPS + 1 }, (_, i) => {
-    const u = (i % STEPS) / STEPS;
-    const near = foot(u), far = foot((u + 0.5) % 1), arm = arms(u), body = bodyAt(u);
-    // The boots follow the hips, but only partly: a sprinter's feet point down the lane rather than splaying out
-    // with the three-quarter turn of the body.
-    const footTurn = body.hipTurn * 0.6;
-    const q = {
-      ...STAND_POSE,
-      clean: true, // three-frame despike across the loop: removes 1-frame pixel flicker at 60 fps
-      crouch: body.crouch,
-      hipX: body.hipX,
-      x: body.x,
-      lean: body.lean,
-      sway: body.sway,
-      roll: body.roll,
-      neck: body.neck,
-      hipTurn: body.hipTurn,
-      turn: body.turn,
-      hy: body.hy,
-      hx: body.hx,
-      ffx: near.x - FOOT_OFFSET, ffy: near.y, ffyaw: (footTurn + 8 * DEG) * BOOT_ALIGN,
-      fbx: far.x + FOOT_OFFSET, fby: far.y, fbyaw: (footTurn - 8 * DEG) * BOOT_ALIGN,
-      fx: arm.near.x, fy: arm.near.y, fz: arm.near.z,
-      bx: arm.far.x, by: arm.far.y, bz: arm.far.z,
-      // always a number: leaving the 0 out makes the runtime fill the missing key from the next pose, popping the toe
-      toeF: near.toe,
-      toeB: far.toe,
-    };
-    return [i * (D / STEPS), q];
-  }),
+  poses: Array.from({ length: STEPS + 1 }, (_, i) => [i * (D / STEPS), poseAt((i % STEPS) / STEPS)]),
 };
 
 // A little dust kicked off each boot at touchdown and again as the toe drives off the floor: short-lived specks

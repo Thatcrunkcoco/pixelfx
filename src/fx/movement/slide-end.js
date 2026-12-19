@@ -1,16 +1,21 @@
 import { CROUCH_POSE } from "./_poses.js";
+import { perFramePoses } from "./_anim.js";
 import { SKID } from "./_slide.js";
 import { kick } from "./_dust.js";
 
 // Knee-sliding to a low crouch: the way out of movement/slide-loop. He starts in the shared SKID pose, rocks up
 // off his knees, plants his near hand and drags his feet under him, gathers himself upright and settles into the
 // held crouch (CROUCH_POSE) — the same pose movement/crouch-idle holds and movement/crouch-walk starts from, so
-// the slide can flow on into crouch-idle, crouch-walk or movement/stand-up. One shot, 9 frames at 30 fps (0.3 s),
+// the slide can flow on into crouch-idle, crouch-walk or movement/stand-up. One shot, 18 frames at 60 fps (0.3 s),
 // on the same 80x56 canvas and pivot as movement/walk.
 
-const FRAMES = 9;
-const D = FRAMES / 30;
-const PLANT = 2 / 30; // the frame the hand goes down and the shins scuff the floor
+const FPS = 60;
+const FRAMES = 18;
+const D = FRAMES / FPS;
+const PLANT = 4 / FPS; // the frame the hand goes down and the shins scuff the floor
+const GATHER_T = 8 / FPS;
+const RISE_T = 12 / FPS;
+const CROUCH_T = 16 / FPS;
 
 export const meta = {
   name: "Slide end",
@@ -20,7 +25,7 @@ export const meta = {
   origin: [40, 56], // the feet, same pivot as movement/walk and movement/crouch
   duration: D,
   loop: false,
-  fps: 30,
+  fps: FPS,
   bg: "ground",
   actor: 2,
   options: { seed: 1, dust: "#a99dbb", spark: "#efe3d6" },
@@ -65,17 +70,29 @@ const RISE = {
   ffyaw: 0, fbyaw: 0,
 };
 
-// Five drawings, each held two frames: skid, plant, gather, rise, crouch. The spans are shorter than the rig's
-// 12 fps limb step, so each key lands exactly on its frame; the last key holds CROUCH_POSE into the crouch set.
+// The named keyframes stored with the asset: skid, plant, gather, rise, crouch.
+export const keyframes = [
+  { name: "Skid", t: 0, pose: { ...SKID } },
+  { name: "Plant", t: PLANT, pose: PLANT_POSE },
+  { name: "Gather", t: GATHER_T, pose: GATHER },
+  { name: "Rise", t: RISE_T, pose: RISE },
+  { name: "Crouch", t: CROUCH_T, pose: { ...CROUCH_POSE } },
+];
+
+// The keys are resampled to one pose per 60 fps frame, keeping the old 30 fps poses exact on the even frames and
+// easing the in-betweens; `clean` despikes one-frame pixel flicker while keeping the SKID start and CROUCH_POSE
+// hold exact for the neighboring clips.
+const KEYS = [
+  [keyframes[0].t, keyframes[0].pose],
+  [keyframes[1].t, keyframes[1].pose],
+  [keyframes[2].t, keyframes[2].pose],
+  [keyframes[3].t, keyframes[3].pose],
+  [keyframes[4].t, keyframes[4].pose],
+  [D, { ...CROUCH_POSE }], // holds the crouch into crouch-idle / crouch-walk / stand-up
+];
+
 export const act = {
-  poses: [
-    [0, { ...SKID }],
-    [PLANT, PLANT_POSE],
-    [4 / 30, GATHER],
-    [6 / 30, RISE],
-    [8 / 30, { ...CROUCH_POSE }],
-    [D, { ...CROUCH_POSE }], // holds the crouch into crouch-idle / crouch-walk / stand-up
-  ],
+  poses: perFramePoses(KEYS, FRAMES, FPS).map(([t, pose], i) => [t, i === 0 || i === FRAMES || t >= CROUCH_T - 1e-9 ? { ...pose, clean: true, cleanKeep: true } : { ...pose, clean: true }]),
 };
 
 // The effect's own art: the shins and boots scuff up a small puff of dust as they stop and come under him. Gone by

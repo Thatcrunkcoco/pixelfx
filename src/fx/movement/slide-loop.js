@@ -1,4 +1,5 @@
 import { cycle } from "../../core/index.js";
+import { perFramePoses } from "./_anim.js";
 import { SKID } from "./_slide.js";
 import { colors } from "./_dust.js";
 
@@ -6,12 +7,13 @@ import { colors } from "./_dust.js";
 // the comedic SKID pose — down on both knees, shins and boots trailing behind, chest and head thrown back, arms
 // flung up and out — while the ground tears past behind him: dust puffs roll off his knees and shins, thin streaks
 // whip back along the floor and tiny sparks skitter where he drags. He slides on the spot: an engine moves the
-// sprite at `meta.locomotion.speed` (180 px/s at 30 fps), so the dust streams past at the right pace for however
-// long the slide lasts. One 12-frame loop at 30 fps (0.4 s), on the same 80x56 canvas and pivot as movement/walk.
+// sprite at `meta.locomotion.speed` (180 px/s at 60 fps), so the dust streams past at the right pace for however
+// long the slide lasts. One 24-frame loop at 60 fps (0.4 s), on the same 80x56 canvas and pivot as movement/walk.
 // Frame 0 is SKID, so it meets slide-start's last frame and slide-end's first frame exactly.
 
-const FRAMES = 12;
-const D = FRAMES / 30;
+const FPS = 60;
+const FRAMES = 24;
+const D = FRAMES / FPS;
 const SPEED = 180; // px/s the sprite must move at while sliding; the slide's ground streaks stream back at this pace
 
 export const meta = {
@@ -22,7 +24,7 @@ export const meta = {
   origin: [40, 56], // the feet, same pivot as movement/walk and movement/crouch
   duration: D,
   loop: true,
-  fps: 30,
+  fps: FPS,
   bg: "ground",
   actor: 2,
   // A slide has no steps, only travel: move the sprite yourself at `speed` px/s and the skid matches the ground.
@@ -51,8 +53,15 @@ const DRAWINGS = [
   { ...SKID, crouch: 11.5, lean: -18, hy: -2, fx: -24, fy: -21, bx: -20, by: -25 }, // 11 approaching mid
 ];
 
+const NAMES = ["Neutral", "Sink", "Back", "Bottom", "Rebound", "Through", "Rise", "Near up", "Near up extreme", "Top", "Settle", "Approach"];
+const N = DRAWINGS.length;
+export const keyframes = DRAWINGS.map((pose, i) => ({ name: NAMES[i], t: i * (D / N), pose }));
+
+// The old 30 fps drawings stay exact on the even 60 fps frames and the odd frames ease between them. `clean` adds a
+// cyclic three-frame despike; frame 0 keeps the exact SKID handoff (`cleanKeep`).
+const KEYS = [...keyframes.map((k) => [k.t, k.pose]), [D, { ...SKID }]];
 export const act = {
-  poses: [...DRAWINGS.map((pose, i) => [i * (D / FRAMES), pose]), [D, { ...SKID }]],
+  poses: perFramePoses(KEYS, FRAMES, FPS).map(([t, pose], i) => [t, i === 0 ? { ...pose, clean: true, cleanKeep: true } : { ...pose, clean: true }]),
 };
 
 // The effect's own art: the ground tearing past under his knees and trailing shins. Everything is a closed-form

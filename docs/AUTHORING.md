@@ -132,6 +132,29 @@ export const create = chain([
 Judge acts by their motion: `node tools/act.mjs <id>` shows consecutive 12 fps steps, `--mp4` plays it, and `tools/check.mjs` catches keys out of
 order, unknown pose fields, loop seams and hands that teleport.
 
+## Keyframes
+
+An animated asset can export its characteristic keyframes alongside its act, so they live in the project for
+future passes, the gallery scrubber and sprite-sheet consumers:
+
+```js
+export const keyframes = [
+  { name: "Ready", t: 0, pose: { ...STAND_POSE } },
+  { name: "Coil", t: COIL, pose: COIL_POSE },
+  { name: "Drive", t: DRIVE, pose: DRIVE_POSE },
+];
+```
+
+- Use the **same pose objects and times that build `act.poses`** — keyframes are the source poses, not a copy.
+  For a continuous procedural loop, sample characteristic phases (contacts, passes, toe-offs) from the same pose
+  function; for a hand-keyed loop, list its drawings.
+- Keep `t` on a whole frame (`n / fps`), in `0..duration`; a loop's `t = duration` maps to frame 0. Do not repeat
+  duplicate end-hold keys. `tools/check.mjs` validates names, times, pose fields and frame alignment.
+- Render a labelled contact sheet from the stored keyframes with `node tools/keyframes.mjs <id>` (written to
+  `records/keyframes/`), which is the quickest way to review or hand a pose set to another agent.
+- Assets without an explicit `keyframes` export fall back to their act's pose keys as unnamed keyframes in the
+  gallery; `actTiming` and sprite-sheet JSON include the keyframe names, times and frame indices.
+
 ## The toolkit (`src/core/sim.js`, from Sprite Fusion's code)
 
 - `new Particles({ rng, ground: (x) => floorY, sparks: [head..tail colors], haze: color, onLand })`,

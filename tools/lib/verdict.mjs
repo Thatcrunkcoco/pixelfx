@@ -65,6 +65,13 @@ export const CODES = {
   "act-hand-jump": { fail: false, hint: "add a key or mark the key \"snap\"" },
   "act-elbow-starved": { fail: false, hint: "the elbow solver should swing the upper arm too: check the pole vector in src/core/rig.js" },
   "act-never-ends": { fail: true, hint: "the act must reach done(): check its last key" },
+  // --- keyframes
+  "keyframe-shape": { fail: true, hint: "export keyframes as [{ name, t, pose }, ...]" },
+  "keyframe-name": { fail: true, hint: "give each keyframe a short name" },
+  "keyframe-time": { fail: true, hint: "keyframe t must be a number from 0 to duration" },
+  "keyframe-order": { fail: true, hint: "keyframes must be in time order" },
+  "keyframe-pose": { fail: true, hint: "a keyframe pose may only use known pose fields (see src/core/poses.js)" },
+  "keyframe-grid": { fail: false, hint: "put keyframe t on a frame boundary (n / fps) so the scrubber can land on it" },
   // --- drawing (check)
   "throws": { fail: true, hint: "the effect threw while drawing: read the message" },
   "draws-nothing": { fail: true, hint: "no frame draws a pixel: check draw/drawBack and the origin" },

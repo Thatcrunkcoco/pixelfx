@@ -2,7 +2,7 @@
 // opens one effect with its options, a sprite sheet and the code to use it.
 
 import { effects, categories } from "../src/fx/index.js";
-import { createFrame, clearFrame, createFx, createAct, actBounds, composite, backdrop, drawActor, painterFor, stockActor, actorAlphaOf, PAL, BACKDROPS } from "../src/core/index.js";
+import { createFrame, clearFrame, createFx, createAct, actBounds, keyframesOf, composite, backdrop, drawActor, painterFor, stockActor, actorAlphaOf, PAL, BACKDROPS } from "../src/core/index.js";
 
 const REPO = "https://github.com/patch-gg/pixelfx";
 const FX = Object.entries(effects).map(([id, mod]) => {
@@ -322,16 +322,48 @@ const AGAINST = new URLSearchParams(location.search).get("against") ?? globalThi
  * panes and replays to the same frame, so two versions can be compared frame for frame.
  */
 function wireScrub() {
-  const range = $("#d-scrub"), out = $("#d-frame"), prev = $("#d-prev"), next = $("#d-next");
+  const range = $("#d-scrub"), out = $("#d-frame"), prev = $("#d-prev"), next = $("#d-next"), ticks = $("#d-keys");
   const players = panes;
   const n = detail.frameCount;
   range.max = String(n - 1);
   range.value = "0";
   frameNote = "";
+  // keyframes of this asset: yellow ticks on the track, and the knob turns yellow on those frames
+  const keyFrames = new Set(), keyNames = new Map();
+  let maxName = 0;
+  ticks.replaceChildren();
+  for (const kf of keyframesOf(detail.fx.mod)) {
+    const f = Math.max(0, Math.min(n - 1, kf.frame));
+    if (keyFrames.has(f)) continue;
+    keyFrames.add(f);
+    const name = kf.name || "keyframe";
+    keyNames.set(f, name);
+    maxName = Math.max(maxName, name.length);
+    const tick = el("span", { className: "scrub-key" });
+    tick.style.left = `${n > 1 ? (f / (n - 1)) * 100 : 0}%`;
+    tick.title = kf.name ? `${kf.name} · frame ${f}` : `keyframe · frame ${f}`;
+    ticks.append(tick);
+  }
+  // Reserve the readout's full width up front so showing a keyframe name never squeezes the slider.
+  const fps = detail.fx.meta.fps;
+  const baseLen = `${n - 1} / ${n - 1} · ${((n - 1) / fps).toFixed(2)}s`.length;
+  const reserve = () => {
+    const len = baseLen + (maxName ? 3 + maxName : 0) + frameNote.length + 1;
+    out.style.width = `${len}ch`;
+  };
+  reserve();
+  const paint = (k) => {
+    range.value = String(k);
+    range.style.setProperty("--p", `${n > 1 ? (k / (n - 1)) * 100 : 0}%`);
+    const onKey = keyFrames.has(k), name = onKey ? keyNames.get(k) : "";
+    range.classList.toggle("on-key", onKey);
+    out.classList.toggle("on-key", onKey);
+    out.textContent = `${k} / ${n - 1} · ${(k / fps).toFixed(2)}s${name ? ` · ${name}` : ""}${frameNote}`;
+    range.setAttribute("aria-valuetext", `${k} of ${n - 1}${name ? `, keyframe ${name}` : ""}`);
+  };
   const show = (i) => {
     const k = Math.max(0, Math.min(n - 1, i));
-    range.value = String(k);
-    out.textContent = `${k} / ${n - 1} · ${(k / detail.fx.meta.fps).toFixed(2)}s${frameNote}`;
+    paint(k);
     for (const p of players()) p.scrubTo(Math.min(k, p.frameCount - 1));
     $("#d-play").textContent = "play";
     $("#d-play").setAttribute("aria-pressed", "false");
@@ -341,9 +373,9 @@ function wireScrub() {
   range.oninput = () => show(+range.value);
   prev.onclick = () => show(+range.value - 1);
   next.onclick = () => show(+range.value + 1);
-  out.textContent = `0 / ${n - 1} · 0.00s`;
+  paint(0);
   // exposed so the play button and a new effect both start cleanly from a scrubbed frame
-  scrub = { show, players };
+  scrub = { show, players, reserve };
 }
 let scrub = null;
 // "(that version: N frames)" when the two halves differ; kept out of show()'s own text so scrubbing doesn't erase it
@@ -409,6 +441,7 @@ function openAgainst(fx, screen) {
       if (p.frameCount !== opening.frameCount) {
         frameNote = ` (that version: ${p.frameCount} frames)`;
         $("#d-frame").textContent += frameNote;
+        scrub?.reserve();
       }
     } catch (e) {
       if (detail !== opening) return;
