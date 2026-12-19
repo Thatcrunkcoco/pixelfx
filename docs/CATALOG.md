@@ -10,6 +10,7 @@ whole attacks, wind-up to recovery, chained from the effects below.
 | effect | id | | size | what it does |
 |---|---|---|---|---|
 | Arrow shot | `moves/arrow-shot` | one-shot 1.9s | 300×74 | He raises the bow, draws to his cheek, holds his breath and looses: the string snaps forward, the arrow crosses the floor and thuds home. |
+| Boogie woogie | `moves/boogie-woogie` | loop 2.3s | 320×190 | He claps his hands, an impact frame snaps the room white, and he and the training dummy have traded places; he claps again and they snap back. |
 | Card throw | `moves/card-throw` | one-shot 4.7s | 356×260 | He thumbs out a playing card, the purple aura pours into its patterned back, and he flicks it tumbling flat across the room; it detonates on the straw in a burst of purple plasma. |
 | Dash strike | `moves/dash-strike` | one-shot 2.3s | 372×156 | A crouch, then he's across the floor in a blur of after-images and already cutting: a critical hit, a beat, and he hops back to where he started. |
 | Earth stomp | `moves/earth-stomp` | one-shot 3.46s | 290×142 | A knee comes up, the boot slams down, the floor heaves under the target and a stone spike rams up through it. |
@@ -26,11 +27,10 @@ whole attacks, wind-up to recovery, chained from the effects below.
 
 ## movement
 
-sliding, dashing, jumping, rolling: the basics of getting around.
+standing, walking, jumping and sliding: the basics of getting around.
 
 | effect | id | | size | what it does |
 |---|---|---|---|---|
-| Boogie woogie | `movement/boogie-woogie` | loop 2.3s | 320×190 | He claps his hands, an impact frame snaps the room white, and he and the training dummy have traded places; he claps again and they snap back. |
 | Crouch | `movement/crouch` | one-shot 0.67s | 80×56 | He stands easy and drops into a low ready crouch: hips sink, knees fold, hands come forward to brace, and a little dust kicks off his boots. Holds the crouch. |
 | Crouch idle | `movement/crouch-idle` | loop 2s | 80×56 | Held low in the ready crouch, he breathes: hips and braced hands lift a pixel, chest opens a touch, then he settles back down. The held state between crouch and stand-up. |
 | Crouch walk | `movement/crouch-walk` | loop 0.4s | 80×56 | A low crouch-walk on the spot: he stays sunk in the ready crouch and takes short, flat-footed steps, hands braced, hips swaying as the weight passes. Move the sprite at 25 px/s. |

@@ -142,27 +142,50 @@ function build() {
     note.title = `Open an effect to see it beside ${AGAINST}`;
   }
   const main = $("#grid");
+  const makeTile = (fx, grid) => {
+    const cv = el("canvas", { ariaLabel: fx.name });
+    const b = fx.mod.act ? actBounds(fx.mod) : null, [fw, fh] = b ? [b.x1 - b.x0, b.y1 - b.y0] : fx.meta.size;
+    const fig = el("figure", { className: isScreen(fx) ? "tile big screen" : fw > 200 || fh > 170 || (b && (fw > 130 || fx.mod.act.target || fx.mod.act.targets)) ? "tile big" : "tile", tabIndex: 0 }, [
+      el("div", { className: "stage" }, cv),
+      el("figcaption", {}, [el("b", { textContent: fx.name }), el("small", { textContent: fx.meta.loop ? "loop" : `${+fx.meta.duration.toFixed(2)}s` })]),
+    ]);
+    const t = { fx, fig, cv, player: null, visible: false, hover: false };
+    fig.addEventListener("click", () => openDetail(fx));
+    fig.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), openDetail(fx)));
+    fig.addEventListener("pointerenter", () => (t.hover = true));
+    fig.addEventListener("pointerleave", () => (t.hover = false));
+    grid.append(fig);
+    tiles.push(t);
+  };
   for (const c of categories) {
     const list = FX.filter((f) => f.cat === c.id);
     if (!list.length) continue;
-    const grid = el("div", { className: "grid" });
-    const sec = el("section", { id: c.id }, [el("div", { className: "section-head" }, [el("h2", { textContent: c.name + "." }), el("p", { textContent: c.blurb })]), grid]);
-    sections.push({ c, sec, grid, list });
-    for (const fx of list) {
-      const cv = el("canvas", { ariaLabel: fx.name });
-      const b = fx.mod.act ? actBounds(fx.mod) : null, [fw, fh] = b ? [b.x1 - b.x0, b.y1 - b.y0] : fx.meta.size;
-      const fig = el("figure", { className: isScreen(fx) ? "tile big screen" : fw > 200 || fh > 170 || (b && (fw > 130 || fx.mod.act.target || fx.mod.act.targets)) ? "tile big" : "tile", tabIndex: 0 }, [
-        el("div", { className: "stage" }, cv),
-        el("figcaption", {}, [el("b", { textContent: fx.name }), el("small", { textContent: fx.meta.loop ? "loop" : `${+fx.meta.duration.toFixed(2)}s` })]),
-      ]);
-      const t = { fx, fig, cv, player: null, visible: false, hover: false };
-      fig.addEventListener("click", () => openDetail(fx));
-      fig.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), openDetail(fx)));
-      fig.addEventListener("pointerenter", () => (t.hover = true));
-      fig.addEventListener("pointerleave", () => (t.hover = false));
-      grid.append(fig);
-      tiles.push(t);
+    const sec = el("section", { id: c.id }, [el("div", { className: "section-head" }, [el("h2", { textContent: c.name + "." }), el("p", { textContent: c.blurb })])]);
+    const blocks = [], grouped = new Set();
+    if (c.groups?.length) {
+      const byName = new Map(list.map((fx) => [fx.id.slice(c.id.length + 1), fx]));
+      for (const g of c.groups) {
+        const glist = g.ids.map((n) => byName.get(n)).filter(Boolean);
+        if (!glist.length) continue;
+        glist.forEach((fx) => grouped.add(fx));
+        const grid = el("div", { className: "grid" });
+        const wrap = el("div", { className: "group" }, [
+          el("div", { className: "group-head" }, [el("h3", { textContent: g.name + "." }), ...(g.blurb ? [el("p", { textContent: g.blurb })] : [])]),
+          grid,
+        ]);
+        sec.append(wrap);
+        blocks.push({ el: wrap, grid, list: glist });
+      }
     }
+    // a group list that misses an effect leaves it in a plain grid under the category rather than losing it
+    const rest = list.filter((fx) => !grouped.has(fx));
+    if (rest.length) {
+      const grid = el("div", { className: "grid" });
+      sec.append(grid);
+      blocks.push({ el: grid, grid, list: rest });
+    }
+    sections.push({ c, sec, blocks, list });
+    for (const b of blocks) for (const fx of b.list) makeTile(fx, b.grid);
     main.append(sec);
   }
   const io = new IntersectionObserver((entries) => {
@@ -230,22 +253,27 @@ function filter() {
   const pats = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean).map(pattern);
   let shown = 0;
   for (const s of sections) {
-    // the same category held in one order, so a search can put the effects named for it first: grid-auto-flow is dense,
-    // so moving a tile up leaves no hole behind
-    const order = s.list.map((fx) => ({ fx, hit: score(fx, s.c.name.toLowerCase(), pats) })).sort((a, b) => b.hit - a.hit);
     let any = false;
-    if (pats.length) {
-      // JS sort is stable, so equals keep their source order; reinserting a node that is already in place does nothing
-      for (const { fx } of order) s.grid.append(tileFor(fx).fig);
-    } else if (s.list.some((fx, i) => s.grid.children[i] !== tileFor(fx).fig)) {
-      // no query: put the category back the way it was built, however a past search left it
-      for (const fx of s.list) s.grid.append(tileFor(fx).fig);
-    }
-    for (const { fx, hit } of order) {
-      const live = hit > 0 && (state.cat === "all" || state.cat === s.c.id);
-      tileFor(fx).fig.hidden = !live;
-      any ||= live;
-      shown += live;
+    for (const b of s.blocks) {
+      // the same group held in one order, so a search can put the effects named for it first: grid-auto-flow is dense,
+      // so moving a tile up leaves no hole behind
+      const order = b.list.map((fx) => ({ fx, hit: score(fx, s.c.name.toLowerCase(), pats) })).sort((a, b) => b.hit - a.hit);
+      if (pats.length) {
+        // JS sort is stable, so equals keep their source order; reinserting a node that is already in place does nothing
+        for (const { fx } of order) b.grid.append(tileFor(fx).fig);
+      } else if (b.list.some((fx, i) => b.grid.children[i] !== tileFor(fx).fig)) {
+        // no query: put the group back the way it was built, however a past search left it
+        for (const fx of b.list) b.grid.append(tileFor(fx).fig);
+      }
+      let blockAny = false;
+      for (const { fx, hit } of order) {
+        const live = hit > 0 && (state.cat === "all" || state.cat === s.c.id);
+        tileFor(fx).fig.hidden = !live;
+        blockAny ||= live;
+        any ||= live;
+        shown += live;
+      }
+      b.el.hidden = !blockAny;
     }
     s.sec.hidden = !any;
   }

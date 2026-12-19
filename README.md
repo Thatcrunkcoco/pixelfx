@@ -10,7 +10,7 @@ a browser game, or export sprite sheets for any engine. Plus a Claude Code skill
 picky pixel artist would: draft, render, look, refine.
 
 Every effect that involves a character is **acted out**: he winds up, lets go, freezes on contact and recovers, and a
-target takes the hit. Twelve whole moves chain the effects into attacks from wind-up to recovery.
+target takes the hit. Whole moves chain the effects into attacks from wind-up to recovery.
 
 It's also a block on Patch: [play pixelfx on Patch](https://patch.gg/patch/pixel-effects), pick an effect and a
 palette, and start a browser game from it.
@@ -30,8 +30,8 @@ the idea at library scale, with a skill to keep going.
 <!-- catalog -->
 | category | effects | some of them |
 |---|---|---|
-| **moves** | 14 | arrow shot, card throw, dash strike, earth stomp, fireball throw, grenade launcher... |
-| **movement** | 17 | boogie woogie, crouch, crouch idle, crouch walk, fall, hard land... |
+| **moves** | 15 | arrow shot, boogie woogie, card throw, dash strike, earth stomp, fireball throw... |
+| **movement** | 16 | crouch, crouch idle, crouch walk, fall, hard land, idle... |
 | **fire** | 12 | brazier, campfire, candle, fire breath, fire ring, fire tornado... |
 | **explosions** | 12 | barrel explosion, big explosion, cartoon pow, dirt explosion, firework burst, firework rocket... |
 | **water** | 12 | bubbles, drip, fountain, geyser, rain splash, ripples... |

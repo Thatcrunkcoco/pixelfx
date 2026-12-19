@@ -13,7 +13,7 @@ const BLOW = 2; // the impact frame reads at twice its own pixel size, so the bu
 export const meta = {
   name: "Boogie woogie",
   desc: "He claps his hands, an impact frame snaps the room white, and he and the training dummy have traded places; he claps again and they snap back.",
-  tags: ["movement", "swap", "teleport", "clap", "impact", "boogie", "loop"],
+  tags: ["move", "swap", "teleport", "clap", "impact", "boogie", "loop"],
   size: [320, 190],
   origin: [72, 178], // the act happens in the bottom band; the room above is canvas too, so the flash fills it
   duration: D,

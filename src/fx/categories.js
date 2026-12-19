@@ -1,8 +1,19 @@
-// The categories, in gallery order, with a line for each.
+// The categories, in gallery order, with a line for each. A category may also list `groups`: sub-sections in the
+// gallery, each with a name, a line and the effects (by filename under the category) in the order they should show.
 
 export const categories = [
   { id: "moves", name: "moves", blurb: "whole attacks, wind-up to recovery, chained from the effects below" },
-  { id: "movement", name: "movement", blurb: "sliding, dashing, jumping, rolling: the basics of getting around" },
+  {
+    id: "movement",
+    name: "movement",
+    blurb: "standing, walking, jumping and sliding: the basics of getting around",
+    groups: [
+      { name: "Stance", blurb: "standing, crouching and the way between", ids: ["idle", "crouch", "crouch-idle", "stand-up"] },
+      { name: "Walk & run", blurb: "ground loops, the crouch-walk and the skid stop", ids: ["walk", "run", "crouch-walk", "skid"] },
+      { name: "Jump & land", blurb: "takeoff, the rise and fall loops, and touching down", ids: ["jump", "rise", "fall", "land", "hard-land"] },
+      { name: "Slide", blurb: "the comedic knee slide, start to loop to crouch", ids: ["slide-start", "slide-loop", "slide-end"] },
+    ],
+  },
   { id: "fire", name: "fire", blurb: "torches, breath, pillars, walls of flame" },
   { id: "explosions", name: "explosions", blurb: "blasts, smoke, fireworks, mushroom clouds" },
   { id: "water", name: "water", blurb: "splashes, falls, fountains, waves" },

@@ -105,6 +105,10 @@ main { max-width: 1240px; margin: 0 auto; }
 .section-head { display: flex; align-items: baseline; gap: 12px; padding-block: 28px 12px; flex-wrap: wrap; }
 .section-head h2 { margin: 0; font: 400 27px/33px var(--display); }
 .section-head p { margin: 0; color: var(--quiet); font: 400 14px/1.4 var(--text); }
+.group[hidden], .grid[hidden] { display: none; }
+.group-head { display: flex; align-items: baseline; gap: 10px; padding-block: 18px 8px; flex-wrap: wrap; }
+.group-head h3 { margin: 0; font: 400 18px/22px var(--display); }
+.group-head p { margin: 0; color: var(--quiet); font: 400 12px/1.4 var(--text); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); grid-auto-flow: dense; gap: 12px; }
 .tile { margin: 0; cursor: pointer; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 /* the gallery hides tiles a search filtered out; `display: flex` above would otherwise beat the hidden attribute and
