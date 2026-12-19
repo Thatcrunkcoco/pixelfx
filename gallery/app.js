@@ -22,8 +22,9 @@ function el(tag, props = {}, kids = []) {
 // ---- a live effect on a canvas, at an integer scale that fits the stage
 class Player {
   constructor(canvas, fx, aspect, pad) {
-    Object.assign(this, { canvas, fx, ctx: canvas.getContext("2d"), opts: {}, flip: false, actor: true, speed: 1, playing: true });
+    Object.assign(this, { canvas, fx, ctx: canvas.getContext("2d"), opts: {}, flip: false, actor: true, speed: 1, playing: true, screen: isScreen(fx) });
     this.bg = fx.meta.bg;
+    this.ro = new ResizeObserver(() => this.fit());
     this.layout(aspect, pad);
   }
   // the art-pixel stage: the effect's canvas plus some room, stretched to the tile's aspect; CSS scales it up
@@ -41,13 +42,39 @@ class Player {
     this.y = acted ? Math.max(oy + 2, this.H - b.y1 - 2) : Math.floor((this.H - h) / 2) + oy;
     this.canvas.width = this.W;
     this.canvas.height = this.H;
-    // shrinking pixel art nearest-neighbour drops whole 1 px lines; smooth it only when it has to shrink
-    const shown = this.canvas.getBoundingClientRect().width * devicePixelRatio;
-    this.canvas.style.imageRendering = shown && shown < this.W ? "auto" : "";
+    this.ro.disconnect();
+    if (this.canvas.parentElement) this.ro.observe(this.canvas.parentElement);
+    this.fit();
     this.frame = createFrame(this.W, this.H);
     this.img = this.ctx.createImageData(this.W, this.H);
     this.setBg(this.bg);
     this.restart();
+  }
+  // Fit the canvas to its stage at a whole number of device pixels per art pixel. A fractional nearest-neighbour
+  // scale gives some pixels an extra row/column (mixels), which reads as aliasing once the motion is smooth.
+  fit() {
+    const stage = this.canvas.parentElement;
+    if (!stage) return;
+    const dpr = window.devicePixelRatio || 1, sw = stage.clientWidth * dpr, sh = stage.clientHeight * dpr;
+    if (!sw || !sh) return;
+    if (this.screen) {
+      // full-screen effects fill the stage; they cannot letterbox without showing its edges
+      this.canvas.style.width = "100%";
+      this.canvas.style.height = "100%";
+      this.canvas.style.imageRendering = sw < this.W ? "auto" : "";
+      return;
+    }
+    const k = Math.floor(Math.min(sw / this.W, sh / this.H));
+    if (k >= 1) {
+      this.canvas.style.width = `${(this.W * k) / dpr}px`;
+      this.canvas.style.height = `${(this.H * k) / dpr}px`;
+      this.canvas.style.imageRendering = "pixelated";
+    } else {
+      // too small to fit even one device pixel per art pixel: shrink smoothly rather than drop whole lines
+      this.canvas.style.width = "100%";
+      this.canvas.style.height = "100%";
+      this.canvas.style.imageRendering = "auto";
+    }
   }
   setBg(kind) {
     this.bg = kind;

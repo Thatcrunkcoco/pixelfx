@@ -117,7 +117,7 @@ main { max-width: 1240px; margin: 0 auto; }
 /* big effects (explosions, weather, full-screen transitions) get four cells, so their 1 px lines survive */
 .tile.big { grid-column: span 2; grid-row: span 2; }
 .tile.screen .stage, .sheet .big.screen { aspect-ratio: 16 / 9; }
-.tile .stage { background: var(--stage); aspect-ratio: 6 / 5; overflow: hidden; border: 1px solid transparent; }
+.tile .stage { background: var(--stage); aspect-ratio: 6 / 5; overflow: hidden; border: 1px solid transparent; display: grid; place-items: center; }
 .tile:hover .stage, .tile:focus-visible .stage { border-color: var(--quiet); }
 .tile canvas, .detail canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
 .tile figcaption { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; min-width: 0; }
@@ -153,7 +153,7 @@ main { max-width: 1240px; margin: 0 auto; }
   align-content: start;
 }
 .sheet .info { max-width: 760px; }
-.sheet .big { background: var(--stage); aspect-ratio: 16 / 10; position: relative; }
+.sheet .big { background: var(--stage); aspect-ratio: 16 / 10; position: relative; display: grid; place-items: center; }
 /* A/B: the two stages sit side by side, each labelled, sharing one clock. On its own the row holds one pane, set to
    the width it has when compared and centred, so the art is exactly the same size in both modes and a change you
    spot on one side lines up with the other. */
