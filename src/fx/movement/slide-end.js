@@ -30,13 +30,13 @@ export const meta = {
 // for balance, chest rocking forward, knees still down with the boots trailing.
 const PLANT_POSE = {
   ...SKID,
-  crouch: 13,
-  lean: 4,
+  crouch: 11.5,
+  lean: 6,
   turn: 0.75,
   hy: 0,
-  fx: 11, fy: -5, // near hand planted on the floor ahead
+  fx: 10, fy: -4, // near hand planted on the floor ahead
   bx: -4, by: -18, // far arm swung back and down for balance
-  ffx: -5, fbx: -7, // knees still down, feet still trailing
+  ffx: -4, fbx: 0, // knees still down, feet swinging forward under him
 };
 // Gathered: feet swung under the hips, boots turned forward again, knees deep, chest still low, hands coming in.
 const GATHER = {

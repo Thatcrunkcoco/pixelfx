@@ -15,13 +15,13 @@ import { STAND_POSE } from "./_poses.js";
  */
 export const SKID = {
   ...STAND_POSE,
-  crouch: 13, // hips 13 px down, sitting low on both knees
+  crouch: 11.5, // hips 11.5 px down, high enough that the thighs and knees read
   lean: -18, // chest thrown well back, torso over 50 degrees off vertical
   turn: 0.75, // near profile so the leaned-back torso and trailing shins read
   hy: -2, // head tilted back
   fx: -25, fy: -20, // near arm flung back behind the head
   bx: -20, by: -26, // far arm flung back behind the head too
-  ffx: -7, ffy: -3.8, // near shin flat along the floor behind the near knee
-  fbx: -9, fby: -3.8, // far shin flat behind, a little further back
+  ffx: -7.5, ffy: -4.2, // near shin flat along the floor, near knee down
+  fbx: -5, fby: -4.2, // far shin flat behind the far knee, staggered ahead
   ffyaw: Math.PI, fbyaw: Math.PI, // boots turned right round to trail behind the ankles
 };

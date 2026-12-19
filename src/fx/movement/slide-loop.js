@@ -38,17 +38,17 @@ export const meta = {
 // each drawing is exact and there is no sub-pixel drift.
 const DRAWINGS = [
   SKID, // 0 neutral: SKID, the shared boundary pose
-  { ...SKID, crouch: 14, lean: -19, hy: -3, fx: -26, fy: -19, bx: -19, by: -27 }, // 1 sink; near back, far up
-  { ...SKID, crouch: 14, lean: -19, hy: -3, fx: -27, fy: -17, bx: -17, by: -29 }, // 2 near back extreme, far up
-  { ...SKID, crouch: 14, lean: -18, hy: -3, fx: -27, fy: -17, bx: -17, by: -29 }, // 3 bottom hold
-  { ...SKID, crouch: 13, lean: -18, hy: -2, fx: -26, fy: -18, bx: -18, by: -28 }, // 4 rebound
-  { ...SKID, crouch: 13, lean: -17, hy: -2, fx: -25, fy: -19, bx: -19, by: -27 }, // 5 through neutral
-  { ...SKID, crouch: 12, lean: -17, hy: -1, fx: -25, fy: -20, bx: -20, by: -26 }, // 6 rise; arms crossing mid
-  { ...SKID, crouch: 12, lean: -17, hy: -1, fx: -24, fy: -21, bx: -21, by: -24 }, // 7 near up, far back
-  { ...SKID, crouch: 12, lean: -16, hy: -1, fx: -23, fy: -23, bx: -22, by: -23 }, // 8 near up extreme, far back
-  { ...SKID, crouch: 13, lean: -17, hy: -2, fx: -21, fy: -24, bx: -22, by: -22 }, // 9 top; near up, far back extreme
-  { ...SKID, crouch: 13, lean: -17, hy: -2, fx: -23, fy: -23, bx: -21, by: -23 }, // 10 settle back toward mid
-  { ...SKID, crouch: 13, lean: -18, hy: -2, fx: -24, fy: -21, bx: -20, by: -25 }, // 11 approaching mid
+  { ...SKID, crouch: 12, lean: -19, hy: -3, fx: -26, fy: -19, bx: -19, by: -27 }, // 1 sink; near back, far up
+  { ...SKID, crouch: 12, lean: -19, hy: -3, fx: -27, fy: -17, bx: -17, by: -29 }, // 2 near back extreme, far up
+  { ...SKID, crouch: 12, lean: -18, hy: -3, fx: -27, fy: -17, bx: -17, by: -29 }, // 3 bottom hold
+  { ...SKID, crouch: 11.5, lean: -18, hy: -2, fx: -26, fy: -18, bx: -18, by: -28 }, // 4 rebound
+  { ...SKID, crouch: 11.5, lean: -17, hy: -2, fx: -25, fy: -19, bx: -19, by: -27 }, // 5 through neutral
+  { ...SKID, crouch: 11, lean: -17, hy: -1, fx: -25, fy: -20, bx: -20, by: -26 }, // 6 rise; arms crossing mid
+  { ...SKID, crouch: 11, lean: -17, hy: -1, fx: -24, fy: -21, bx: -21, by: -24 }, // 7 near up, far back
+  { ...SKID, crouch: 11, lean: -16, hy: -1, fx: -23, fy: -23, bx: -22, by: -23 }, // 8 near up extreme, far back
+  { ...SKID, crouch: 11.5, lean: -17, hy: -2, fx: -21, fy: -24, bx: -22, by: -22 }, // 9 top; near up, far back extreme
+  { ...SKID, crouch: 11.5, lean: -17, hy: -2, fx: -23, fy: -23, bx: -21, by: -23 }, // 10 settle back toward mid
+  { ...SKID, crouch: 11.5, lean: -18, hy: -2, fx: -24, fy: -21, bx: -20, by: -25 }, // 11 approaching mid
 ];
 
 export const act = {
@@ -59,8 +59,8 @@ export const act = {
 // function of the loop phase through `cycle`, so t and t + D draw the same pixels and the loop has no seam.
 export function draw(p, t, o) {
   const { dust, spark } = colors(o), seed = o.seed ?? 1, T = meta.duration;
-  const kneeX = 0; // under the knees, just ahead of the dragging shins
-  const shinX = -7; // the trailing shins and boots
+  const kneeX = 1; // under the knees, just ahead of the dragging shins
+  const shinX = -6; // the trailing shins and boots
 
   // 1) thin streaks: short dashes of dust racing back along the floor from under the knees and shins
   cycle(t, T, 9, seed + 11, (r) => r.range(0.08, 0.14), (age, life, r) => {
