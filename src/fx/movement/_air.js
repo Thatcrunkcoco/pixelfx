@@ -3,22 +3,28 @@
 // and ends; movement/land and movement/hard-land both start from FALL_POSE, where movement/fall starts and ends.
 // land settles into STAND_POSE and hard-land into CROUCH_POSE, so the air set meets idle and the crouch pair.
 
-import { STAND_POSE } from "./_poses.js";
+import { STAND_POSE, TURN } from "./_poses.js";
+
+const DEG = Math.PI / 180;
 
 /**
- * Airborne and rising: chest slightly forward and lifted, head up, arms thrown up beside the head, the near leg
- * tucked under with its toe pointed and the far boot reaching forward with its toe pointed. The feet are 2-7 px
- * above the floor line so the pose reads as off the ground, while the pivot stays the feet line the engine moves.
+ * Airborne and rising: chest lifted and turned a little, near knee driven high with the boot tucked under it, far
+ * leg trailing down and back with a pointed toe, arms split (near reaching forward/up, far out for balance). The
+ * feet are 2-8 px above the floor line so the pose reads as off the ground, while the pivot stays the feet line the
+ * engine moves.
  */
 export const RISE_POSE = {
   ...STAND_POSE,
   crouch: 0,
-  lean: 2,
-  hy: -1, // head carried up, looking where he is going
-  fx: -8, fy: -34, // near hand thrown up beside the head
-  bx: 8, by: -35, // far hand up on the other side
-  ffx: -3, ffy: -11, toeF: 40, // near leg tucked under, toe pointed down
-  fbx: 4, fby: -6, toeB: 40, // far boot reaching forward and down, toe pointed
+  lean: 3,
+  hipX: 0.5,
+  hy: -1.5, // head carried up, looking where he is going
+  turn: TURN + 6 * DEG, // chest opens a touch towards the leading knee
+  sway: 0.35,
+  fx: 6, fy: -32, // near hand reaching forward and up
+  bx: 11, by: -27, // far hand out for balance
+  ffx: 2, ffy: -14, toeF: 40, // near knee driven high, boot tucked under, toe pointed down
+  fbx: -5, fby: -6, toeB: 52, // far leg trailing down and back, toe pointed
 };
 
 /**
