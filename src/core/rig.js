@@ -151,7 +151,8 @@ function solve(pose) {
   // always has room: the heel stays above the floor even at a full 55 degrees.
   const footAt = (weak, toe) => {
     const end = weak > 0 ? legN.end : legF.end;
-    const yaw = -Math.atan2(footDir(weak)[2], footDir(weak)[0]);
+    // ffyaw / fbyaw turn the boot about the ankle: 0 points it where the body faces, pi points it back behind him
+    const yaw = -Math.atan2(footDir(weak)[2], footDir(weak)[0]) + (q[weak > 0 ? "ffyaw" : "fbyaw"] ?? 0);
     const want = toe === true ? TOE_ANGLE * DEG : typeof toe === "number" ? toe * DEG : 0;
     const R0 = mm(rotY(yaw), rotZ(-want));
     // the toe as it hangs off the ankle: heel at the ankle, toe out along the boot

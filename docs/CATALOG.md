@@ -42,9 +42,9 @@ sliding, dashing, jumping, rolling: the basics of getting around.
 | Rise | `movement/rise` | loop 0.27s | 80×56 | Airborne and rising: chest up, arms thrown up, knees tucked and toes pointed, fluttering a little as the air rushes past. A loop for the upward part of a jump. |
 | Run | `movement/run` | loop 0.4s | 80×56 | A run cycle on the spot: heel strike, compression, knee drive and a flight phase between steps, chest forward and arms pumping. Move the sprite at 112.5 px/s. |
 | Skid | `movement/skid` | one-shot 0.3s | 80×56 | Running to a stop: both heels dig in, hips drop and the chest rocks back, arms out for balance, dust kicking off the boots, then he straightens up into standing. |
-| Slide end | `movement/slide-end` | one-shot 0.3s | 80×56 | He plants a hand and drags his feet under him out of the skid, rising out of the low slide and settling into the ready crouch. Play after slide-loop. |
-| Slide loop | `movement/slide-loop` | loop 0.4s | 80×56 | A low skid on the spot: he holds the slide on his trailing boot while dust puffs and thin streaks tear back along the floor. Move the sprite at 180 px/s. |
-| Slide start | `movement/slide-start` | one-shot 0.27s | 80×56 | He coils, drops and throws himself flat into a low slide on his trailing boot, one leg out ahead, dust kicking off the floor. Play slide-loop next. |
+| Slide end | `movement/slide-end` | one-shot 0.3s | 80×56 | He rocks up off his knees, plants a hand and drags his feet under him out of the knee slide, settling into the ready crouch. Play after slide-loop. |
+| Slide loop | `movement/slide-loop` | loop 0.4s | 80×56 | A comedic knee slide on the spot: he rocks back on both knees, arms flung up and out, while dust and thin streaks tear back along the floor. Move the sprite at 180 px/s. |
+| Slide start | `movement/slide-start` | one-shot 0.27s | 80×56 | He coils, drops onto both knees and throws his chest, head and arms back into a comedic knee slide, dust kicking up under him. Play slide-loop. |
 | Stand up | `movement/stand-up` | one-shot 0.67s | 80×56 | He leans forward out of the crouch, pushes up off his boots and settles upright, arms swinging back down to his sides. A little dust lifts as he rises. |
 | Walk | `movement/walk` | loop 0.53s | 80×56 | A walk cycle on the spot: heel down, weight down, the back leg swings through, the toe pushes off, then the other side. Move the sprite at 41.25 px/s. |
 

@@ -13,7 +13,9 @@
 //   offWeapon, sb  a weapon in the far hand and its angle
 //   toeF, toeB up on the toes: the NEAR foot and the FAR foot. `true` is the standing 55 degrees, a number is any
 //              other angle in that direction, so a foot can roll heel-to-toe instead of switching. Neither ever goes
-//              through the floor: a boot dropped too low is lifted until it sits on it. ghost  leave after-images
+//              through the floor: a boot dropped too low is lifted until it sits on it.
+//   ffyaw, fbyaw  turn the NEAR / FAR boot about the ankle, in radians: 0 points it where the body faces, pi points
+//              it back behind him (a kneeling slide, a boot lying flat behind the shin). ghost  leave after-images
 //
 // How the body works. He faces right, three-quarters towards us, so his near shoulder is on the LEFT of the chest on screen and
 // his far shoulder on the right: for arms raised or open to us, the near hand goes left (fx < 0) and the far hand right (bx > 0). A hand

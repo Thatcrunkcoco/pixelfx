@@ -2,12 +2,13 @@ import { cycle } from "../../core/index.js";
 import { SKID } from "./_slide.js";
 import { colors } from "./_dust.js";
 
-// Sliding: the loop in the middle of the slide, between movement/slide-start and movement/slide-end. He holds the
-// low SKID pose on his trailing boot while the ground tears past behind him — dust puffs roll off the boot, thin
-// streaks whip back along the floor and tiny sparks skitter where the boot drags. He slides on the spot: an
-// engine moves the sprite at `meta.locomotion.speed` (180 px/s at 30 fps), so the dust streams past at the right
-// pace for however long the slide lasts. One 12-frame loop at 30 fps (0.4 s), on the same 80x56 canvas and pivot
-// as movement/walk. Frame 0 is SKID, so it meets slide-start's last frame and slide-end's first frame exactly.
+// Knee-sliding: the loop in the middle of the slide, between movement/slide-start and movement/slide-end. He holds
+// the comedic SKID pose — down on both knees, shins and boots trailing behind, chest and head thrown back, arms
+// flung up and out — while the ground tears past behind him: dust puffs roll off his knees and shins, thin streaks
+// whip back along the floor and tiny sparks skitter where he drags. He slides on the spot: an engine moves the
+// sprite at `meta.locomotion.speed` (180 px/s at 30 fps), so the dust streams past at the right pace for however
+// long the slide lasts. One 12-frame loop at 30 fps (0.4 s), on the same 80x56 canvas and pivot as movement/walk.
+// Frame 0 is SKID, so it meets slide-start's last frame and slide-end's first frame exactly.
 
 const FRAMES = 12;
 const D = FRAMES / 30;
@@ -15,8 +16,8 @@ const SPEED = 180; // px/s the sprite must move at while sliding; the slide's gr
 
 export const meta = {
   name: "Slide loop",
-  desc: `A low skid on the spot: he holds the slide on his trailing boot while dust puffs and thin streaks tear back along the floor. Move the sprite at ${SPEED} px/s.`,
-  tags: ["movement", "slide", "skid", "dash", "ground", "locomotion", "character", "cycle", "loop", "directional"],
+  desc: `A comedic knee slide on the spot: he rocks back on both knees, arms flung up and out, while dust and thin streaks tear back along the floor. Move the sprite at ${SPEED} px/s.`,
+  tags: ["movement", "slide", "knee-slide", "skid", "dash", "ground", "locomotion", "character", "cycle", "loop", "directional"],
   size: [80, 56],
   origin: [40, 56], // the feet, same pivot as movement/walk and movement/crouch
   duration: D,
@@ -29,22 +30,23 @@ export const meta = {
   options: { seed: 1, dust: "#a99dbb", spark: "#efe3d6" },
 };
 
-// ---- the skid
-// The loop is the held SKID pose breathing with the skid: the body sinks a pixel and rocks forward over the
-// trailing boot, rebounds through neutral, lifts a pixel and rocks back, then settles into the hold. Every pose
-// is a whole-pixel step from SKID (the rig rounds and caches on whole pixels anyway), so each drawing is exact
-// and there is no sub-pixel drift. Holds are written as repeated poses: frames 1-2 sink, 6-7 rise, 10-11 SKID.
+// ---- the knee slide
+// The loop is the held SKID pose rocking and breathing on his knees: the hips sink a pixel and the chest rocks back,
+// the overhead arms bob and wobble in the air, the head tips, then he lifts and rocks forward and settles into the
+// hold. Every pose is a whole-pixel step from SKID (the rig rounds and caches on whole pixels anyway), so each
+// drawing is exact and there is no sub-pixel drift. Holds are written as repeated poses: frames 1-2 sink, 6-7
+// rise, 10-11 SKID.
 const DRAWINGS = [
   SKID, // 0 neutral: SKID, the shared boundary pose
-  { ...SKID, crouch: 15, lean: -3, hipX: 1, hy: 1, fx: 3, fy: -17, bx: -7, by: -9 }, // 1 sink and rock forward
-  { ...SKID, crouch: 15, lean: -3, hipX: 1, hy: 1, fx: 3, fy: -17, bx: -7, by: -9 }, // 2 hold
-  { ...SKID, crouch: 16, lean: -2, hipX: 1, hy: 1, fx: 4, fy: -17, bx: -7, by: -9 }, // 3 bottom
-  { ...SKID, crouch: 15, lean: -2, hipX: 0, hy: 0, fx: 3, fy: -18, bx: -6, by: -10 }, // 4 rebound
-  { ...SKID, crouch: 14, lean: -3, hipX: 0, hy: 0, fx: 2, fy: -18, bx: -6, by: -10 }, // 5 through neutral
-  { ...SKID, crouch: 13, lean: -4, hipX: -1, hy: -1, fx: 1, fy: -18, bx: -5, by: -11 }, // 6 lift and rock back
-  { ...SKID, crouch: 13, lean: -4, hipX: -1, hy: -1, fx: 1, fy: -18, bx: -5, by: -11 }, // 7 hold
-  { ...SKID, crouch: 13, lean: -5, hipX: -1, hy: -1, fx: 1, fy: -19, bx: -5, by: -11 }, // 8 top
-  { ...SKID, crouch: 13, lean: -4, hipX: -1, hy: -1, fx: 1, fy: -18, bx: -6, by: -10 }, // 9 settle
+  { ...SKID, crouch: 14, lean: -19, hy: -3, fx: -18, fy: -25, bx: -6, by: -32 }, // 1 sink and rock back
+  { ...SKID, crouch: 14, lean: -19, hy: -3, fx: -18, fy: -25, bx: -6, by: -32 }, // 2 hold
+  { ...SKID, crouch: 14, lean: -18, hy: -3, fx: -17, fy: -25, bx: -5, by: -32 }, // 3 bottom, hands bob
+  { ...SKID, crouch: 13, lean: -18, hy: -2, fx: -18, fy: -26, bx: -6, by: -33 }, // 4 rebound
+  { ...SKID, crouch: 13, lean: -17, hy: -2, fx: -18, fy: -26, bx: -6, by: -33 }, // 5 through neutral
+  { ...SKID, crouch: 12, lean: -17, hy: -1, fx: -17, fy: -26, bx: -5, by: -33 }, // 6 lift and rock forward
+  { ...SKID, crouch: 12, lean: -17, hy: -1, fx: -17, fy: -26, bx: -5, by: -33 }, // 7 hold
+  { ...SKID, crouch: 12, lean: -16, hy: -1, fx: -17, fy: -26, bx: -5, by: -33 }, // 8 top, hands bob
+  { ...SKID, crouch: 13, lean: -17, hy: -2, fx: -18, fy: -26, bx: -6, by: -33 }, // 9 settle
   SKID, // 10 back in the hold
   SKID, // 11 hold into the loop point
 ];
@@ -53,25 +55,29 @@ export const act = {
   poses: [...DRAWINGS.map((pose, i) => [i * (D / FRAMES), pose]), [D, { ...SKID }]],
 };
 
-// The effect's own art: the ground tearing past behind the trailing boot. Everything is a closed-form function
-// of the loop phase through `cycle`, so t and t + D draw the same pixels and the loop has no seam.
+// The effect's own art: the ground tearing past under his knees and trailing shins. Everything is a closed-form
+// function of the loop phase through `cycle`, so t and t + D draw the same pixels and the loop has no seam.
 export function draw(p, t, o) {
   const { dust, spark } = colors(o), seed = o.seed ?? 1, T = meta.duration;
-  const bootX = -4; // just behind the trailing boot at (-7, -4)
+  const kneeX = 0; // under the knees, just ahead of the dragging shins
+  const shinX = -7; // the trailing shins and boots
 
-  // 1) thin streaks: short dashes of dust racing back along the floor from the dragging boot
+  // 1) thin streaks: short dashes of dust racing back along the floor from under the knees and shins
   cycle(t, T, 9, seed + 11, (r) => r.range(0.08, 0.14), (age, life, r) => {
     const u = age / life, fade = 1 - u;
-    const x = bootX - age * SPEED * r.range(0.85, 1.05);
+    const ox = r.range(0, 1) < 0.5 ? kneeX : shinX;
+    const x = ox - age * SPEED * r.range(0.85, 1.05);
     const y = -1 - r.range(0, 1.6) - age * r.range(0, 3);
     const len = Math.round(r.range(2, 4) * (0.6 + 0.4 * (1 - u)));
     for (let d = 0; d < len; d++) p.dot(x - d, y, d === 0 ? spark : dust, fade * (d === 0 ? 1 : Math.max(0.2, 0.65 - d * 0.12)));
   });
 
-  // 2) dust puffs: soft puffs rolling off the trailing boot, slower than the ground so they hang and thin behind
+  // 2) dust puffs: soft puffs rolling off the knees and trailing shins, slower than the ground so they hang and
+  // thin behind
   cycle(t, T, 6, seed + 23, (r) => r.range(0.22, 0.34), (age, life, r) => {
     const u = age / life, fade = Math.pow(1 - u, 1.2) * Math.min(1, u * 8);
-    const x = bootX - 1 - age * SPEED * r.range(0.28, 0.45);
+    const ox = r.range(0, 1) < 0.5 ? kneeX : shinX;
+    const x = ox - 1 - age * SPEED * r.range(0.28, 0.45);
     const y = -1.4 - age * r.range(4, 12) - r.range(0, 1.2);
     const rad = r.range(1.6, 2.6) * (0.7 + u * 0.9);
     // keep the puff's soft edge on the canvas: the floor line is the canvas's bottom edge
@@ -81,15 +87,16 @@ export function draw(p, t, o) {
     p.dot(x + rad * 0.4, yy - rad * 0.5, spark, fade * 0.45);
   });
 
-  // 3) sparks: tiny bright flecks skittering off the boot along the floor
+  // 3) sparks: tiny bright flecks skittering off the knees and shins along the floor
   cycle(t, T, 5, seed + 37, (r) => r.range(0.1, 0.16), (age, life, r) => {
     const u = age / life, fade = 1 - u;
-    const x = bootX - age * SPEED * r.range(0.7, 0.95);
+    const ox = r.range(0, 1) < 0.5 ? kneeX : shinX;
+    const x = ox - age * SPEED * r.range(0.7, 0.95);
     const y = -1 - Math.sin(Math.PI * u) * r.range(0.8, 2.2);
     p.dot(x, y, spark, fade);
     if (u < 0.5) p.dot(x + 1, y, spark, fade * 0.6);
   });
 
-  // a little light where the boot grinds along the floor
-  p.glow(bootX, -2, 5, dust, 0.22);
+  // a little light where the knees and shins grind along the floor
+  p.glow(-2, -2, 5, dust, 0.22);
 }

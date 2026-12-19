@@ -7,18 +7,21 @@
 import { STAND_POSE } from "./_poses.js";
 
 /**
- * The skid he holds through the slide: low on the trailing (far) boot folded under him, the near leg out
- * ahead with its toe up, chest turned towards us and tipped back a little, near hand up for balance and far
- * hand back. The trailing boot is at (-7, -4) on the floor; the slide dust streams back from it.
+ * The comedic knee slide he holds through the slide: both knees down on the floor, shins flat behind him and the
+ * boots trailing back (ffyaw / fbyaw turn each boot round to point behind the ankle), chest and head thrown back
+ * low over the knees, both arms flung way up and back above the head. Both hands are placed at near-full arm
+ * reach so the arms stay extended instead of folding the forearm behind the upper arm. The near knee is a little
+ * ahead of the far one so both read, and the slide dust streams back from the knees and trailing shins.
  */
 export const SKID = {
   ...STAND_POSE,
-  crouch: 14, // hips 14 px down: low, with the trailing knee folded to the floor
-  lean: -4, // chest tipped back over the trailing boot, not hunched forward
-  turn: 2.2, // chest turned towards the viewer so the low slide silhouette reads
-  hy: 0,
-  fx: 2, fy: -18, // near hand up by the chest, out of the way of the leading leg
-  bx: -6, by: -10, // far hand back behind the hip for balance
-  ffx: 16, ffy: -4, toeF: -25, // near leg extended forward, heel down, toe up: the leading boot skids on its heel
-  fbx: -7, fby: -4, toeB: 35, // far boot tucked under the hips, rolled onto its toe: the trailing boot drags
+  crouch: 13, // hips 13 px down, sitting low on both knees
+  lean: -18, // chest thrown well back, torso over 50 degrees off vertical
+  turn: 0.75, // near profile so the leaned-back torso and trailing shins read
+  hy: -2, // head tilted back
+  fx: -18, fy: -26, // near arm flung up and back over the head
+  bx: -6, by: -33, // far arm flung up and back above the head too
+  ffx: -7, ffy: -3.8, // near shin flat along the floor behind the near knee
+  fbx: -9, fby: -3.8, // far shin flat behind, a little further back
+  ffyaw: Math.PI, fbyaw: Math.PI, // boots turned right round to trail behind the ankles
 };
