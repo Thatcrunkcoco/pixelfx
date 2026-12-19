@@ -85,23 +85,24 @@ function stanceToe(k) {
 
 // The airborne swing, one row per frame from the frame after toe-off to the frame before the next landing:
 // [x from the hip, height above the floor, toe angle]. The leg holds its long extension behind the hip for the first
-// two airborne frames, folds the heel hard up toward the butt, drives the knee through to its highest point, then
-// unfolds and drops under the body for the next forefoot landing. Keeping the table explicit makes the timing of
-// every phase easy to tune.
+// two airborne frames, folds the heel hard up toward the butt, then opens the knee as the thigh drives through: the
+// shin hangs under the high knee instead of staying tucked against the thigh, and the foot reaches slightly ahead of
+// its landing spot before pawing back under the body for the next forefoot landing. Keeping the table explicit makes
+// the timing of every phase easy to tune.
 const SWING = [
   [-10.0, 2.6, 36], // toe-off: the leg is still long behind the hip, boot just off the floor
   [-10.5, 3.6, 42], // residual: hip extension finishes as the leg starts to fold
   [-8.5, 7.5, 44], // heel recovery: the knee folds and the boot snaps up
   [-5.0, 11.5, 40], // heel near the butt, thigh still under the hip
   [-2.5, 11.5, 32], // heel kick peaks as the thigh starts driving through
-  [0.3, 9.0, 22], // passing under the hip, knee coming forward
-  [2.5, 8.0, 12], // knee drive: thigh rising toward horizontal
-  [4.0, 7.6, 4], // peak knee lift, foot tucked under the knee
-  [4.9, 7.0, 6], // switch: the thigh starts down as the shin unfolds
-  [5.4, 5.6, 12], // shin swings forward
-  [5.75, 3.8, 18], // foot descends under the body
-  [5.92, 2.2, 21], // almost down
-  [6.0, 1.4, 22], // last airborne frame before touchdown
+  [3.5, 7.0, 22], // passing: the knee comes forward and the shin begins to open
+  [5.5, 5.5, 12], // knee drive: the shin unfolds under the rising thigh
+  [8.0, 5.5, 4], // peak knee lift: knee high, shin hanging open under it
+  [8.0, 5.0, 6], // switch: the thigh starts down as the foot stays ahead
+  [7.8, 4.5, 12], // pawing back: the foot retracts toward the landing spot
+  [7.25, 3.5, 18], // foot descends under the body
+  [6.5, 2.25, 21], // almost down
+  [6.0, 1.2, 22], // last airborne frame before touchdown
 ];
 
 // Where a foot is, u (0..1) through its own stride. Planted for the first STANCE of the stride, travelling back
