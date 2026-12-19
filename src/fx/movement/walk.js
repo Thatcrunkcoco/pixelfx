@@ -5,19 +5,20 @@ import { hex } from "../../core/index.js";
 // stride, and the bob and the push-off that separate a walk from a body posing.
 //
 // He walks on the spot: the cycle is in the body alone, so it is the form an engine wants — a sheet you move yourself
-// at the speed in `meta.locomotion` (41.25 px/s at 30 fps), or the planted foot skates. The gallery's own floor stands
+// at the speed in `meta.locomotion` (41.25 px/s at 60 fps), or the planted foot skates. The gallery's own floor stands
 // under him.
 //
 // Built from core's primitives only. Nothing here is borrowed from Sprite Fusion's files.
-// One full loop: one stride (two steps) over 16 frames at 30 fps. The near foot lands at frame 0 and again at frame
-// 16, the far one lands half-way between, so 16 frames already bring the body back to exactly where it began and the
-// walk keeps going whichever way it is driven. 16 is also an exact frame count, so every key lands on a rendered frame.
-const FRAMES = 16;
-const D = FRAMES / 30;
+// One full loop: one stride (two steps) over 32 frames at 60 fps. The near foot lands at frame 0 and again at frame
+// 32, the far one lands half-way between, so 32 frames already bring the body back to exactly where it began and the
+// walk keeps going whichever way it is driven. 32 is also an exact frame count, so every key lands on a rendered frame.
+const FPS = 60;
+const FRAMES = 32;
+const D = FRAMES / FPS;
 const REACH = 5.5; // how far in front of and behind the hip a foot goes
 const STEP = REACH * 2; // px a planted foot travels in one step (half a stride), from +REACH to -REACH
 const STRIDE = STEP * 2; // px in one stride (two steps), the full loop
-const SPEED = STRIDE / D; // px/s the sprite must move at so the planted foot does not skate: 41.25 at 30 fps
+const SPEED = STRIDE / D; // px/s the sprite must move at so the planted foot does not skate: 41.25 at 60 fps
 const SIDE = 40; // room for the stride either side of the feet
 const TOP = 46; // room above the feet for the crown
 
@@ -29,7 +30,7 @@ export const meta = {
   origin: [SIDE, TOP + 10], // the feet, 10 px above the canvas's bottom
   duration: D,
   loop: true,
-  fps: 30,
+  fps: FPS,
   bg: "ground",
   actor: 2,
   // The walk plays on the spot: move the sprite yourself at `speed` px/s or the planted foot skates. Published here
@@ -196,10 +197,10 @@ function hand(footAt) {
 }
 
 // ---- the keys
-// One key per frame of the loop, 16 of them at 30 fps. One stride leads with each foot and returns to exactly where it
-// began, so frame 16 is frame 0 by construction and the walk continues the same however it is driven. The feet are
+// One key per frame of the loop, 32 of them at 60 fps. One stride leads with each foot and returns to exactly where it
+// began, so frame 32 is frame 0 by construction and the walk continues the same however it is driven. The feet are
 // placed by their own stance (see `foot`), the hands swing opposite them, and the shapes supply only the rise and fall
-// of the body over the top.
+// of the body over the top. `clean` adds a cyclic three-frame despike so the 60 fps outline does not flicker.
 const STEPS = FRAMES; // one key per frame
 
 // ---- the body's movement over the legs
@@ -291,7 +292,7 @@ export const act = {
     // leaving the 0 out made the runtime's lerpPose fill the missing key from the NEXT pose, popping the toe 0.72 px.
     q.toeF = near.toe;
     q.toeB = far.toe;
-    return [i * (D / STEPS), q];
+    return [i * (D / STEPS), { ...q, clean: true }];
   }),
 };
 

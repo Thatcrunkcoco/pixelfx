@@ -227,8 +227,8 @@ export function createAct(mod, o = {}) {
   let t = span.from, stop = 0, stopped = false, shakeT = 0, shake0 = 0, amp = 0, nh = 0, nd = 0, loopN = 0, gAcc = 0, last = null;
   const poseForTime = (tt) => {
     let q = poseAt(track, tt);
-    // nothing is asked of him: he breathes
-    if (!meta.loop && isHeld(track, tt)) {
+    // nothing is asked of him: he breathes (but never at the finished pose: one-shots end exact for the next clip)
+    if (!meta.loop && tt < D - 1e-9 && isHeld(track, tt)) {
       const up = Math.floor(tt * 3) & 1;
       q = { ...STAND, ...q, crouch: (q.crouch ?? 0) + up, fy: (q.fy ?? STAND.fy) + up, by: (q.by ?? STAND.by) + up };
     }
@@ -253,15 +253,16 @@ export function createAct(mod, o = {}) {
   const cleanFrame = (i) => {
     const fps = meta.fps || 30, n = meta.loop ? Math.max(1, Math.round(D * fps)) : Math.max(1, Math.round(D * fps) + 1);
     if (!cleanCache.length) {
-      const maps = [], key = (x, y) => (y + 128) * 512 + (x + 128);
+      const maps = [], keep = [], key = (x, y) => (y + 128) * 512 + (x + 128);
       for (let k = 0; k < n; k++) {
-        const tt = meta.loop ? k / fps : Math.min(D, k / fps), r = posed(poseForTime(tt)), m = new Map();
+        const tt = meta.loop ? k / fps : Math.min(D, k / fps), q = poseForTime(tt), r = posed(q), m = new Map();
         for (let j = 0; j < r.n; j++) m.set(key(r.xs[j], r.ys[j]), r.color[j]);
         maps.push(m);
+        keep.push(!!q.cleanKeep);
       }
       for (let k = 0; k < n; k++) {
         const pi = meta.loop ? (k + n - 1) % n : Math.max(0, k - 1), ni = meta.loop ? (k + 1) % n : Math.min(n - 1, k + 1);
-        const prev = maps[pi], cur = maps[k], next = maps[ni], all = new Set([...cur.keys(), ...prev.keys(), ...next.keys()]);
+        const prev = keep[k] ? maps[k] : maps[pi], cur = maps[k], next = keep[k] ? maps[k] : maps[ni], all = new Set([...cur.keys(), ...prev.keys(), ...next.keys()]);
         const xs = [], ys = [], color = [];
         for (const q of all) {
           const a = prev.get(q) ?? 0, b = cur.get(q) ?? 0, c = next.get(q) ?? 0, v = a === c ? a : b;
