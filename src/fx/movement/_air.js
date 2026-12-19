@@ -9,9 +9,9 @@ const DEG = Math.PI / 180;
 
 /**
  * Airborne and rising: chest lifted and turned a little, near knee driven high with the boot tucked under it, far
- * leg trailing down and back with a pointed toe, arms split (near reaching forward/up, far out for balance). The
- * feet are 2-8 px above the floor line so the pose reads as off the ground, while the pivot stays the feet line the
- * engine moves.
+ * leg tucked under the body with its toe pointed down, arms split (near reaching forward/up, far out for balance).
+ * The feet are 6-10 px above the floor line so the pose reads as off the ground, while the pivot stays the feet line
+ * the engine moves.
  */
 export const RISE_POSE = {
   ...STAND_POSE,
@@ -24,7 +24,7 @@ export const RISE_POSE = {
   fx: 6, fy: -32, // near hand reaching forward and up
   bx: 11, by: -27, // far hand out for balance
   ffx: 2, ffy: -14, toeF: 40, // near knee driven high, boot tucked under, toe pointed down
-  fbx: -5, fby: -6, toeB: 52, // far leg trailing down and back, toe pointed
+  fbx: 1, fby: -10, toeB: 45, // far leg tucked under the body, toe pointed down
 };
 
 /**

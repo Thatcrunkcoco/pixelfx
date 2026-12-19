@@ -1,8 +1,8 @@
 import { RISE_POSE } from "./_air.js";
 
 // Rising: the airborne loop for going up, between movement/jump and movement/fall. He holds the RISE_POSE
-// silhouette — chest up, near knee driven high, far leg trailing, arms split — with a small flutter through the
-// body so the air reads as moving past him. He rises on the spot: an engine drives the vertical motion itself
+// silhouette — chest up, both legs tucked under, arms split — with a small flutter through the body so the air
+// reads as moving past him. He rises on the spot: an engine drives the vertical motion itself
 // (there is no baked y travel), and the loop plays for as long as he is still going up. One 8-frame loop at 30 fps
 // (0.27 s), on the same 80x56 canvas and pivot as movement/walk. Frame 0 is RISE_POSE, so it meets jump's last
 // frame exactly, and frame 8 closes back onto it.
