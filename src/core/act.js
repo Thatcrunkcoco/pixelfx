@@ -242,6 +242,32 @@ export function createAct(mod, o = {}) {
     if (!scratch || scratch.a.w !== f.w || scratch.a.h !== f.h) scratch = { a: createFrame(f.w, f.h, f.ox, f.oy), b: createFrame(f.w, f.h, f.ox, f.oy) };
     return scratch;
   };
+  // A loop that asks for clean pixels gets a three-frame despike across its cycle: a pixel that differs for one
+  // frame from two matching neighbours is a flicker, not motion, so it settles to the neighbours. Real moving edges
+  // have different neighbours on each side and pass through untouched.
+  const cleanLoop = !!(meta.loop && track[0]?.[1]?.clean), cleanCache = [];
+  const cleanFrame = (i, n) => {
+    if (cleanCache.length) return cleanCache[i % n];
+    const fps = meta.fps || 30, maps = [];
+    const key = (x, y) => (y + 128) * 512 + (x + 128);
+    for (let k = 0; k < n; k++) {
+      const r = posed(poseAt(track, k / fps)), m = new Map();
+      for (let j = 0; j < r.n; j++) m.set(key(r.xs[j], r.ys[j]), r.color[j]);
+      maps.push(m);
+    }
+    for (let k = 0; k < n; k++) {
+      const prev = maps[(k + n - 1) % n], cur = maps[k], next = maps[(k + 1) % n], all = new Set([...cur.keys(), ...prev.keys(), ...next.keys()]);
+      const xs = [], ys = [], color = [];
+      for (const q of all) {
+        const a = prev.get(q) ?? 0, b = cur.get(q) ?? 0, c = next.get(q) ?? 0, v = a === c ? a : b;
+        if (!v) continue;
+        const y = Math.floor(q / 512) - 128, x = (q % 512) - 128;
+        xs.push(x); ys.push(y); color.push(v);
+      }
+      cleanCache.push({ n: xs.length, xs: Int16Array.from(xs), ys: Int16Array.from(ys), color: Uint32Array.from(color) });
+    }
+    return cleanCache[i % n];
+  };
   const out = {
     fx, meta, act: a, targets,
     get t() { return t; },
@@ -339,7 +365,14 @@ export function createAct(mod, o = {}) {
         return;
       }
       const rx = Math.round(q.x ?? 0), ry = Math.round(q.y ?? 0), BX = FX + (flip ? -rx : rx), BY = FY + ry;
-      const r = posed(q), mirror = flip;
+      // on an exact loop frame of a clean loop, draw the despiked sprite; off-grid times keep the plain pose
+      let clean = null;
+      if (cleanLoop) {
+        const fps = meta.fps || 30, n = Math.max(1, Math.round(D * fps));
+        const tt = t < 0 ? 0 : (t >= D ? t % D : t), at = tt * fps, fi = Math.round(at);
+        if (Math.abs(at - fi) < 1e-3) clean = cleanFrame(fi % n, n);
+      }
+      const r = clean ?? posed(q), mirror = flip;
       const paint = (i, color) => {
         const px = mirror ? BX - r.xs[i] - 1 : BX + r.xs[i], py = BY + r.ys[i];
         if (px < 0 || py < 0 || px >= W || py >= H) return;

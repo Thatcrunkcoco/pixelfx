@@ -193,6 +193,7 @@ export const act = {
     const footTurn = body.hipTurn * 0.6;
     const q = {
       ...STAND_POSE,
+      clean: true, // three-frame despike across the loop: removes 1-frame pixel flicker at 60 fps
       crouch: body.crouch,
       hipX: body.hipX,
       x: body.x,
