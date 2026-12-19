@@ -1,12 +1,14 @@
 import { CROUCH_POSE } from "./_poses.js";
+import { perFramePoses } from "./_anim.js";
 
 // Crouch idle: the held low ready crouch, breathing. movement/crouch is a one-shot that ends in CROUCH_POSE and
 // stays there; this is the loop an engine plays underneath it so a crouching player is alive rather than frozen.
-// Frame 0 is CROUCH_POSE, so crouch -> crouch-idle -> stand-up meets pixel for pixel. One 2 s loop, 30 fps, on the
+// Frame 0 is CROUCH_POSE, so crouch -> crouch-idle -> stand-up meets pixel for pixel. One 2 s loop, 60 fps, on the
 // same 80x56 canvas and pivot as the rest of the movement set.
 
-const FRAMES = 60;
-const D = FRAMES / 30;
+const FPS = 60;
+const FRAMES = 120;
+const D = FRAMES / FPS;
 
 export const meta = {
   name: "Crouch idle",
@@ -16,7 +18,7 @@ export const meta = {
   origin: [40, 56], // the feet, same pivot as movement/walk and movement/crouch
   duration: D,
   loop: true,
-  fps: 30,
+  fps: FPS,
   bg: "ground",
   actor: 2,
 };
@@ -35,9 +37,10 @@ const PEAK = { ...RISE, lean: 2, hy: -1 };
 const FALL = { ...CROUCH_POSE, lean: 2, fx: -1, fy: -11, bx: 10, by: -13 };
 const LOW = { ...CROUCH_POSE, crouch: 10, lean: 4, hy: 1, fx: 1, fy: -9, bx: 8, by: -11 };
 
-// One breath over 2 s, keyed on the 12 fps drawing grid and held with "snap": the same rhythm as movement/idle,
-// so playing the two in sequence keeps the same hand-drawn cadence. In the crouch the bottom hold is a little
-// longer and the recovery shorter — the low pose is the resting pose here.
+// One breath over 2 s: the five drawings above stay as anchor poses on the same 12 fps slots as movement/idle and
+// are smoothly resampled to one pose per 60 fps frame with eased in-betweens. In the crouch the bottom hold is a
+// little longer and the recovery shorter — the low pose is the resting pose here. `clean` adds a cyclic three-frame
+// despike across the loop so the 60 fps outline does not flicker.
 const STEP = 1 / 12;
 const DRAWINGS = [
   [0, REST],
@@ -47,9 +50,10 @@ const DRAWINGS = [
   [12, LOW],
   [18, REST],
 ];
+const KEYS = [...DRAWINGS.map(([slot, pose]) => [slot * STEP, pose]), [D, { ...REST }]];
 
 export const act = {
-  poses: [...DRAWINGS.map(([slot, pose]) => [slot * STEP, pose, "snap"]), [D, { ...REST }, "snap"]],
+  poses: perFramePoses(KEYS, FRAMES, FPS).map(([t, pose]) => [t, { ...pose, clean: true }]),
 };
 
 // The held crouch is the act itself: there is no separate effect art around him, so the frame is empty and the

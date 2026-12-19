@@ -1,11 +1,13 @@
 import { STAND_POSE } from "./_poses.js";
+import { perFramePoses } from "./_anim.js";
 
 // Idle: standing easy and breathing. The hub pose of the movement set — frame 0 is STAND_POSE, the same pose
 // movement/crouch starts from and movement/stand-up ends on — so an engine can swap between idle and the crouch
-// pair in place without a pixel jumping. One 2 s loop, 30 fps, on the same 80x56 canvas and pivot as movement/walk.
+// pair in place without a pixel jumping. One 2 s loop, 60 fps, on the same 80x56 canvas and pivot as movement/walk.
 
-const FRAMES = 60;
-const D = FRAMES / 30;
+const FPS = 60;
+const FRAMES = 120;
+const D = FRAMES / FPS;
 
 export const meta = {
   name: "Idle",
@@ -15,7 +17,7 @@ export const meta = {
   origin: [40, 56], // the feet, same pivot as movement/walk and movement/crouch
   duration: D,
   loop: true,
-  fps: 30,
+  fps: FPS,
   bg: "ground",
   actor: 2,
 };
@@ -35,9 +37,10 @@ const PEAK = { ...RISE, lean: -1, hy: -1, fx: -4, bx: 6 };
 const FALL = { ...STAND_POSE, fx: -4, bx: 6 };
 const LOW = { ...STAND_POSE, crouch: 1, lean: 1, hy: 1, fy: -14, by: -14, fx: -2, bx: 4 };
 
-// One breath over 2 s, keyed on the 12 fps drawing grid (1/12 s = 2.5 frames at 30 fps) and held with "snap":
-// each drawing stays up for 2-3 frames rather than sliding between in-betweens. He rests, breathes in (RISE, PEAK),
-// holds the top, lets it out (FALL, LOW), holds the bottom, and recovers to rest for the last third of the loop.
+// One breath over 2 s: the five drawings above stay as the anchor poses on their old 12 fps grid slots, and are
+// smoothly resampled to one pose per 60 fps frame with eased in-betweens. He rests, breathes in (RISE, PEAK), holds
+// the top, lets it out (FALL, LOW), holds the bottom, and recovers to rest for the last third of the loop. The
+// `clean` flag adds a cyclic three-frame despike across the loop so the 60 fps outline does not flicker.
 const STEP = 1 / 12;
 const DRAWINGS = [
   [0, REST],
@@ -47,9 +50,10 @@ const DRAWINGS = [
   [12, LOW],
   [17, REST],
 ];
+const KEYS = [...DRAWINGS.map(([slot, pose]) => [slot * STEP, pose]), [D, { ...REST }]];
 
 export const act = {
-  poses: [...DRAWINGS.map(([slot, pose]) => [slot * STEP, pose, "snap"]), [D, { ...REST }, "snap"]],
+  poses: perFramePoses(KEYS, FRAMES, FPS).map(([t, pose]) => [t, { ...pose, clean: true }]),
 };
 
 // The idle is the act itself: there is no separate effect art around him, so the frame is empty and the body is

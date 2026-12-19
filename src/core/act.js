@@ -225,48 +225,54 @@ export function createAct(mod, o = {}) {
   // after-images take the effect's own color unless the act names one
   const ramp = o.palette ?? meta.options?.palette, ghosts = [], gc = hex(a.ghost ?? ramp?.[Math.floor(ramp.length * 0.7)] ?? "#8fb4ff");
   let t = span.from, stop = 0, stopped = false, shakeT = 0, shake0 = 0, amp = 0, nh = 0, nd = 0, loopN = 0, gAcc = 0, last = null;
-  const poseNow = () => {
-    let tt = t;
-    if (meta.loop && t >= D) tt = t % D;
+  const poseForTime = (tt) => {
     let q = poseAt(track, tt);
     // nothing is asked of him: he breathes
     if (!meta.loop && isHeld(track, tt)) {
       const up = Math.floor(tt * 3) & 1;
       q = { ...STAND, ...q, crouch: (q.crouch ?? 0) + up, fy: (q.fy ?? STAND.fy) + up, by: (q.by ?? STAND.by) + up };
     }
-    last = q;
     return q;
+  };
+  const poseNow = () => {
+    let tt = t;
+    if (meta.loop && t >= D) tt = t % D;
+    last = poseForTime(tt);
+    return last;
   };
   let scratch = null;
   const scratchFor = (f) => {
     if (!scratch || scratch.a.w !== f.w || scratch.a.h !== f.h) scratch = { a: createFrame(f.w, f.h, f.ox, f.oy), b: createFrame(f.w, f.h, f.ox, f.oy) };
     return scratch;
   };
-  // A loop that asks for clean pixels gets a three-frame despike across its cycle: a pixel that differs for one
-  // frame from two matching neighbours is a flicker, not motion, so it settles to the neighbours. Real moving edges
-  // have different neighbours on each side and pass through untouched.
-  const cleanLoop = !!(meta.loop && track[0]?.[1]?.clean), cleanCache = [];
-  const cleanFrame = (i, n) => {
-    if (cleanCache.length) return cleanCache[i % n];
-    const fps = meta.fps || 30, maps = [];
-    const key = (x, y) => (y + 128) * 512 + (x + 128);
-    for (let k = 0; k < n; k++) {
-      const r = posed(poseAt(track, k / fps)), m = new Map();
-      for (let j = 0; j < r.n; j++) m.set(key(r.xs[j], r.ys[j]), r.color[j]);
-      maps.push(m);
-    }
-    for (let k = 0; k < n; k++) {
-      const prev = maps[(k + n - 1) % n], cur = maps[k], next = maps[(k + 1) % n], all = new Set([...cur.keys(), ...prev.keys(), ...next.keys()]);
-      const xs = [], ys = [], color = [];
-      for (const q of all) {
-        const a = prev.get(q) ?? 0, b = cur.get(q) ?? 0, c = next.get(q) ?? 0, v = a === c ? a : b;
-        if (!v) continue;
-        const y = Math.floor(q / 512) - 128, x = (q % 512) - 128;
-        xs.push(x); ys.push(y); color.push(v);
+  // An act that asks for clean pixels gets a three-frame despike: a pixel that differs for one frame from two
+  // matching neighbours is a flicker, not motion, so it settles to the neighbours. Real moving edges have different
+  // neighbours on each side and pass through untouched. Loops wrap around their cycle; one-shots clamp at the ends
+  // so their first and last poses stay exact.
+  const cleanOn = !!track.some(([, q]) => q?.clean), cleanCache = [];
+  const cleanFrame = (i) => {
+    const fps = meta.fps || 30, n = meta.loop ? Math.max(1, Math.round(D * fps)) : Math.max(1, Math.round(D * fps) + 1);
+    if (!cleanCache.length) {
+      const maps = [], key = (x, y) => (y + 128) * 512 + (x + 128);
+      for (let k = 0; k < n; k++) {
+        const tt = meta.loop ? k / fps : Math.min(D, k / fps), r = posed(poseForTime(tt)), m = new Map();
+        for (let j = 0; j < r.n; j++) m.set(key(r.xs[j], r.ys[j]), r.color[j]);
+        maps.push(m);
       }
-      cleanCache.push({ n: xs.length, xs: Int16Array.from(xs), ys: Int16Array.from(ys), color: Uint32Array.from(color) });
+      for (let k = 0; k < n; k++) {
+        const pi = meta.loop ? (k + n - 1) % n : Math.max(0, k - 1), ni = meta.loop ? (k + 1) % n : Math.min(n - 1, k + 1);
+        const prev = maps[pi], cur = maps[k], next = maps[ni], all = new Set([...cur.keys(), ...prev.keys(), ...next.keys()]);
+        const xs = [], ys = [], color = [];
+        for (const q of all) {
+          const a = prev.get(q) ?? 0, b = cur.get(q) ?? 0, c = next.get(q) ?? 0, v = a === c ? a : b;
+          if (!v) continue;
+          const y = Math.floor(q / 512) - 128, x = (q % 512) - 128;
+          xs.push(x); ys.push(y); color.push(v);
+        }
+        cleanCache.push({ n: xs.length, xs: Int16Array.from(xs), ys: Int16Array.from(ys), color: Uint32Array.from(color) });
+      }
     }
-    return cleanCache[i % n];
+    return cleanCache[meta.loop ? ((i % n) + n) % n : Math.max(0, Math.min(n - 1, i))];
   };
   const out = {
     fx, meta, act: a, targets,
@@ -365,12 +371,17 @@ export function createAct(mod, o = {}) {
         return;
       }
       const rx = Math.round(q.x ?? 0), ry = Math.round(q.y ?? 0), BX = FX + (flip ? -rx : rx), BY = FY + ry;
-      // on an exact loop frame of a clean loop, draw the despiked sprite; off-grid times keep the plain pose
+      // on an exact frame of a clean act, draw the despiked sprite; off-grid times keep the plain pose
       let clean = null;
-      if (cleanLoop) {
-        const fps = meta.fps || 30, n = Math.max(1, Math.round(D * fps));
-        const tt = t < 0 ? 0 : (t >= D ? t % D : t), at = tt * fps, fi = Math.round(at);
-        if (Math.abs(at - fi) < 1e-3) clean = cleanFrame(fi % n, n);
+      if (cleanOn) {
+        const fps = meta.fps || 30;
+        if (meta.loop) {
+          const tt = t < 0 ? 0 : (t >= D ? t % D : t), at = tt * fps, fi = Math.round(at);
+          if (Math.abs(at - fi) < 1e-3) clean = cleanFrame(fi);
+        } else if (t >= -1e-9 && t <= D + 1e-9) {
+          const at = Math.max(0, t) * fps, fi = Math.round(at);
+          if (Math.abs(at - fi) < 1e-3) clean = cleanFrame(fi);
+        }
       }
       const r = clean ?? posed(q), mirror = flip;
       const paint = (i, color) => {
