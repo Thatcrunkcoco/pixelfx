@@ -34,8 +34,8 @@ const PLANT_POSE = {
   lean: 4,
   turn: 0.75,
   hy: 0,
-  fx: 10, fy: -4, // near hand planted on the floor ahead
-  bx: 9, by: -14, // far arm out for balance
+  fx: 11, fy: -5, // near hand planted on the floor ahead
+  bx: -4, by: -18, // far arm swung back and down for balance
   ffx: -5, fbx: -7, // knees still down, feet still trailing
 };
 // Gathered: feet swung under the hips, boots turned forward again, knees deep, chest still low, hands coming in.
@@ -47,7 +47,7 @@ const GATHER = {
   turn: 0.7,
   hy: 0,
   fx: 5, fy: -8,
-  bx: 6, by: -11,
+  bx: 4, by: -10,
   ffx: 1, ffy: -4, fbx: 3, fby: -4,
   ffyaw: 0, fbyaw: 0,
 };

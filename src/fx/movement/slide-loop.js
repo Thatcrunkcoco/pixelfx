@@ -31,24 +31,24 @@ export const meta = {
 };
 
 // ---- the knee slide
-// The loop is the held SKID pose rocking and breathing on his knees: the hips sink a pixel and the chest rocks back,
-// the overhead arms bob and wobble in the air, the head tips, then he lifts and rocks forward and settles into the
-// hold. Every pose is a whole-pixel step from SKID (the rig rounds and caches on whole pixels anyway), so each
-// drawing is exact and there is no sub-pixel drift. Holds are written as repeated poses: frames 1-2 sink, 6-7
-// rise, 10-11 SKID.
+// The loop is the held SKID pose rocking and breathing on his knees while the two arms windmill behind his head,
+// out of phase: the near arm sweeps back and down then up and in, the far arm sweeps up then back and down, like
+// comedic flailing for balance. The hips sink a pixel and the chest rocks back and forward underneath, and the
+// head tips. Every pose is a whole-pixel step from SKID (the rig rounds and caches on whole pixels anyway), so
+// each drawing is exact and there is no sub-pixel drift.
 const DRAWINGS = [
   SKID, // 0 neutral: SKID, the shared boundary pose
-  { ...SKID, crouch: 14, lean: -19, hy: -3, fx: -18, fy: -25, bx: -6, by: -32 }, // 1 sink and rock back
-  { ...SKID, crouch: 14, lean: -19, hy: -3, fx: -18, fy: -25, bx: -6, by: -32 }, // 2 hold
-  { ...SKID, crouch: 14, lean: -18, hy: -3, fx: -17, fy: -25, bx: -5, by: -32 }, // 3 bottom, hands bob
-  { ...SKID, crouch: 13, lean: -18, hy: -2, fx: -18, fy: -26, bx: -6, by: -33 }, // 4 rebound
-  { ...SKID, crouch: 13, lean: -17, hy: -2, fx: -18, fy: -26, bx: -6, by: -33 }, // 5 through neutral
-  { ...SKID, crouch: 12, lean: -17, hy: -1, fx: -17, fy: -26, bx: -5, by: -33 }, // 6 lift and rock forward
-  { ...SKID, crouch: 12, lean: -17, hy: -1, fx: -17, fy: -26, bx: -5, by: -33 }, // 7 hold
-  { ...SKID, crouch: 12, lean: -16, hy: -1, fx: -17, fy: -26, bx: -5, by: -33 }, // 8 top, hands bob
-  { ...SKID, crouch: 13, lean: -17, hy: -2, fx: -18, fy: -26, bx: -6, by: -33 }, // 9 settle
-  SKID, // 10 back in the hold
-  SKID, // 11 hold into the loop point
+  { ...SKID, crouch: 14, lean: -19, hy: -3, fx: -26, fy: -19, bx: -19, by: -27 }, // 1 sink; near back, far up
+  { ...SKID, crouch: 14, lean: -19, hy: -3, fx: -27, fy: -17, bx: -17, by: -29 }, // 2 near back extreme, far up
+  { ...SKID, crouch: 14, lean: -18, hy: -3, fx: -27, fy: -17, bx: -17, by: -29 }, // 3 bottom hold
+  { ...SKID, crouch: 13, lean: -18, hy: -2, fx: -26, fy: -18, bx: -18, by: -28 }, // 4 rebound
+  { ...SKID, crouch: 13, lean: -17, hy: -2, fx: -25, fy: -19, bx: -19, by: -27 }, // 5 through neutral
+  { ...SKID, crouch: 12, lean: -17, hy: -1, fx: -25, fy: -20, bx: -20, by: -26 }, // 6 rise; arms crossing mid
+  { ...SKID, crouch: 12, lean: -17, hy: -1, fx: -24, fy: -21, bx: -21, by: -24 }, // 7 near up, far back
+  { ...SKID, crouch: 12, lean: -16, hy: -1, fx: -23, fy: -23, bx: -22, by: -23 }, // 8 near up extreme, far back
+  { ...SKID, crouch: 13, lean: -17, hy: -2, fx: -21, fy: -24, bx: -22, by: -22 }, // 9 top; near up, far back extreme
+  { ...SKID, crouch: 13, lean: -17, hy: -2, fx: -23, fy: -23, bx: -21, by: -23 }, // 10 settle back toward mid
+  { ...SKID, crouch: 13, lean: -18, hy: -2, fx: -24, fy: -21, bx: -20, by: -25 }, // 11 approaching mid
 ];
 
 export const act = {

@@ -36,8 +36,8 @@ const DROP = {
   lean: -9,
   turn: 0.72,
   hy: -1,
-  fx: -8, fy: -23, // near arm coming up and back
-  bx: -2, by: -28, // far arm coming up over the head
+  fx: -12, fy: -14, // near arm flung out wide to the back
+  bx: -4, by: -26, // far arm flung up overhead
   ffx: -4, ffy: -3.8, fbx: -6, fby: -3.8,
   ffyaw: 2.4, fbyaw: 2.4, // boots halfway round to trailing
 };

@@ -19,8 +19,8 @@ export const SKID = {
   lean: -18, // chest thrown well back, torso over 50 degrees off vertical
   turn: 0.75, // near profile so the leaned-back torso and trailing shins read
   hy: -2, // head tilted back
-  fx: -18, fy: -26, // near arm flung up and back over the head
-  bx: -6, by: -33, // far arm flung up and back above the head too
+  fx: -25, fy: -20, // near arm flung back behind the head
+  bx: -20, by: -26, // far arm flung back behind the head too
   ffx: -7, ffy: -3.8, // near shin flat along the floor behind the near knee
   fbx: -9, fby: -3.8, // far shin flat behind, a little further back
   ffyaw: Math.PI, fbyaw: Math.PI, // boots turned right round to trail behind the ankles
