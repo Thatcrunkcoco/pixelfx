@@ -265,6 +265,7 @@ import * as critters_ghost from "./critters/ghost.js";
 import * as critters_jellyfish from "./critters/jellyfish.js";
 import * as critters_slime from "./critters/slime.js";
 import * as critters_snake from "./critters/snake.js";
+import * as critters_spider from "./critters/spider.js";
 import * as critters_wisp from "./critters/wisp.js";
 import * as spritefusion_sf_black_hole from "./spritefusion/sf-black-hole.js";
 import * as spritefusion_sf_blood from "./spritefusion/sf-blood.js";
@@ -560,6 +561,7 @@ export const effects = {
   "critters/jellyfish": critters_jellyfish,
   "critters/slime": critters_slime,
   "critters/snake": critters_snake,
+  "critters/spider": critters_spider,
   "critters/wisp": critters_wisp,
   "spritefusion/sf-black-hole": spritefusion_sf_black_hole,
   "spritefusion/sf-blood": spritefusion_sf_blood,
