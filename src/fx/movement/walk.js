@@ -1,4 +1,5 @@
 import { hex } from "../../core/index.js";
+import { renderHero } from "./_hero.js";
 
 // A walk cycle: what the character does between two places, on its own, as an asset. Like status/haste's run it is a
 // short gait repeated by phase, so a loop of it never seams. Unlike the run it is a walk: a slower cadence, a longer
@@ -301,6 +302,8 @@ const PHASES = [
   [28, "Up (far)"],
 ];
 export const keyframes = PHASES.map(([frame, name]) => ({ name, t: frame * (D / FRAMES), pose: poseAt(frame / FRAMES) }));
+
+export const hero = renderHero;
 
 export const act = {
   poses: Array.from({ length: STEPS + 1 }, (_, i) => {

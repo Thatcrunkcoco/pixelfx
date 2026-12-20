@@ -218,6 +218,8 @@ export function actSpan(mod) {
 export function createAct(mod, o = {}) {
   const a = mod.act ?? {}, meta = mod.meta ?? {}, D = meta.duration ?? 1, flip = !!o.flip, seed = o.seed ?? meta.options?.seed ?? 1;
   const fx = createFx(mod, o), track = a.poses ?? [[0, { ...STAND }]], span = actSpan(mod);
+  const heroOf = a.hero ?? mod.hero;
+  const spriteOf = (q, tt) => (heroOf ? heroOf(q, tt, { options: fx.options, meta, act: a }) : posed(q));
   const X = o.x ?? 0, Y = o.y ?? 0;
   const targets = (a.targets ?? (a.target ? [a.target] : [])).map((g, i) => new Target(g.x ?? 66, seed + 4 + i));
   const hits = (a.hits ?? []).map((h) => ({ ...h })).sort((p, q) => p.t - q.t), dust = (a.dust ?? []).slice();
@@ -255,7 +257,7 @@ export function createAct(mod, o = {}) {
     if (!cleanCache.length) {
       const maps = [], keep = [], key = (x, y) => (y + 128) * 512 + (x + 128);
       for (let k = 0; k < n; k++) {
-        const tt = meta.loop ? k / fps : Math.min(D, k / fps), q = poseForTime(tt), r = posed(q), m = new Map();
+        const tt = meta.loop ? k / fps : Math.min(D, k / fps), q = poseForTime(tt), r = spriteOf(q, tt), m = new Map();
         for (let j = 0; j < r.n; j++) m.set(key(r.xs[j], r.ys[j]), r.color[j]);
         maps.push(m);
         keep.push(!!q.cleanKeep);
@@ -384,7 +386,7 @@ export function createAct(mod, o = {}) {
           if (Math.abs(at - fi) < 1e-3) clean = cleanFrame(fi);
         }
       }
-      const r = clean ?? posed(q), mirror = flip;
+      const r = clean ?? spriteOf(q, t), mirror = flip;
       const paint = (i, color) => {
         const px = mirror ? BX - r.xs[i] - 1 : BX + r.xs[i], py = BY + r.ys[i];
         if (px < 0 || py < 0 || px >= W || py >= H) return;
@@ -395,7 +397,7 @@ export function createAct(mod, o = {}) {
       const drawGhosts = () => {
         for (const g of ghosts) {
           // after-images are light, not paint: they brighten what's behind them and leave nothing muddy
-          const gr = posed(g.q), gx = FX + (flip ? -Math.round(g.q.x ?? 0) : Math.round(g.q.x ?? 0)), gy = FY + Math.round(g.q.y ?? 0), k = 0.5 * (1 - g.age / GHOST_LIFE);
+          const gr = spriteOf(g.q, t), gx = FX + (flip ? -Math.round(g.q.x ?? 0) : Math.round(g.q.x ?? 0)), gy = FY + Math.round(g.q.y ?? 0), k = 0.5 * (1 - g.age / GHOST_LIFE);
           const gm = flip, r0 = (gc & 255) * k, g0 = ((gc >>> 8) & 255) * k, b0 = ((gc >>> 16) & 255) * k;
           for (let i = 0; i < gr.n; i++) {
             const px = gm ? gx - gr.xs[i] - 1 : gx + gr.xs[i], py = gy + gr.ys[i];
@@ -551,9 +553,10 @@ export function actTiming(mod) {
 /** The box an act needs in local space, so nothing gets cut off: { x0, y0, x1, y1 }, sampled over its poses. */
 export function actBounds(mod) {
   const a = mod.act, [w, h] = mod.meta.size, [ox, oy] = mod.meta.origin;
+  const heroOf = a?.hero ?? mod.hero, sprite = (p) => (heroOf ? heroOf(p, 0, { options: mod.meta?.options ?? {}, meta: mod.meta, act: a }) : posed(p));
   let x0 = -ox, y0 = -oy, x1 = w - ox, y1 = h - oy;
   const see = (p) => {
-    const r = posed(p), X = Math.round(p.x ?? 0), Y = Math.round(p.y ?? 0), a = r.x0, b = r.x1;
+    const r = sprite(p), X = Math.round(p.x ?? 0), Y = Math.round(p.y ?? 0), a = r.x0, b = r.x1;
     x0 = Math.min(x0, a + X - 1); x1 = Math.max(x1, b + X + 1); y0 = Math.min(y0, r.y0 + Y - 1); y1 = Math.max(y1, r.y1 + Y + 1);
   };
   const k = a?.poses;
