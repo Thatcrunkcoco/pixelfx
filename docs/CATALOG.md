@@ -1,6 +1,6 @@
 # Catalog
 
-310 effects in 26 categories. Every one is a file in
+311 effects in 26 categories. Every one is a file in
 `src/fx/<category>/<name>.js`; render any of them with `node tools/render.mjs <id> --gif`.
 
 ## moves
@@ -179,6 +179,7 @@ slashes, smears, cleaves, combos.
 | Thrust | `melee/thrust` | one-shot 0.75s | 196×76 | A piercing stab: a bundle of streaks shoots out from the hand to a point, a long four-point star flares at the tip with a pierce ring, sparks and speed lines. |
 | Uppercut | `melee/uppercut` | one-shot 0.85s | 132×128 | A crescent rises from the floor past the face, and at the top a comic impact star bursts: bold outline, hot core, burst lines, twinkles and sparks. |
 | Whip crack | `melee/whip-crack` | one-shot 0.85s | 192×80 | A whip rolls out to the right as a loop running down its length, faster and faster, until the tip flips over and cracks: a white pop, a ring of air, sparks and a puff of smoke. |
+| Yo-yo lash | `melee/yo-yo-lash` | one-shot 1.5s | 192×96 | A toy yo-yo is flung out like a rope dart, bonks a dummy with a comic pop, rebounds and is yanked back to hand. |
 
 ## impacts
 

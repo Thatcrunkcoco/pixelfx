@@ -114,6 +114,7 @@ import * as melee_sword_slash from "./melee/sword-slash.js";
 import * as melee_thrust from "./melee/thrust.js";
 import * as melee_uppercut from "./melee/uppercut.js";
 import * as melee_whip_crack from "./melee/whip-crack.js";
+import * as melee_yo_yo_lash from "./melee/yo-yo-lash.js";
 import * as impacts_blunt_hit from "./impacts/blunt-hit.js";
 import * as impacts_bullet_impact from "./impacts/bullet-impact.js";
 import * as impacts_crit_hit from "./impacts/crit-hit.js";
@@ -428,6 +429,7 @@ export const effects = {
   "melee/thrust": melee_thrust,
   "melee/uppercut": melee_uppercut,
   "melee/whip-crack": melee_whip_crack,
+  "melee/yo-yo-lash": melee_yo_yo_lash,
   "impacts/blunt-hit": impacts_blunt_hit,
   "impacts/bullet-impact": impacts_bullet_impact,
   "impacts/crit-hit": impacts_crit_hit,
