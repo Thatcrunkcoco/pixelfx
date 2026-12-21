@@ -1,4 +1,5 @@
 import { CROUCH_POSE, TURN } from "./_poses.js";
+import { periodicCurve } from "./_motion.js";
 
 // Crouch walk: the low, careful gait of the movement set, on the same 80x56 canvas and pivot as movement/walk.
 // He stays sunk in the held crouch (hips 9 px down, chest tipped forward, hands braced) and takes short,
@@ -52,8 +53,21 @@ function foot(phase) {
     return { x: FRONT + (BACK - FRONT) * k, y: SOLE };
   }
   const k = (phase - 0.5) / 0.5; // in the air: from BACK to FRONT, skimming the floor
-  return { x: BACK + smooth(k) * (FRONT - BACK), y: SOLE - LIFT * Math.sin(Math.PI * k) };
+  // Ease the lift at both ends too, so the boot settles softly onto the floor instead of dropping onto it.
+  return { x: BACK + smooth(k) * (FRONT - BACK), y: SOLE - LIFT * Math.sin(Math.PI * smooth(k)) };
 }
+
+// Secondary upper-body follow-through through one step, zero at the shared landing pose (v = 0) so the boundary
+// with crouch/crouch-idle stays exact. Each channel trails the weight shift slightly, and the head trails further.
+const SHOULDER_KEYS = [
+  [0, 0], [0.2, 0.5], [0.45, 0.12], [0.7, -0.5], [0.92, -0.1],
+];
+const ROLL_KEYS = [
+  [0, 0], [0.24, 0.55], [0.5, 0.1], [0.74, -0.55], [0.95, -0.08],
+];
+const HEAD_KEYS = [
+  [0, 0], [0.28, 0.5], [0.52, 0.08], [0.78, -0.5], [0.97, -0.05],
+];
 
 // The body over the feet. At u = 0 the pose is exactly CROUCH_POSE: crouch 9, lean 3, hipX -1, hands braced.
 // Over each step the hips sink a touch after the weight lands, ride up through the pass, and sway over the planted
@@ -64,17 +78,24 @@ function pose(u) {
   const v = (u % 0.5) / 0.5; // step phase: 0 at a landing, 0.5 at the pass
   const sway = Math.sin(v * Math.PI * 2); // 0 at contact, +1 a quarter step in, -1 at three-quarters
   const bob = Math.cos((v - 0.2) * Math.PI * 2) - Math.cos(-0.4 * Math.PI); // 0 at contact, +ve down, -ve up
+  const shoulder = periodicCurve(v, SHOULDER_KEYS);
+  const roll = periodicCurve(v, ROLL_KEYS);
+  const head = periodicCurve(v, HEAD_KEYS);
   return {
     ...CROUCH_POSE,
     crouch: 9 + 0.45 * bob,
     lean: 3 + 0.25 * (1 - Math.cos(v * Math.PI * 2)), // 3 at contact, tips forward as the weight comes over
     hipX: -1 + 0.5 * sway,
-    hy: 0.35 * sway,
-    turn: TURN + 4 * DEG * sway, // chest counter-rotates against the hips as the arms are braced
+    // Shoulders trail the braced hands and weight shift; the chest turns against the hips and the head follows late.
+    sway: 0.26 * shoulder,
+    roll: 0.035 * roll,
+    hx: -0.1 * head,
+    hy: 0.35 * sway + 0.1 * head,
+    turn: TURN + 4 * DEG * sway + 1.6 * DEG * shoulder,
     ffx: near.x, ffy: near.y,
     fbx: far.x, fby: far.y,
-    fx: 0 + 0.9 * sway, fy: -10 + 0.3 * sway,
-    bx: 9 - 0.9 * sway, by: -12 + 0.3 * sway,
+    fx: 0 + 0.9 * sway + 0.12 * shoulder, fy: -10 + 0.3 * sway,
+    bx: 9 - 0.9 * sway - 0.12 * shoulder, by: -12 + 0.3 * sway,
   };
 }
 

@@ -1,5 +1,6 @@
 import { hex, lerp } from "../../core/index.js";
 import { STAND_POSE, TURN } from "./_poses.js";
+import { periodicCurve, resampleSwing } from "./_motion.js";
 
 // A sprint-style run cycle: the faster gait of the movement set, on the same 80x56 canvas and pivot as movement/walk.
 // He runs on the spot, so the cycle is in the body alone: an engine moves the sprite at `meta.locomotion.speed`
@@ -86,21 +87,6 @@ const BOOT_ALIGN = 0.8; // how much of the body's three-quarter turn the boots c
 // is smooth through the 6 stance frames and meets the swing's 36 degree toe-off exactly.
 const TOUCHDOWN_TOE = 20;
 const smooth = (u) => u * u * (3 - 2 * u);
-// Smooth periodic cubic through keys [[u, value], ...] in [0, 1): C1 continuous and seamless across the loop.
-function periodicCurve(u, keys) {
-  const n = keys.length, xs = keys.map((k) => k[0]), ys = keys.map((k) => k[1]);
-  u = ((u % 1) + 1) % 1;
-  let i = n - 1;
-  for (let j = 0; j < n; j++) if (u < xs[j]) { i = (j - 1 + n) % n; break; }
-  const x0 = xs[i], x1 = i + 1 < n ? xs[i + 1] : xs[0] + 1, h = x1 - x0, t = (u - x0) / h;
-  const y0 = ys[i], y1 = ys[(i + 1) % n];
-  const slope = (j) => {
-    const jj = (j + n) % n, xp = jj > 0 ? xs[jj - 1] : xs[n - 1] - 1, xn = jj + 1 < n ? xs[jj + 1] : xs[0] + 1;
-    return ((jj + 1 < n ? ys[jj + 1] : ys[0]) - (jj > 0 ? ys[jj - 1] : ys[n - 1])) / (xn - xp);
-  };
-  const m0 = slope(i), m1 = slope(i + 1), t2 = t * t, t3 = t2 * t;
-  return (2 * t3 - 3 * t2 + 1) * y0 + (t3 - 2 * t2 + t) * h * m0 + (-2 * t3 + 3 * t2) * y1 + (t3 - t2) * h * m1;
-}
 function stanceToe(k) {
   if (k < 1 / 3) return 20 - 12 * smooth(k * 3); // forefoot touches, heel lowers as the weight comes onto it
   return 8 + 28 * smooth((k - 1 / 3) * 1.5); // heel lifts and rolls onto the toe for push-off
@@ -128,18 +114,6 @@ const SWING_KEYS = [
   [6.1, 1.4, 21], // last airborne 30 fps pose before touchdown
   [FRONT, 0, TOUCHDOWN_TOE], // touchdown: the next stance begins
 ];
-function catmull(p0, p1, p2, p3, t) {
-  const t2 = t * t, t3 = t2 * t;
-  return 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
-}
-function resampleSwing(keys, count) {
-  const at = (i) => keys[Math.max(0, Math.min(keys.length - 1, i))];
-  // the last key is touchdown, which is frame `count` of the swing, so new frame j sits at key index j*(n-1)/count
-  return Array.from({ length: count }, (_, j) => {
-    const s = (j * (keys.length - 1)) / count, i = Math.floor(s), f = s - i;
-    return [0, 1, 2].map((c) => catmull(at(i - 1)[c], at(i)[c], at(i + 1)[c], at(i + 2)[c], f));
-  });
-}
 const SWING = resampleSwing(SWING_KEYS, FRAMES - STANCE_FRAMES);
 
 // Where a foot is, u (0..1) through its own stride. Planted for the first STANCE of the stride, travelling back

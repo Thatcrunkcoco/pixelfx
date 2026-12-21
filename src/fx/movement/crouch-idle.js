@@ -1,4 +1,4 @@
-import { CROUCH_POSE } from "./_poses.js";
+import { CROUCH_POSE, TURN } from "./_poses.js";
 import { perFramePoses } from "./_anim.js";
 
 // Crouch idle: the held low ready crouch, breathing. movement/crouch is a one-shot that ends in CROUCH_POSE and
@@ -31,11 +31,14 @@ export const meta = {
 //   PEAK  the breath tops out: chest opens a touch and the head lifts
 //   FALL  hips settle back, chest still open, hands still lifted
 //   LOW   hips sink a pixel below the hold, chest tips forward, head and hands drop in
-const REST = { ...CROUCH_POSE };
-const RISE = { ...CROUCH_POSE, crouch: 8, fx: -1, fy: -11, bx: 10, by: -13 };
-const PEAK = { ...RISE, lean: 2, hy: -1 };
-const FALL = { ...CROUCH_POSE, lean: 2, fx: -1, fy: -11, bx: 10, by: -13 };
-const LOW = { ...CROUCH_POSE, crouch: 10, lean: 4, hy: 1, fx: 1, fy: -9, bx: 8, by: -11 };
+const DEG = Math.PI / 180;
+// Chest leads, shoulders trail and the head counter-rolls behind them; the braced hands ride a touch later than the
+// chest so the breath opens from the middle outward.
+const REST = { ...CROUCH_POSE, sway: 0, roll: 0, hx: 0 };
+const RISE = { ...REST, crouch: 8, fx: -1, fy: -11, bx: 10, by: -13, sway: 0.02, roll: 0.006, turn: TURN - 0.2 * DEG, hx: -0.01 };
+const PEAK = { ...RISE, lean: 2, hy: -1, sway: 0.04, roll: 0.012, turn: TURN - 0.5 * DEG, hx: -0.03 };
+const FALL = { ...REST, lean: 2, fx: -1, fy: -11, bx: 10, by: -13, sway: 0.025, roll: 0.008, turn: TURN - 0.35 * DEG, hx: -0.02 };
+const LOW = { ...REST, crouch: 10, lean: 4, hy: 1, fx: 1, fy: -9, bx: 8, by: -11, sway: -0.015, roll: -0.005, turn: TURN + 0.3 * DEG, hx: 0.02 };
 
 // One breath over 2 s: the five drawings above stay as anchor poses on the same 12 fps slots as movement/idle and
 // are smoothly resampled to one pose per 60 fps frame with eased in-betweens. In the crouch the bottom hold is a

@@ -227,6 +227,14 @@ const STEPS = FRAMES; // one key per frame
 const BOB_LOW = 0.87; // px below standing at contact — the leg's reach to the outstretched front foot
 const BOB_HIGH = -0.39; // px below standing at pass — negative: the hips ride just above standing to straighten the leg
 const SWAY = 0.4; // px the hips lean over the planted foot, and back over the other
+// Upper-body follow-through: the shoulders trail the arm swing by a frame, the chest turns against the hips, and the
+// head counter-rolls a little behind them. Kept subtle for an easy stroll rather than a sprint pump.
+const BODY_LAG = 1 / FRAMES; // one 60 fps frame
+const SHOULDER_SWAY = 0.45; // px the shoulders follow the forward arm
+const TWIST = 5.5 * DEG; // chest turn against the hips, driven by the arm swing
+const ROLL = 0.04; // radians the shoulder line rolls with the arm drive
+const HEAD_ROLL = 0.12; // how much the head counter-rolls, delayed behind the shoulders
+const LEAN_BREATH = 0.35; // rig lean units (~1.5 degrees) of elastic rise through each pass
 /**
  * How high the hips ride at `u` through a step, 0 (contact) to 1 (pass). A pure triangle, per Slynyrd: the hips rise
  * from the moment the foot lands, because any time spent flat at the low while the foot is coming under the body
@@ -257,6 +265,10 @@ function poseAt(u) {
   // is at its most back half a stride into its stance. Taking that straight from the foot's own phase means the
   // two can never drift into step, which is what a hand-picked sine got wrong before.
   const swing = hand(u), pelvis = pelvisAt(u);
+  // Arm-driven shoulder follow-through: near arm forward (swing +1) turns the chest away from the viewer and lifts
+  // the near shoulder; the head trails a little further behind.
+  const arm = -Math.cos((u - BODY_LAG) * Math.PI * 2);
+  const headArm = -Math.cos((u - BODY_LAG * 1.7) * Math.PI * 2);
   const q = {
     ...BASE,
     crouch: pelvis.crouch,
@@ -265,18 +277,16 @@ function poseAt(u) {
     // The lean is the walk's posture, not part of its bounce: it holds through the stride and tips a couple of
     // degrees further as the weight lands (contact), easing back as the hips ride up over the planted foot (pass).
     // `bob` is -1 at contact and +1 at pass, so the lean is greatest where the bob is lowest.
-    // The reference's spine does not tilt at all, so the lean stays at BASE's upright 0 through the stride.
-    lean: BASE.lean,
-    // The chest turns against the hips: the shoulder line swings one way over a stride while the pelvis swings the
-    // other, which is what stops the torso travelling as one rigid block (measured before this: every joint from
-    // the pelvis to the crown moved within 1.5 px of every other). `turn` is the chest's facing in radians, and
-    // the rig puts the hips at 45% of it, so a swing here is a real counter-rotation rather than a whole-body turn.
-    // Six degrees either side of the rig's own 36 is a casual swagger; more starts to read as strutting.
-    turn: TURN + Math.sin(u * Math.PI * 2) * 6 * DEG,
-    // The head stays LEVEL through the stride: a fixed, upright nod. It used to nod 1..1.4 (an 8-11° tilt that
-    // rocked with every step), which Williams flags as the first thing the eye picks up; the reference's head block
-    // does not rotate at all. `hy` 0 is the rig's standing head, stacked over the neck now that the torso is upright.
+    // The spine stays nearly upright with a small elastic lift through each pass; no trudging forward lean.
+    lean: BASE.lean + LEAN_BREATH * (0.5 - 0.5 * Math.cos(u * Math.PI * 4)),
+    // The chest turns against the hips, driven by the arm swing with a frame of follow-through; the shoulder line
+    // rolls and shifts slightly with the forward arm instead of the torso moving as one rigid block.
+    sway: arm * SHOULDER_SWAY,
+    roll: arm * ROLL,
+    turn: TURN - arm * TWIST,
+    // The head stays level, counter-rolling slightly behind the shoulders.
     hy: 0,
+    hx: -HEAD_ROLL * headArm,
     ffx: near.x - FOOT_OFFSET, ffy: near.y,
     fbx: far.x + FOOT_OFFSET, fby: far.y,
     fx: swing.near.x, fy: swing.near.y, fz: swing.near.z,
