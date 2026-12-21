@@ -1,6 +1,6 @@
 # Catalog
 
-295 effects in 24 categories. Every one is a file in
+295 effects in 26 categories. Every one is a file in
 `src/fx/<category>/<name>.js`; render any of them with `node tools/render.mjs <id> --gif`.
 
 ## moves
@@ -387,15 +387,29 @@ coins, gems, chests, potions.
 | Power star | `pickups/power-star` | loop 1.6s | 88×84 | A fat bevelled star rocks side to side and swells on each beat, rays of light turning slowly behind it, sparks spinning off its points. |
 | XP orb | `pickups/xp-orb` | loop 1.8s | 72×56 | A small glowing orb races a figure-eight, a comet tail tapering behind it along its path, flecks shed from the tail winking out, its light following it over the floor. |
 
-## weapons
+## weapon model
 
-standalone weapon models and their firing animations.
+standalone weapon sprites with pivots and attachment points.
 
 | effect | id | | size | what it does |
 |---|---|---|---|---|
-| Shotgun | `weapons/shotgun` | sprite | 64×24 | A pump-action 12-gauge: walnut stock and ribbed fore-end, blued barrel and receiver, brass bead sight. A static weapon model facing right with grip and muzzle anchors. |
-| Shotgun fire | `weapons/shotgun-fire` | loop 3.4s | 184×112 | A range-agnostic pump shotgun cycle: recoil, muzzle flash and smoke, a spent hull tumbling out, and the fore-end racking back to rest. Add your own projectile and impact. |
-| Shotgun shot | `weapons/shotgun-shot` | loop 3.4s | 224×112 | A fixed-range demo shot: the pump shotgun fires and racks a shell, muzzle flash and smoke bloom, the hull tumbles out, and the pellets hit a wall 108 px away. |
+| Shotgun | `weapon-model/shotgun` | sprite | 64×24 | A pump-action 12-gauge: walnut stock and ribbed fore-end, blued barrel and receiver, brass bead sight. A static weapon model facing right with grip and muzzle anchors. |
+
+## weapon fire
+
+reusable weapon firing cycles, ready for any projectile range.
+
+| effect | id | | size | what it does |
+|---|---|---|---|---|
+| Shotgun fire | `weapon-fire/shotgun-fire` | loop 3.4s | 184×112 | A range-agnostic pump shotgun cycle: recoil, muzzle flash and smoke, a spent hull tumbling out, and the fore-end racking back to rest. Add your own projectile and impact. |
+
+## weapon demo
+
+fixed-range weapon shots showing firing, travel and impact together.
+
+| effect | id | | size | what it does |
+|---|---|---|---|---|
+| Shotgun demo | `weapon-demo/shotgun-demo` | loop 3.4s | 224×112 | A fixed-range demo shot: the pump shotgun fires and racks a shell, muzzle flash and smoke bloom, the hull tumbles out, and the pellets hit a wall 108 px away. |
 
 ## transitions
 

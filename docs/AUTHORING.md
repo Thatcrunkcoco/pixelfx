@@ -98,10 +98,11 @@ written to a sprite sheet's `meta.pixelfx.anchors` so an engine can attach or ai
 model facing right with (0, 0) at its natural attachment point; honor any color ramp options with `fit(o.ramp, n)` so
 recoloring works like every other asset.
 
-Weapon firing follows the same split: `weapons/shotgun-fire` is the reusable, range-agnostic weapon cycle (recoil,
-pump, muzzle flash/smoke, spent hull), while `weapons/shotgun-shot` is a fixed-range demo that adds pellet streaks and
-a wall impact. For variable-range shots in a game, play the clean firing cycle on the weapon and spawn the projectile
-or hitscan plus `impacts/bullet-impact` at the real hit point.
+Weapon firing follows the same split: `weapon-fire/shotgun-fire` is the reusable, range-agnostic weapon cycle (recoil,
+pump, muzzle flash/smoke, spent hull), while `weapon-demo/shotgun-demo` is a fixed-range demo that adds pellet streaks
+and a wall impact. For variable-range shots in a game, play the clean firing cycle on the weapon and spawn the
+projectile or hitscan plus `impacts/bullet-impact` at the real hit point. Static models live under `weapon-model/`,
+with `weapon-model/shotgun` as the reference example.
 
 ## Acts
 

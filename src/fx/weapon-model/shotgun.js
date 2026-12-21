@@ -1,4 +1,4 @@
-import { drawShotgun, DEFAULT_WOOD, DEFAULT_METAL, SHOTGUN_ANCHORS } from "./_shotgun.js";
+import { drawShotgun, DEFAULT_WOOD, DEFAULT_METAL, SHOTGUN_ANCHORS } from "../_weapons/_shotgun.js";
 
 export const meta = {
   name: "Shotgun",

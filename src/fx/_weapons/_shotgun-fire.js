@@ -1,6 +1,6 @@
 // Shared firing cycle for the shotgun weapon assets: recoil, pump rack, port-ejected hull, and the muzzle effect.
-// weapons/shotgun-fire runs it clean (no projectile travel or target impact) so games can spawn those at any range;
-// weapons/shotgun-shot adds the pellet streaks and wall impact at a fixed demo distance.
+// weapon-fire/shotgun-fire runs it clean (no projectile travel or target impact) so games can spawn those at any range;
+// weapon-demo/shotgun-demo adds the pellet streaks and wall impact at a fixed demo distance.
 
 import { chain, clamp, hex } from "../../core/index.js";
 import * as muzzle from "../projectiles/muzzle-shotgun.js";

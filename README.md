@@ -50,7 +50,9 @@ the idea at library scale, with a skill to keep going.
 | **weather** | 12 | aurora, blizzard, cherry blossoms, clouds, falling leaves, fireflies... |
 | **ui** | 12 | achievement, coin collect, combo counter, confetti, countdown, crit number... |
 | **pickups** | 11 | chest open, coin spin, collect burst, crystal shard, gem spin, heart pickup... |
-| **weapons** | 3 | shotgun, shotgun fire, shotgun shot |
+| **weapon model** | 1 | shotgun |
+| **weapon fire** | 1 | shotgun fire |
+| **weapon demo** | 1 | shotgun demo |
 | **transitions** | 10 | blinds, burn away, crt off, diamond wipe, glitch wipe, iris... |
 | **critters** | 13 | bat, bird, butterfly, eyeball, fish school, flying skull... |
 | **sprite fusion** | 25 | black hole, blood, bubbles, embers, energy, explosion... |

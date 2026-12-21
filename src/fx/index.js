@@ -244,9 +244,9 @@ import * as pickups_loot_beam from "./pickups/loot-beam.js";
 import * as pickups_potion from "./pickups/potion.js";
 import * as pickups_power_star from "./pickups/power-star.js";
 import * as pickups_xp_orb from "./pickups/xp-orb.js";
-import * as weapons_shotgun from "./weapons/shotgun.js";
-import * as weapons_shotgun_fire from "./weapons/shotgun-fire.js";
-import * as weapons_shotgun_shot from "./weapons/shotgun-shot.js";
+import * as weapon_model_shotgun from "./weapon-model/shotgun.js";
+import * as weapon_fire_shotgun_fire from "./weapon-fire/shotgun-fire.js";
+import * as weapon_demo_shotgun_demo from "./weapon-demo/shotgun-demo.js";
 import * as transitions_blinds from "./transitions/blinds.js";
 import * as transitions_burn_away from "./transitions/burn-away.js";
 import * as transitions_crt_off from "./transitions/crt-off.js";
@@ -543,9 +543,9 @@ export const effects = {
   "pickups/potion": pickups_potion,
   "pickups/power-star": pickups_power_star,
   "pickups/xp-orb": pickups_xp_orb,
-  "weapons/shotgun": weapons_shotgun,
-  "weapons/shotgun-fire": weapons_shotgun_fire,
-  "weapons/shotgun-shot": weapons_shotgun_shot,
+  "weapon-model/shotgun": weapon_model_shotgun,
+  "weapon-fire/shotgun-fire": weapon_fire_shotgun_fire,
+  "weapon-demo/shotgun-demo": weapon_demo_shotgun_demo,
   "transitions/blinds": transitions_blinds,
   "transitions/burn-away": transitions_burn_away,
   "transitions/crt-off": transitions_crt_off,
