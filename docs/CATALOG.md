@@ -1,6 +1,6 @@
 # Catalog
 
-294 effects in 24 categories. Every one is a file in
+295 effects in 24 categories. Every one is a file in
 `src/fx/<category>/<name>.js`; render any of them with `node tools/render.mjs <id> --gif`.
 
 ## moves
@@ -394,7 +394,8 @@ standalone weapon models and their firing animations.
 | effect | id | | size | what it does |
 |---|---|---|---|---|
 | Shotgun | `weapons/shotgun` | sprite | 64×24 | A pump-action 12-gauge: walnut stock and ribbed fore-end, blued barrel and receiver, brass bead sight. A static weapon model facing right with grip and muzzle anchors. |
-| Shotgun fire | `weapons/shotgun-fire` | loop 3.4s | 224×112 | The pump shotgun fires and racks a shell: it recoils, the muzzle blooms with pellets and smoke, a spent hull tumbles out, the fore-end pumps, and the shot hits the wall. |
+| Shotgun fire | `weapons/shotgun-fire` | loop 3.4s | 184×112 | A range-agnostic pump shotgun cycle: recoil, muzzle flash and smoke, a spent hull tumbling out, and the fore-end racking back to rest. Add your own projectile and impact. |
+| Shotgun shot | `weapons/shotgun-shot` | loop 3.4s | 224×112 | A fixed-range demo shot: the pump shotgun fires and racks a shell, muzzle flash and smoke bloom, the hull tumbles out, and the pellets hit a wall 108 px away. |
 
 ## transitions
 

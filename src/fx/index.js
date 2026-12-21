@@ -246,6 +246,7 @@ import * as pickups_power_star from "./pickups/power-star.js";
 import * as pickups_xp_orb from "./pickups/xp-orb.js";
 import * as weapons_shotgun from "./weapons/shotgun.js";
 import * as weapons_shotgun_fire from "./weapons/shotgun-fire.js";
+import * as weapons_shotgun_shot from "./weapons/shotgun-shot.js";
 import * as transitions_blinds from "./transitions/blinds.js";
 import * as transitions_burn_away from "./transitions/burn-away.js";
 import * as transitions_crt_off from "./transitions/crt-off.js";
@@ -544,6 +545,7 @@ export const effects = {
   "pickups/xp-orb": pickups_xp_orb,
   "weapons/shotgun": weapons_shotgun,
   "weapons/shotgun-fire": weapons_shotgun_fire,
+  "weapons/shotgun-shot": weapons_shotgun_shot,
   "transitions/blinds": transitions_blinds,
   "transitions/burn-away": transitions_burn_away,
   "transitions/crt-off": transitions_crt_off,

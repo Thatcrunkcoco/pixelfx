@@ -19,6 +19,7 @@ export const meta = {
     shell: ["#4a0f14", "#9a1e22", "#d8423a", "#8c5c1c", "#e9b54a"],
     height: 26,
     eject: true,
+    pellets: true,
     seed: 5,
   },
 };
@@ -60,7 +61,7 @@ export function create(o) {
   for (let i = 0; i < 6; i++) smoke.add({ x: 2, y: MY, vx: R.range(15, 50), vy: -R.range(10, 25), r0: 1.5, r1: R.range(4, 6), life: R.range(1.8, 2.4), a: 0.5, b: 1, drag: 2, rise: 10, curl: -R.range(1.5, 3), warm: 0.6, delay: 0.08 + i * 0.05 });
   // the pump throws the spent shell a beat later
   const shell = { t0: 0.42, vx: -R.range(30, 55), vy: -R.range(110, 150), va: R.sign() * R.range(16, 24), a0: R.range(0, 6.28) };
-  const showShell = o.eject !== false;
+  const showShell = o.eject !== false, showPellets = o.pellets !== false;
   let t = 0;
   return {
     update(dt) {
@@ -87,7 +88,7 @@ export function create(o) {
         flash(p, 0, MY, 0, fan(jit, f), f === 1 ? [WHITE, F[7], F[6], F[3]] : f === 2 ? [F[7], F[6], F[4], F[2]] : [F[5], F[4], F[3], F[1]], f + 9);
       }
       // the pellets: hot heads with tails that cool to orange, clipped at the canvas edge
-      if (t < 0.2)
+      if (showPellets && t < 0.2)
         for (const q of pellets) {
           const head = 6 + q.d0 + q.v * t, tail = Math.max(4, head - 26), ca = Math.cos(q.a), sa = Math.sin(q.a);
           for (let d = tail; d <= head; d += 0.5) {
