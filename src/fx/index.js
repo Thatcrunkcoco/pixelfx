@@ -51,6 +51,7 @@ import * as explosions_dirt_explosion from "./explosions/dirt-explosion.js";
 import * as explosions_firework_burst from "./explosions/firework-burst.js";
 import * as explosions_firework_rocket from "./explosions/firework-rocket.js";
 import * as explosions_grenade from "./explosions/grenade.js";
+import * as explosions_grenade_blast from "./explosions/grenade-blast.js";
 import * as explosions_implosion from "./explosions/implosion.js";
 import * as explosions_nuke from "./explosions/nuke.js";
 import * as explosions_plasma_explosion from "./explosions/plasma-explosion.js";
@@ -246,6 +247,7 @@ import * as pickups_potion from "./pickups/potion.js";
 import * as pickups_power_star from "./pickups/power-star.js";
 import * as pickups_xp_orb from "./pickups/xp-orb.js";
 import * as weapon_model_assault_rifle from "./weapon-model/assault-rifle.js";
+import * as weapon_model_grenade from "./weapon-model/grenade.js";
 import * as weapon_model_pistol from "./weapon-model/pistol.js";
 import * as weapon_model_shotgun from "./weapon-model/shotgun.js";
 import * as weapon_model_smg from "./weapon-model/smg.js";
@@ -363,6 +365,7 @@ export const effects = {
   "explosions/firework-burst": explosions_firework_burst,
   "explosions/firework-rocket": explosions_firework_rocket,
   "explosions/grenade": explosions_grenade,
+  "explosions/grenade-blast": explosions_grenade_blast,
   "explosions/implosion": explosions_implosion,
   "explosions/nuke": explosions_nuke,
   "explosions/plasma-explosion": explosions_plasma_explosion,
@@ -558,6 +561,7 @@ export const effects = {
   "pickups/power-star": pickups_power_star,
   "pickups/xp-orb": pickups_xp_orb,
   "weapon-model/assault-rifle": weapon_model_assault_rifle,
+  "weapon-model/grenade": weapon_model_grenade,
   "weapon-model/pistol": weapon_model_pistol,
   "weapon-model/shotgun": weapon_model_shotgun,
   "weapon-model/smg": weapon_model_smg,

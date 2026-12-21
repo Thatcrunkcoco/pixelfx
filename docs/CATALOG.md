@@ -1,6 +1,6 @@
 # Catalog
 
-308 effects in 26 categories. Every one is a file in
+310 effects in 26 categories. Every one is a file in
 `src/fx/<category>/<name>.js`; render any of them with `node tools/render.mjs <id> --gif`.
 
 ## moves
@@ -81,6 +81,7 @@ blasts, smoke, fireworks, mushroom clouds.
 | Firework burst | `explosions/firework-burst` | one-shot 3.6s | 240×248 | A shell climbs, slows and bursts into a sphere of coloured trailing stars round a gold core; they droop, crackle into white pops and fade, leaving glitter. |
 | Firework rocket | `explosions/firework-rocket` | one-shot 3.8s | 300×300 | A rocket fizzes off the ground on a sparkling gold trail, coasts, and bursts into a palm: heavy gold fronds arc out, droop on glittering trails and crackle at the tips. |
 | Grenade | `explosions/grenade` | one-shot 4.2s | 300×200 | A grenade is lobbed in, bounces, rolls to a stop with its fuse fizzing, shudders, then blows: a white flash, shrapnel streaks, sparks, a small fireball and a scorch. |
+| Grenade blast | `explosions/grenade-blast` | one-shot 1s | 200×180 | A grenade detonation centred on the origin: a white flash and shock ring, a small fireball, shrapnel streaks, sparks, smoke, embers and metal shards. |
 | Implosion | `explosions/implosion` | one-shot 1.65s | 208×184 | Everything is sucked in: streaks and grit rush inward, rings contract and a dark sphere collapses onto a crushed white point; a beat of stillness, then a sharp pop. |
 | Nuke | `explosions/nuke` | one-shot 9s | 400×320 | A blinding white frame, then a fireball lifts on a thin stem into a wide rolling cap that glows from inside; a white skirt flashes and a dust surge sweeps the floor. |
 | Plasma explosion | `explosions/plasma-explosion` | one-shot 1.7s | 224×200 | A blue-violet energy blast with no smoke: a white flash, a ball of plasma swelling into a thinning shell, shock rings in and out of depth, lightning arcs crackling off it. |
@@ -395,6 +396,7 @@ standalone weapon sprites with pivots and attachment points.
 | effect | id | | size | what it does |
 |---|---|---|---|---|
 | Assault rifle | `weapon-model/assault-rifle` | sprite | 80×28 | A carbine-length assault rifle: polymer stock and railed handguard, curved magazine, ejection port, gas block, front sight and flash hider. Static model facing right. |
+| Grenade | `weapon-model/grenade` | sprite | 24×24 | A pineapple hand grenade: grooved olive body lit from the top left, steel cap, pull ring and safety lever. A static weapon model facing upright, with center and pin anchors. |
 | Pistol | `weapon-model/pistol` | sprite | 48×24 | A polymer-framed semi-auto pistol: steel slide with serrations and ejection port, exposed barrel tip, iron sights and a checkered grip. Static model facing right. |
 | Shotgun | `weapon-model/shotgun` | sprite | 64×24 | A pump-action 12-gauge: walnut stock and ribbed fore-end, blued barrel and receiver, brass bead sight. A static weapon model facing right with grip and muzzle anchors. |
 | SMG | `weapon-model/smg` | sprite | 60×28 | A compact submachine gun: boxy stamped receiver, short vented barrel shroud, straight magazine, wire stock, charging handle and polymer grip. Static model facing right. |
