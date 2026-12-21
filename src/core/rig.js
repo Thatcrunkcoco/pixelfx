@@ -418,6 +418,11 @@ export const WEAPONS = {
     haft(T, -2.6, 6, STEEL.grip, STEEL.gripD);
     for (let k = -1.6; k <= 1.6; k += 0.4) (T(-3, k, STEEL.gold), T(6.4, k, STEEL.gold));
   } },
+  yoyo: { draw(T) {
+    // just the short grip in the fist; the string and disk belong to the effect that uses it
+    haft(T, -2.2, 3.6, STEEL.grip, STEEL.gripD, 0.8);
+    for (let k = -1.8; k <= 1.8; k += 0.4) (T(-2.4, k, STEEL.gold), T(3.8, k, STEEL.gold));
+  } },
 };
 
 // ---- flat tones, seams, and one clean ink line

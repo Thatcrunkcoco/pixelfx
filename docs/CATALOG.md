@@ -1,6 +1,6 @@
 # Catalog
 
-295 effects in 26 categories. Every one is a file in
+311 effects in 26 categories. Every one is a file in
 `src/fx/<category>/<name>.js`; render any of them with `node tools/render.mjs <id> --gif`.
 
 ## moves
@@ -81,6 +81,7 @@ blasts, smoke, fireworks, mushroom clouds.
 | Firework burst | `explosions/firework-burst` | one-shot 3.6s | 240×248 | A shell climbs, slows and bursts into a sphere of coloured trailing stars round a gold core; they droop, crackle into white pops and fade, leaving glitter. |
 | Firework rocket | `explosions/firework-rocket` | one-shot 3.8s | 300×300 | A rocket fizzes off the ground on a sparkling gold trail, coasts, and bursts into a palm: heavy gold fronds arc out, droop on glittering trails and crackle at the tips. |
 | Grenade | `explosions/grenade` | one-shot 4.2s | 300×200 | A grenade is lobbed in, bounces, rolls to a stop with its fuse fizzing, shudders, then blows: a white flash, shrapnel streaks, sparks, a small fireball and a scorch. |
+| Grenade blast | `explosions/grenade-blast` | one-shot 1s | 200×180 | A grenade detonation centred on the origin: a white flash and shock ring, a small fireball, shrapnel streaks, sparks, smoke, embers and metal shards. |
 | Implosion | `explosions/implosion` | one-shot 1.65s | 208×184 | Everything is sucked in: streaks and grit rush inward, rings contract and a dark sphere collapses onto a crushed white point; a beat of stillness, then a sharp pop. |
 | Nuke | `explosions/nuke` | one-shot 9s | 400×320 | A blinding white frame, then a fireball lifts on a thin stem into a wide rolling cap that glows from inside; a white skirt flashes and a dust surge sweeps the floor. |
 | Plasma explosion | `explosions/plasma-explosion` | one-shot 1.7s | 224×200 | A blue-violet energy blast with no smoke: a white flash, a ball of plasma swelling into a thinning shell, shock rings in and out of depth, lightning arcs crackling off it. |
@@ -178,6 +179,7 @@ slashes, smears, cleaves, combos.
 | Thrust | `melee/thrust` | one-shot 0.75s | 196×76 | A piercing stab: a bundle of streaks shoots out from the hand to a point, a long four-point star flares at the tip with a pierce ring, sparks and speed lines. |
 | Uppercut | `melee/uppercut` | one-shot 0.85s | 132×128 | A crescent rises from the floor past the face, and at the top a comic impact star bursts: bold outline, hot core, burst lines, twinkles and sparks. |
 | Whip crack | `melee/whip-crack` | one-shot 0.85s | 192×80 | A whip rolls out to the right as a loop running down its length, faster and faster, until the tip flips over and cracks: a white pop, a ring of air, sparks and a puff of smoke. |
+| Yo-yo lash | `melee/yo-yo-lash` | one-shot 1.5s | 192×96 | A toy yo-yo is flung out like a rope dart, bonks a dummy with a comic pop, rebounds and is yanked back to hand. |
 
 ## impacts
 
@@ -214,6 +216,7 @@ bullets, rockets, lasers, arrows.
 | Laser bolt | `projectiles/laser-bolt` | loop 0.5s | 128×32 | A red laser bolt: a white-hot core in a rounded head, red bands tapering back, pulses racing down it, a tail that shimmers apart into wavering dashes. |
 | Magic missile | `projectiles/magic-missile` | one-shot 1.9s | 208×112 | Motes gather into an arcane orb at a hand `height` px above the floor (the origin); it weaves to its target trailing a twisting ribbon and bursts into a star of light. |
 | Pistol shot | `projectiles/muzzle-pistol` | one-shot 1.8s | 160×130 | One pistol shot from a muzzle `height` px above the floor (the origin): a spiky white-cored flash, sparks, a curl of smoke hooking up and back, a casing that bounces and settles. |
+| Rifle shot | `projectiles/muzzle-rifle` | one-shot 2.2s | 176×140 | One rifle shot from a muzzle `height` px above the floor: a long white-cored flash with jagged side tongues, sparks, a curling gas cloud, and a brass casing tumbling out. |
 | Shotgun blast | `projectiles/muzzle-shotgun` | one-shot 3.2s | 160×88 | A shotgun blast from a muzzle `height` px above the floor (the origin): a wide ragged fan of flame, pellet streaks, a heavy rolling smoke cloud, a red shell kicked out on the pump. |
 | SMG burst | `projectiles/muzzle-smg` | loop 1s | 112×72 | Sustained fire at twelve rounds a second: each shot a different spiky flash with a white core, sparks, smoke wisps piling up and drifting, brass casings bouncing on the floor. |
 | Plasma shot | `projectiles/plasma-shot` | loop 0.8s | 144×60 | A glowing plasma blob: hot knots churning in its core, a corona crackling over its skin, its tail necking into droplets that tear off, cool and wink out behind. |
@@ -393,7 +396,12 @@ standalone weapon sprites with pivots and attachment points.
 
 | effect | id | | size | what it does |
 |---|---|---|---|---|
+| Assault rifle | `weapon-model/assault-rifle` | sprite | 80×28 | A carbine-length assault rifle: polymer stock and railed handguard, curved magazine, ejection port, gas block, front sight and flash hider. Static model facing right. |
+| Grenade | `weapon-model/grenade` | sprite | 24×24 | A pineapple hand grenade: grooved olive body lit from the top left, steel cap, pull ring and safety lever. A static weapon model facing upright, with center and pin anchors. |
+| Pistol | `weapon-model/pistol` | sprite | 48×24 | A polymer-framed semi-auto pistol: steel slide with serrations and ejection port, exposed barrel tip, iron sights and a checkered grip. Static model facing right. |
 | Shotgun | `weapon-model/shotgun` | sprite | 64×24 | A pump-action 12-gauge: walnut stock and ribbed fore-end, blued barrel and receiver, brass bead sight. A static weapon model facing right with grip and muzzle anchors. |
+| SMG | `weapon-model/smg` | sprite | 60×28 | A compact submachine gun: boxy stamped receiver, short vented barrel shroud, straight magazine, wire stock, charging handle and polymer grip. Static model facing right. |
+| Sniper rifle | `weapon-model/sniper-rifle` | sprite | 96×28 | A bolt-action sniper rifle: long free-floating barrel with muzzle brake, scope with lens glint, bolt handle, cheek-rest stock and folded bipod. Static model facing right. |
 
 ## weapon fire
 
@@ -401,7 +409,11 @@ reusable weapon firing cycles, ready for any projectile range.
 
 | effect | id | | size | what it does |
 |---|---|---|---|---|
+| Assault rifle fire | `weapon-fire/assault-rifle-fire` | loop 2.52s | 196×152 | A range-agnostic assault rifle cycle: recoil kicks the carbine back, the bolt carrier works, the muzzle flashes and smokes, and a casing ejects. Add your own projectile and impact. |
+| Pistol fire | `weapon-fire/pistol-fire` | loop 2.1s | 176×140 | A range-agnostic pistol cycle: the slide racks back and returns, the muzzle flashes and smokes, and a brass casing kicks out of the port. Add your own projectile and impact. |
 | Shotgun fire | `weapon-fire/shotgun-fire` | loop 3.4s | 184×112 | A range-agnostic pump shotgun cycle: recoil, muzzle flash and smoke, a spent hull tumbling out, and the fore-end racking back to rest. Add your own projectile and impact. |
+| SMG fire | `weapon-fire/smg-fire` | loop 2.06s | 176×140 | A range-agnostic SMG cycle: a snappy blowback recoil, charging handle kick, short muzzle flash and smoke, and a brass casing out of the port. Add your own projectile and impact. |
+| Sniper rifle fire | `weapon-fire/sniper-rifle-fire` | loop 2.55s | 216×152 | A range-agnostic bolt-action sniper cycle: heavy recoil, a long flash and smoke, the bolt handle cycling back and forth, and a casing ejected. Add your own projectile and impact. |
 
 ## weapon demo
 
@@ -409,7 +421,11 @@ fixed-range weapon shots showing firing, travel and impact together.
 
 | effect | id | | size | what it does |
 |---|---|---|---|---|
+| Assault rifle demo | `weapon-demo/assault-rifle-demo` | loop 2.74s | 272×156 | A fixed-range demo burst: the assault rifle fires three shots, the bolt works, casings eject, tracers cross the floor, and each round hits the wall in a cluster. |
+| Pistol demo | `weapon-demo/pistol-demo` | loop 2.1s | 240×144 | A fixed-range demo shot: the pistol fires and its slide racks, the casing ejects, a tracer crosses the floor, and the bullet hits the wall 110 px from the muzzle. |
 | Shotgun demo | `weapon-demo/shotgun-demo` | loop 3.4s | 224×112 | A fixed-range demo shot: the pump shotgun fires and racks a shell, muzzle flash and smoke bloom, the hull tumbles out, and the pellets hit a wall 108 px away. |
+| SMG demo | `weapon-demo/smg-demo` | loop 2.38s | 248×144 | A fixed-range demo burst: the SMG rattles off five shots, the bolt snaps back, casings spray from the port, and a tight stream of tracers hits the wall in a spread. |
+| Sniper rifle demo | `weapon-demo/sniper-rifle-demo` | loop 2.55s | 336×156 | A fixed-range demo shot: the sniper rifle fires with heavy recoil, the bolt cycles, a long tracer crosses the range and the round slams into the wall 129 px from the muzzle. |
 
 ## transitions
 

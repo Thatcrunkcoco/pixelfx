@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // setup-agent: install this repo's OpenCode agent layer on this machine.
 //
-// The layer lives in ../agent/ and is the source of truth: opencode.jsonc, AGENTS.md, config.template.json,
-// package.json and plugins/. This script copies it into the OpenCode config directory, links the pixelfx
-// skill, installs the plugin packages and the Sprite Fusion skills, then proves the result works.
+// The layer lives in ../agent/ and is the source of truth: opencode.jsonc (including the CachyOS
+// Desktop Commander MCP entry), AGENTS.md, config.template.json, package.json and plugins/. This script
+// copies it into the OpenCode config directory, links the pixelfx skill, installs the plugin packages
+// and the Sprite Fusion skills, then proves the result works (plugins, dc MCP, tools and one effect).
 //
 // What it will NOT do: write config.json, or put a provider key anywhere. The key is the developer's; the
 // script prints the auth steps instead. It never touches git (see docs/GIT-POLICY.md).
@@ -20,7 +21,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { ROOT } from "./lib/fxlib.mjs";
-import { opencodeConfigDir, opencodeVersion, run, sharedSkillsDir } from "./lib/os.mjs";
+import { INSTALL, has, opencodeConfigDir, opencodeVersion, run, sharedSkillsDir } from "./lib/os.mjs";
 import { finish, note, parseFlags } from "./lib/verdict.mjs";
 
 const AGENT_DIR = join(ROOT, "agent");
@@ -221,6 +222,25 @@ function verify({ dry }) {
       else outcome("ok", `plugin ${name} is active`);
     }
   }
+  // The CachyOS layer includes Desktop Commander; `opencode mcp list` is the only honest proof it loaded.
+  const mcp = run("opencode", ["mcp", "list"], { encoding: "utf8", timeout: 90_000, shell: WIN });
+  const mcpText = `${mcp.stdout ?? ""}${mcp.stderr ?? ""}`;
+  if (mcp.status !== 0) {
+    outcome("fail", "`opencode mcp list` did not answer", mcpText.trim().split("\n").slice(-3).join("\n"));
+  } else if (!/^\s*[✓x]?\s*dc\b/im.test(mcpText)) {
+    outcome("fail", "MCP server dc is not listed", "agent/opencode.jsonc should define mcp.servers.dc; re-run setup-agent");
+  } else if (!/dc\b[^\n]*connected/i.test(mcpText)) {
+    outcome("fail", "MCP server dc is listed but not connected", "first use downloads it through npx; check the network and the server log");
+  } else {
+    outcome("ok", "MCP server dc is connected");
+  }
+  // System tools the repo shells out to. git is required; ffmpeg and ImageMagick are optional media helpers.
+  for (const [name, candidates, required] of [["git", ["git"], true], ["ffmpeg", ["ffmpeg"], false], ["magick", ["magick", "convert"], false]]) {
+    const hint = (INSTALL[name]?.[process.platform] ?? INSTALL[name]?.linux ?? "").trim();
+    if (has(candidates)) outcome("ok", `${name} is on PATH`);
+    else if (required) outcome("fail", `${name} is not on PATH`, hint);
+    else outcome("skipped", `${name} is not on PATH (optional)`, hint);
+  }
   // The repo's tools, on one effect: a full `check` is four minutes of work and is not what this asks.
   const one = "fire/torch";
   const check = run("node", [join(ROOT, "tools", "check.mjs"), one, "--quiet"], { encoding: "utf8", timeout: 120_000 });
@@ -239,6 +259,7 @@ function manualSteps() {
   say(`  config.json             ${existsSync(join(opencodeConfigDir(), "config.json")) ? "present here, untouched" : "not created by this script: the shape is in agent/config.template.json"}`);
   say("  provider check          media-guard accepts image/png and image/jpeg, measured on DeepInfra:");
   say("                          re-check its options on a different provider");
+  say("  mcp                     dc is configured in opencode.jsonc; `opencode mcp list` checks it");
 }
 
 const main = () => {

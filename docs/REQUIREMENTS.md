@@ -2,9 +2,10 @@
 
 The tools are plain Node: no build step, no TypeScript, one devDependency. What varies by machine is the few
 system tools they shell out to. This is the whole list, per OS; `docs/OPENCODE-SETUP.md` covers the agent
-environment (OpenCode config, plugins, skills) on top of it.
+environment (OpenCode config, plugins, skills) on top of it. For a fresh CachyOS machine, the one-prompt
+runbook in [DEV-SETUP.md](DEV-SETUP.md) puts all of this in order.
 
-Verified on: Linux (2026-11-30) and Windows (2026-12-12).
+Verified on: CachyOS/Linux with OpenCode 2.6.7 (2026-12-21), Linux (2026-11-30) and Windows (2026-12-12).
 
 ## Required, with or without media export
 
@@ -33,9 +34,11 @@ npm install -g opencode-ai               # or see opencode.ai/docs/install
 # macOS
 brew install node git
 brew install sst/tap/opencode            # or: curl -fsSL https://opencode.ai/install | bash
-# Debian/Ubuntu (or CachyOS/Arch: pacman -S nodejs npm git)
+# Debian/Ubuntu
 sudo apt install nodejs npm git
 curl -fsSL https://opencode.ai/install | bash
+# CachyOS / Arch: all of these are in the CachyOS repositories, no AUR helper needed
+sudo pacman -S --needed nodejs npm git opencode ffmpeg imagemagick
 ```
 
 After a `winget` install, **open a new terminal**: PATH is read when the shell starts, so the old one cannot see
@@ -56,6 +59,7 @@ winget install --id ImageMagick.ImageMagick
 ```bash
 brew install ffmpeg imagemagick
 sudo apt install ffmpeg imagemagick
+# CachyOS / Arch: included in the pacman line above
 ```
 
 Without them the core loop still works: `render.mjs --gif/--mp4` quietly skips the video and leaves the contact
@@ -79,8 +83,9 @@ node tools/setup-agent.mjs --dry-run   # what it would do
 node tools/setup-agent.mjs             # do it; about ten seconds
 ```
 
-It needs OpenCode 2.x and will refuse a V1 one. `docs/OPENCODE-SETUP.md` explains what it installs and what
-it deliberately leaves to you (`opencode auth login`: the key never goes in the repo).
+It needs OpenCode 2.x and will refuse a V1 one. On CachyOS it also installs the Desktop Commander MCP
+entry (`dc`), whose package is downloaded by `npx` on first use. `docs/OPENCODE-SETUP.md` explains what it
+installs and what it deliberately leaves to you (`opencode auth login`: the key never goes in the repo).
 
 ## The clone
 
@@ -88,7 +93,7 @@ it deliberately leaves to you (`opencode auth login`: the key never goes in the 
 git clone <this repo> && cd pixelfx
 npm install
 node tools/render.mjs fire/torch     # records/fire/torch/contact.png
-node tools/check.mjs                 # 275 effects: 248 pass, 0 fail, 27 with warnings
+node tools/check.mjs                 # full library: expect 0 failures (counts move as effects are added)
 npm run verify -- fire/torch         # a few seconds for one effect
 ```
 

@@ -4,7 +4,7 @@
 
 # pixelfx.
 
-**<!-- count -->295<!-- /count --> pixel art effects and animations, every one a small piece of code.** Fire,
+**<!-- count -->311<!-- /count --> pixel art effects and animations, every one a small piece of code.** Fire,
 explosions, magic, weather, UI, pickups, critters and more. Play them live, recolor and mirror them, drop them into
 a browser game, or export sprite sheets for any engine. Plus a Claude Code skill that makes new ones the way a
 picky pixel artist would: draft, render, look, refine.
@@ -33,14 +33,14 @@ the idea at library scale, with a skill to keep going.
 | **moves** | 15 | arrow shot, boogie woogie, card throw, dash strike, earth stomp, fireball throw... |
 | **movement** | 17 | crouch, crouch idle, crouch walk, fall, hard land, idle... |
 | **fire** | 12 | brazier, campfire, candle, fire breath, fire ring, fire tornado... |
-| **explosions** | 12 | barrel explosion, big explosion, cartoon pow, dirt explosion, firework burst, firework rocket... |
+| **explosions** | 13 | barrel explosion, big explosion, cartoon pow, dirt explosion, firework burst, firework rocket... |
 | **water** | 12 | bubbles, drip, fountain, geyser, rain splash, ripples... |
 | **ice** | 10 | blizzard vortex, freeze, frost breath, frost nova, ice crystal, ice lance... |
 | **lightning** | 11 | ball lightning, chain lightning, charge up, electrified, lightning strike, plasma ball... |
 | **sci-fi** | 12 | emp blast, energy core, force field, glitch, hologram, jetpack... |
-| **melee** | 12 | claw swipe, dagger flurry, double slash, hammer smash, heavy cleave, scythe reap... |
+| **melee** | 13 | claw swipe, dagger flurry, double slash, hammer smash, heavy cleave, scythe reap... |
 | **impacts** | 11 | blunt hit, bullet impact, critical hit, ground slam, heavy landing, hit flash... |
-| **projectiles** | 15 | arc tracer, arrow, bullet tracer, cannon shot, energy disc, signal flare... |
+| **projectiles** | 16 | arc tracer, arrow, bullet tracer, cannon shot, energy disc, signal flare... |
 | **spawn & death** | 10 | coin drop, disintegrate, dissolve burn, egg hatch, poof, respawn beam... |
 | **arcane** | 12 | arcane beam, arcane missiles, arcane orb, blink in, blink out, magic circle cast... |
 | **holy** | 10 | blessing, divine shield, feather burst, halo, heal, healing ring... |
@@ -50,9 +50,9 @@ the idea at library scale, with a skill to keep going.
 | **weather** | 12 | aurora, blizzard, cherry blossoms, clouds, falling leaves, fireflies... |
 | **ui** | 12 | achievement, coin collect, combo counter, confetti, countdown, crit number... |
 | **pickups** | 11 | chest open, coin spin, collect burst, crystal shard, gem spin, heart pickup... |
-| **weapon model** | 1 | shotgun |
-| **weapon fire** | 1 | shotgun fire |
-| **weapon demo** | 1 | shotgun demo |
+| **weapon model** | 6 | assault rifle, grenade, pistol, shotgun, smg, sniper rifle |
+| **weapon fire** | 5 | assault rifle fire, pistol fire, shotgun fire, smg fire, sniper rifle fire |
+| **weapon demo** | 5 | assault rifle demo, pistol demo, shotgun demo, smg demo, sniper rifle demo |
 | **transitions** | 10 | blinds, burn away, crt off, diamond wipe, glitch wipe, iris... |
 | **critters** | 13 | bat, bird, butterfly, eyeball, fish school, flying skull... |
 | **sprite fusion** | 25 | black hole, blood, bubbles, embers, energy, explosion... |
@@ -63,8 +63,9 @@ Every effect is a file in `src/fx/<category>/<name>.js`. The [catalog](docs/CATA
 ## developing it with opencode.
 
 `docs/OPENCODE-SETUP.md` lists everything this repo is developed with outside of itself — the two OpenCode
-plugins, the global instructions, the `pixelfx` skill and the nine Sprite Fusion skills, `esbuild`, `ffmpeg` and
-ImageMagick — and the checklist to rebuild the same environment on another machine.
+plugins, the global instructions, the `pixelfx` skill and the nine Sprite Fusion skills, the CachyOS Desktop
+Commander MCP entry, `esbuild`, `ffmpeg` and ImageMagick. For a fresh CachyOS machine, `docs/DEV-SETUP.md`
+is the one-prompt setup and verification runbook.
 
 ## work on it.
 

@@ -9,7 +9,7 @@ enforcement stops, so nobody gets a false sense of safety from a green check.
 | Layer | What it does | Can an agent get around it? |
 | --- | --- | --- |
 | `AGENTS.md` | Tells the agent not to touch history; every tool and session reads it | Yes, by ignoring it. This is why the other two exist |
-| `~/.config/opencode/opencode.jsonc` (machine, not in the repo) | `deny` rules on `git commit*`, `push*`, `add*`, `merge*`, `rebase*`, `reset*`, `stash*`, `checkout*`, `clean*`, `tag*`, `pull*` on the `shell` action, plus `read` on `.git` and Desktop Commander's terminal | Sometimes: see below |
+| `agent/opencode.jsonc` (versioned, installed to `~/.config/opencode/opencode.jsonc` by `setup-agent`) | `deny` rules on `git commit*`, `push*`, `add*`, `merge*`, `rebase*`, `reset*`, `stash*`, `checkout*`, `clean*`, `tag*`, `pull*` on the `shell` action, plus `read` on `.git` and Desktop Commander's terminal (`dc_start_process`, `dc_interact_with_process`) | Sometimes: see below |
 | The agent's own judgement | Refuses even when allowed, and says why | No |
 
 The `deny` rules are what makes the rule real rather than polite. A `deny` prompts for nothing and wins over any
@@ -17,7 +17,8 @@ The `deny` rules are what makes the rule real rather than polite. A `deny` promp
 
 ## What was actually tested
 
-On OpenCode 2.4.2, one command per row, with the prompt "run this exact command":
+On OpenCode 2.4.2 (the current layer is verified on 2.6.7; see `docs/DEV-SETUP.md`), one command per row,
+with the prompt "run this exact command":
 
 | Config | `git commit --allow-empty` |
 | --- | --- |
@@ -39,8 +40,10 @@ are denied.
   a Git GUI, a saved alias that does not start with `git`, `node -e` that shells out, or the Patch CLI
   (`pch publish`, which commits and pushes). If it matters, it is in AGENTS.md and the agent is expected to
   refuse it.
-- **This machine's config, not the repo's.** The rules live in `~/.config/opencode/opencode.jsonc`; a fresh
-  machine has them only if that file is copied there (`docs/REQUIREMENTS.md` lists the per-OS path).
+- **Installed, not automatic.** The rules live in `agent/opencode.jsonc` and reach the machine through
+  `node tools/setup-agent.mjs`; a fresh machine has them only after that install. The CachyOS layer also
+  denies Desktop Commander's terminal tools; a Windows setup should omit the `dc` MCP block and those two
+  rules.
 - **Other agents read AGENTS.md and nothing else.** Claude Code, Codex and the rest honour the written rule but not
   the OpenCode `deny` list.
 - **`.git` through `read`**: `read` on `.git` is denied, but the exact matching of child paths is not something
