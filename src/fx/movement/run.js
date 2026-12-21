@@ -57,29 +57,28 @@ export const meta = {
 const DEG = Math.PI / 180;
 const SOLE = -4; // the rig's own standing foot height, so the leg keeps its length instead of folding up
 
-// The torso stays tall and quiet over the legs, the way the reference runner carries himself: a steady forward lean
-// of about 10-13 degrees through the whole stride, with only a subtle change from stance to flight. The chest turns
-// against the hips just enough to keep the shoulders alive, without rocking the whole upper body back and forth.
-// The head counter-tilts so the gaze stays level.
+// The torso stays tall over the legs, the way the reference runner carries himself: a forward lean of about 10-13
+// degrees with a small elastic change through the stride. The shoulder girdle is alive, driven by the arm swing:
+// the shoulder on the forward-arm side comes forward and lifts while the opposite shoulder goes back and down, the
+// chest turns against the hips with a one-frame follow-through, and the head counter-rolls a little behind it.
 const LEAN = 2.7; // reference lean in rig units (about 12 degrees), used to counter-tilt the head
 const LEAN_KEYS = [
-  [0, 2.4], // contact: ~10 degrees
-  [0.125, 2.2], // compression: ~10 degrees, tall over the support leg
-  [0.375, 2.8], // toe-off: ~12 degrees
+  [0, 2.45], // contact: ~11 degrees
+  [0.125, 2.35], // compression: ~10 degrees, tall over the support leg
+  [0.375, 2.85], // toe-off: ~12 degrees
   [0.5, 3.0], // early flight: ~13 degrees
-  [0.625, 2.9], // flight peak: ~13 degrees
-  [0.8, 2.6], // late flight: ~11 degrees
+  [0.625, 2.95], // flight peak: ~13 degrees
+  [0.8, 2.65], // late flight: ~11.5 degrees
 ];
 const HEAD = -0.5;
 const SWAY = 0.15; // px the hips shift over the planted foot, and back over the other
-const SHOULDER_SWAY = 0.35; // px the shoulders counter-sway relative to the hips, keeping them over the feet
-const SWAY_LAG = 0.22; // radians of lag in the shoulder sway and roll (about half a frame)
-const TWIST = 6 * DEG; // chest turn against the legs, either side of the rig's own facing
-const HIP_TWIST = 3.5 * DEG; // hips turn with the legs, opposite the chest
-const CHEST_LAG = 0.35; // radians the chest twist trails the hips (about nine-tenths of a frame)
-const ROLL = 0.03; // radians the shoulder line rolls toward the stance side
-const HEAD_ROLL = 0.16; // how much the head counter-rolls to stay level
+const SHOULDER_SWAY = 0.55; // px the shoulders follow the forward arm, with a slight counter-sway over the feet
+const TWIST = 8.5 * DEG; // chest turn against the hips, driven by the arm swing
+const HIP_TWIST = 4.5 * DEG; // hips turn with the legs, opposite the chest
+const ROLL = 0.05; // radians the shoulder line rolls with the forward-arm drive
+const HEAD_ROLL = 0.2; // how much the head counter-rolls to stay level, delayed behind the shoulders
 const NECK = 0.35; // px the neck lifts over the compressed stance and sinks in flight, steadying the head over the bob
+const BODY_LAG = 1 / FRAMES; // one 60 fps frame of follow-through: shoulders trail the arm drive
 const BOOT_ALIGN = 0.8; // how much of the body's three-quarter turn the boots cancel to point down the lane
 
 // Forefoot landing, heel dropping through the load, then rolling onto the toe for the drive. A sprint lands on the
@@ -177,12 +176,13 @@ const armSwing = (u) => periodicCurve(u, ARM_KEYS);
 function arms(u) {
   const s = armSwing(u), f = -s; // near arm swing, far arm opposite
   const mid = (a) => (a + 1) * 0.5;
-  const arc = 1 - s * s; // passing hands dip a little instead of sliding on a straight chord
+  const arc = Math.max(0, 1 - s * s); // passing hands dip a little instead of sliding on a straight chord
   return {
     // Near arm: back behind the hip -> compact high forward drive at chest height.
     near: { x: lerp(-3.0, 9.5, mid(s)), y: lerp(-20.5, -24.5, mid(s)) + arc * 0.7, z: 4.5 - 0.25 * s },
-    // Far arm: behind the hip -> forward drive, a touch lower and wider in the three-quarter view.
-    far: { x: lerp(-1.0, 13.5, mid(f)), y: lerp(-21.0, -21.0, mid(f)) + arc * 0.6, z: -4.5 + 0.25 * f },
+    // Far arm: behind the hip -> forward drive, a touch lower and wider in the three-quarter view. Passing close
+    // to the torso keeps the elbow bent instead of straightening under the shoulder.
+    far: { x: lerp(-1.0, 13.5, mid(f)) - arc * 3.5, y: lerp(-21.0, -21.0, mid(f)) + arc * 0.6, z: -4.5 + 0.25 * f },
   };
 }
 
@@ -190,23 +190,25 @@ function arms(u) {
 // (v = 0.625). The stance is taller than a squat: the hips stay close to standing height through contact and
 // compression, so the support leg bends without folding under him, while the torso lean follows its own curve.
 const BOB_MID = 0.8;
-const BOB_AMP = 0.5;
+const BOB_AMP = 0.65;
 function bodyAt(u) {
   const phase = u * Math.PI * 2;
   const v = (u * 2) % 1; // step phase, 0 at touchdown
   const wave = Math.cos((v - 0.125) * Math.PI * 2);
-  const side = Math.sin(phase - SWAY_LAG);
   const lean = periodicCurve(v, LEAN_KEYS);
+  // Shoulders follow the arm swing with one frame of follow-through; the head trails the shoulder roll a little more.
+  const arm = armSwing(u - BODY_LAG);
+  const headArm = armSwing(u - BODY_LAG * 1.7);
   return {
     crouch: BOB_MID + BOB_AMP * wave,
     lean,
     hipX: -Math.sin(phase) * SWAY,
-    sway: side * SHOULDER_SWAY,
-    roll: side * ROLL,
+    sway: arm * SHOULDER_SWAY,
+    roll: arm * ROLL,
     hipTurn: TURN + Math.sin(phase) * HIP_TWIST,
-    turn: TURN - Math.sin(phase - CHEST_LAG) * TWIST,
+    turn: TURN - arm * TWIST,
     hy: HEAD + 0.16 * Math.sin(phase - 0.45) - (lean - LEAN) * 0.05,
-    hx: -HEAD_ROLL * Math.sin(phase - SWAY_LAG - 0.3),
+    hx: -HEAD_ROLL * headArm,
     neck: NECK * wave,
     x: 0,
   };
