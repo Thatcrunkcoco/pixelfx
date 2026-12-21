@@ -6,7 +6,7 @@ becomes a working agent environment in one command instead of a list of steps to
 
 | File | Goes to | What it is |
 | --- | --- | --- |
-| `opencode.jsonc` | `<config>/opencode.jsonc` | permissions (including the git denies) and nothing else; plugins are auto-discovered |
+| `opencode.jsonc` | `<config>/opencode.jsonc` | permissions (including the git denies), the CachyOS Desktop Commander MCP entry and its terminal denies; plugins are auto-discovered |
 | `AGENTS.md` | `<config>/AGENTS.md` | the global instructions every session reads |
 | `package.json` | `<config>/package.json` | the two plugin packages, pinned |
 | `plugins/image-limit/index.ts` | `<config>/plugins/image-limit/` | trims the oldest images out of an over-cap request |
@@ -31,5 +31,7 @@ A provider key. `config.json` holds the API key and stays on the machine; `setup
 The permission names (`permissions`, `shell`) and the plugin API (`Plugin.define`, `ctx.session.hook`)
 are V2. `setup-agent` refuses to install on a V1 harness, because V1 would load neither and say nothing.
 
-Why each piece exists is in [docs/OPENCODE-SETUP.md](../docs/OPENCODE-SETUP.md); the git rules are
-tested and explained in [docs/GIT-POLICY.md](../docs/GIT-POLICY.md).
+Why each piece exists is in [docs/OPENCODE-SETUP.md](../docs/OPENCODE-SETUP.md); a fresh CachyOS machine
+starts with [docs/DEV-SETUP.md](../docs/DEV-SETUP.md); the git rules are tested and explained in
+[docs/GIT-POLICY.md](../docs/GIT-POLICY.md). The `mcp.servers.dc` block is CachyOS/Linux-only: remove it
+and the two `dc_*` deny rules if this layer is ported to Windows.

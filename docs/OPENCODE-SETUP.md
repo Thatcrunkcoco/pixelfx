@@ -4,8 +4,11 @@ How this repo is developed with OpenCode, and how to rebuild that environment on
 environment itself is **versioned in the repo** under [`agent/`](../agent/README.md); this page explains
 what is in it, why, and what the one install command does.
 
-Verified on: **OpenCode 2.5.0** (2026-12-12) on Linux, previously 2.4.2 on Windows and Linux. The layer
-needs OpenCode **2.x**; see §1.
+Verified on: **OpenCode 2.6.7** (2026-12-21) on CachyOS/Linux, previously 2.5.0 on Linux and 2.4.2 on
+Windows and Linux. The layer needs OpenCode **2.x**; see §1.
+
+For a fresh CachyOS machine, start with [DEV-SETUP.md](DEV-SETUP.md): it has the one-prompt runbook, the
+pacman packages and the full verification checklist. This page explains what the layer contains and why.
 
 ---
 
@@ -18,9 +21,10 @@ node tools/setup-agent.mjs
 ```
 
 That copies [`agent/`](../agent/README.md) into the OpenCode config directory, links the `pixelfx` skill,
-installs the plugin packages and the nine Sprite Fusion skills, then proves the result works. It takes
-under ten seconds and is safe to re-run: a file that already matches is left alone, and a file that differs
-is kept as `<name>.bak` before it is replaced.
+installs the plugin packages and the nine Sprite Fusion skills, then proves the result works. It checks
+OpenCode, the two plugins, the Desktop Commander MCP server (`dc`), the repo's system tools and one
+effect. It takes under ten seconds and is safe to re-run: a file that already matches is left alone, and a
+file that differs is kept as `<name>.bak` before it is replaced.
 
 | Flag | Effect |
 | --- | --- |
@@ -54,9 +58,10 @@ OPENCODE_CONFIG_DIR=/tmp/try-opencode node tools/setup-agent.mjs --dry-run
 
 | Piece | Where | On a clone? |
 | --- | --- | --- |
-| `opencode.jsonc`, global `AGENTS.md`, `package.json`, both plugins | `agent/` (this repo) | **yes** |
+| `opencode.jsonc` (permissions plus the CachyOS `dc` MCP entry), global `AGENTS.md`, `package.json`, both plugins | `agent/` (this repo) | **yes** |
 | The `pixelfx` skill | `skills/pixelfx/SKILL.md` (this repo), linked into the config dir | **yes** |
 | The nine `spritefusion-*` skills | `~/.agents/skills/` (`%USERPROFILE%\.agents\skills\` on Windows) | reinstalled by setup-agent |
+| Desktop Commander MCP package | `npx -y @wonderwhy-er/desktop-commander@latest` on first use | downloaded by `npx` |
 | `config.json` (the provider key), `service.json` | the config dir | **no**: auth on the new machine |
 | Sessions, logs | `~/.local/share/opencode/` | no |
 
@@ -95,8 +100,11 @@ install command instead of failing with `ENOENT`.
   25 unauthenticated ZIPs, each one MIT-licensed TypeScript file.
 - `tools/compare-spritefusion.mjs` downloads the same site's preview animations.
 - `setup-agent` installs the Sprite Fusion skills from `github.com/Sprite-Fusion/spritefusion-skills` (MIT).
+- `setup-agent` installs the two plugin packages with npm; OpenCode downloads Desktop Commander through
+  `npx` on first use.
 
-No API key, no MCP server and no account is involved anywhere in this repo's tooling.
+No API key and no account are involved in the repo's own tooling. The only configured MCP server is
+Desktop Commander (`dc`) on CachyOS/Linux; the Sprite Fusion MCP is deliberately not wired in.
 
 ---
 
@@ -148,7 +156,8 @@ this repo.
 
 ### `opencode.jsonc`
 
-Permissions only; the plugins are auto-discovered from `plugins/` beside it.
+Permissions and the CachyOS Desktop Commander MCP entry; the plugins are auto-discovered from `plugins/`
+beside it.
 
 - **Git denies.** `git commit*`, `push*`, `add*`, `merge*`, `rebase*`, `reset*`, `stash*`, `checkout*`,
   `clean*`, `tag*`, `pull*` and `npm version*` are denied, plus a `read` of `.git` and the index. The
@@ -157,9 +166,13 @@ Permissions only; the plugins are auto-discovered from `plugins/` beside it.
   scanner tests the bare command and a documented `git commit *` never fires.
 - **`execute` must be allowed explicitly.** Without it the Code Mode tools are absent from the catalog and
   `tools["shell"]` reports "Unknown tool", which looks like a permission failure but prompts for nothing.
-- No MCP server. **Desktop Commander was removed**: its terminal tools were denied under the git policy
-  anyway, and Code Mode's `shell` covers the rest, so one `npx …@latest` supply-chain step went with it.
-  `mcp/pysh.py` (an old allowlisted shell server) is likewise gone.
+- **Desktop Commander (`dc`) MCP, CachyOS/Linux only.** `mcp.servers.dc` launches
+  `npx -y @wonderwhy-er/desktop-commander@latest`; the first use needs network access. Its terminal tools
+  (`dc_start_process`, `dc_interact_with_process`) are denied under the git policy, because a terminal
+  outside Code Mode could run git unchecked; its filesystem tools remain available. `opencode mcp list`
+  must show `dc connected`. If this layer is later used on Windows, remove the `mcp` block and the two
+  `dc_*` denies. `mcp/pysh.py` (an old allowlisted shell server) is gone, and `rune` is provided by the
+  OpenCode harness rather than configured here.
 
 ### `plugins/image-limit/`
 
@@ -210,9 +223,12 @@ the config dir; there is no build step, OpenCode loads the `.ts` directly.
 ## 6. After installing
 
 1. `opencode auth login`, then `opencode models` to pick the model.
-2. From the repo root: `npm install`, then `node tools/check.mjs` (about four minutes; expect
-   `275 effects: 248 pass, 0 fail` and 27 with warnings), or `npm run verify -- fire/torch` for seconds.
-3. A fresh session should list `pixelfx` and the nine `spritefusion-*` skills.
+2. `opencode mcp list` should show `dc connected`; `opencode api get /api/plugin` should show
+   `image-limit` and `media-guard` active.
+3. From the repo root: `npm install`, then `npm run verify -- fire/torch` for seconds, or
+   `node tools/check.mjs` for the full library (about four minutes; expect 0 failures, with the
+   current pass/warning counts in `README.md` rather than a frozen number).
+4. A fresh session should list `pixelfx` and the nine `spritefusion-*` skills.
 
 To change the environment, edit `agent/` and re-run `node tools/setup-agent.mjs`. A change made only in the
 config dir is not versioned and is replaced (kept as `.bak`) by the next install that differs.
@@ -235,6 +251,9 @@ config dir is not versioned and is replaced (kept as `.bak`) by the next install
   only logs all look the same from a session. Check `opencode api get /api/plugin` for `state.status`, and
   grep the server log (`~/.local/share/opencode/log/opencode.log`) for the plugin id. setup-agent does the
   first check for you.
+- **`opencode mcp list` not showing `dc connected`.** Confirm `mcp.servers.dc` is in
+  `~/.config/opencode/opencode.jsonc` (re-run `node tools/setup-agent.mjs` if not), check `npx` is on
+  `PATH`, and check the network on first use. setup-agent runs this check on every install.
 - **`opencode run` is not the desktop app's server.** It reuses the background service, so
   `OPENCODE_CONFIG_CONTENT` merges in but a project `opencode.json` does not override providers. Test plugin
   changes with `--standalone` and the model you actually use.

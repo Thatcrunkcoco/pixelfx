@@ -63,8 +63,9 @@ Every effect is a file in `src/fx/<category>/<name>.js`. The [catalog](docs/CATA
 ## developing it with opencode.
 
 `docs/OPENCODE-SETUP.md` lists everything this repo is developed with outside of itself — the two OpenCode
-plugins, the global instructions, the `pixelfx` skill and the nine Sprite Fusion skills, `esbuild`, `ffmpeg` and
-ImageMagick — and the checklist to rebuild the same environment on another machine.
+plugins, the global instructions, the `pixelfx` skill and the nine Sprite Fusion skills, the CachyOS Desktop
+Commander MCP entry, `esbuild`, `ffmpeg` and ImageMagick. For a fresh CachyOS machine, `docs/DEV-SETUP.md`
+is the one-prompt setup and verification runbook.
 
 ## work on it.
 

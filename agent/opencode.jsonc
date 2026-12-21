@@ -5,6 +5,10 @@
   // Edit here, then run setup-agent to copy it into the OpenCode config directory; this file is the source
   // of truth, not the installed copy.
   //
+  // This copy targets the CachyOS/Linux development machine. Desktop Commander (`dc` under "mcp") is part
+  // of that environment; if this layer is ported to Windows later, remove the "mcp" block and the two
+  // dc_* deny rules below, as Windows does not use Desktop Commander here.
+  //
   // OpenCode **2.x only**. V2 names the permissions below (`permissions`, `shell`, ...) and loads the two
   // plugins from `plugins/`; a V1 install honours neither. setup-agent checks the version before copying.
 
@@ -35,6 +39,10 @@
     { "action": "read", "resource": ".git", "effect": "deny" },
     { "action": "read", "resource": "*/index", "effect": "deny" },
     { "action": "read", "resource": "*/index.lock", "effect": "deny" },
+    // Desktop Commander's terminal is a shell outside Code Mode's checks: it cannot be given git either.
+    // (CachyOS/Linux layer; remove these with the "mcp" block for a Windows setup.)
+    { "action": "dc_start_process", "resource": "*", "effect": "deny" },
+    { "action": "dc_interact_with_process", "resource": "*", "effect": "deny" },
     // Code Mode and every tool reached only through it, `shell` above all. Explicit rather than
     // relying on the built-in default: without this entry the nested tools are simply absent from
     // the catalog and `tools["shell"]` reports "Unknown tool", which looks like a permissions
@@ -48,5 +56,19 @@
     { "action": "webfetch", "resource": "*", "effect": "ask" },
     { "action": "websearch", "resource": "*", "effect": "ask" },
     { "action": "external_directory", "resource": "*", "effect": "ask" }
-  ]
+  ],
+  // CachyOS/Linux only. First use downloads the package through npx (network required); its terminal
+  // tools are denied above, leaving the filesystem tools. A Windows layer should omit this block.
+  "mcp": {
+    "servers": {
+      "dc": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@wonderwhy-er/desktop-commander@latest"
+        ]
+      }
+    }
+  }
 }
