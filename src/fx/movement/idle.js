@@ -1,4 +1,4 @@
-import { STAND_POSE } from "./_poses.js";
+import { STAND_POSE, TURN } from "./_poses.js";
 import { perFramePoses } from "./_anim.js";
 
 // Idle: standing easy and breathing. The hub pose of the movement set — frame 0 is STAND_POSE, the same pose
@@ -31,11 +31,14 @@ export const meta = {
 //   PEAK  the breath tops out: chest opens a touch, head lifts, hands drift a little out
 //   FALL  the chest settles back, arms still open as the air goes out
 //   LOW   he settles a pixel below rest, head and hands dropping, arms closing in
-const REST = { ...STAND_POSE };
-const RISE = { ...STAND_POSE, crouch: -1, fy: -16, by: -16 };
-const PEAK = { ...RISE, lean: -1, hy: -1, fx: -4, bx: 6 };
-const FALL = { ...STAND_POSE, fx: -4, bx: 6 };
-const LOW = { ...STAND_POSE, crouch: 1, lean: 1, hy: 1, fy: -14, by: -14, fx: -2, bx: 4 };
+const DEG = Math.PI / 180;
+// The chest leads the breath, the shoulders follow a beat later and the head counter-rolls last, so the five drawings
+// overlap instead of every channel rising and falling together.
+const REST = { ...STAND_POSE, sway: 0, roll: 0, hx: 0 };
+const RISE = { ...REST, crouch: -1, fy: -16, by: -16, sway: 0.02, roll: 0.006, turn: TURN - 0.25 * DEG, hx: -0.01 };
+const PEAK = { ...RISE, lean: -1, hy: -1, fx: -4, bx: 6, sway: 0.04, roll: 0.012, turn: TURN - 0.6 * DEG, hx: -0.03 };
+const FALL = { ...REST, fx: -4, bx: 6, sway: 0.025, roll: 0.008, turn: TURN - 0.4 * DEG, hx: -0.02 };
+const LOW = { ...REST, crouch: 1, lean: 1, hy: 1, fy: -14, by: -14, fx: -2, bx: 4, sway: -0.015, roll: -0.005, turn: TURN + 0.35 * DEG, hx: 0.02 };
 
 // One breath over 2 s: the five drawings above stay as the anchor poses on their old 12 fps grid slots, and are
 // smoothly resampled to one pose per 60 fps frame with eased in-betweens. He rests, breathes in (RISE, PEAK), holds

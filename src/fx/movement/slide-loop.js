@@ -1,5 +1,6 @@
 import { cycle } from "../../core/index.js";
 import { perFramePoses } from "./_anim.js";
+import { periodicCurve } from "./_motion.js";
 import { SKID } from "./_slide.js";
 import { colors } from "./_dust.js";
 
@@ -38,7 +39,7 @@ export const meta = {
 // comedic flailing for balance. The hips sink a pixel and the chest rocks back and forward underneath, and the
 // head tips. Every pose is a whole-pixel step from SKID (the rig rounds and caches on whole pixels anyway), so
 // each drawing is exact and there is no sub-pixel drift.
-const DRAWINGS = [
+const RAW_DRAWINGS = [
   SKID, // 0 neutral: SKID, the shared boundary pose
   { ...SKID, crouch: 12, lean: -19, hy: -3, fx: -26, fy: -19, bx: -19, by: -27 }, // 1 sink; near back, far up
   { ...SKID, crouch: 12, lean: -19, hy: -3, fx: -27, fy: -17, bx: -17, by: -29 }, // 2 near back extreme, far up
@@ -53,13 +54,28 @@ const DRAWINGS = [
   { ...SKID, crouch: 11.5, lean: -18, hy: -2, fx: -24, fy: -21, bx: -20, by: -25 }, // 11 approaching mid
 ];
 
+// Secondary upper-body follow-through around the windmilling arms: the shoulders roll and turn a beat behind the
+// flailing hands, and the head counter-rolls behind the shoulders. All channels are zero at neutral (u = 0), so the
+// shared SKID boundary with slide-start and slide-end stays exact.
+const FOLLOW_KEYS = [
+  [0, 0], [0.2, 0.45], [0.42, 0.1], [0.65, -0.45], [0.88, -0.1],
+];
+const HEAD_KEYS = [
+  [0, 0], [0.26, 0.5], [0.48, 0.1], [0.7, -0.5], [0.93, -0.08],
+];
 const NAMES = ["Neutral", "Sink", "Back", "Bottom", "Rebound", "Through", "Rise", "Near up", "Near up extreme", "Top", "Settle", "Approach"];
-const N = DRAWINGS.length;
+const N = RAW_DRAWINGS.length;
+const SKID0 = { ...SKID, sway: 0, roll: 0, hx: 0 };
+const DRAWINGS = RAW_DRAWINGS.map((pose, i) => {
+  if (i === 0) return SKID0;
+  const u = i / N, follow = periodicCurve(u, FOLLOW_KEYS), head = periodicCurve(u, HEAD_KEYS);
+  return { ...pose, sway: 0.2 * follow, roll: 0.03 * follow, turn: (pose.turn ?? SKID.turn) + 2.5 * (Math.PI / 180) * follow, hx: -0.12 * head };
+});
 export const keyframes = DRAWINGS.map((pose, i) => ({ name: NAMES[i], t: i * (D / N), pose }));
 
 // The old 30 fps drawings stay exact on the even 60 fps frames and the odd frames ease between them. `clean` adds a
 // cyclic three-frame despike; frame 0 keeps the exact SKID handoff (`cleanKeep`).
-const KEYS = [...keyframes.map((k) => [k.t, k.pose]), [D, { ...SKID }]];
+const KEYS = [...keyframes.map((k) => [k.t, k.pose]), [D, { ...SKID0 }]];
 export const act = {
   poses: perFramePoses(KEYS, FRAMES, FPS).map(([t, pose], i) => [t, i === 0 ? { ...pose, clean: true, cleanKeep: true } : { ...pose, clean: true }]),
 };
