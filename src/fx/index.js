@@ -135,6 +135,7 @@ import * as projectiles_homing_missile from "./projectiles/homing-missile.js";
 import * as projectiles_laser_bolt from "./projectiles/laser-bolt.js";
 import * as projectiles_magic_missile from "./projectiles/magic-missile.js";
 import * as projectiles_muzzle_pistol from "./projectiles/muzzle-pistol.js";
+import * as projectiles_muzzle_rifle from "./projectiles/muzzle-rifle.js";
 import * as projectiles_muzzle_shotgun from "./projectiles/muzzle-shotgun.js";
 import * as projectiles_muzzle_smg from "./projectiles/muzzle-smg.js";
 import * as projectiles_plasma_shot from "./projectiles/plasma-shot.js";
@@ -244,9 +245,21 @@ import * as pickups_loot_beam from "./pickups/loot-beam.js";
 import * as pickups_potion from "./pickups/potion.js";
 import * as pickups_power_star from "./pickups/power-star.js";
 import * as pickups_xp_orb from "./pickups/xp-orb.js";
+import * as weapon_model_assault_rifle from "./weapon-model/assault-rifle.js";
+import * as weapon_model_pistol from "./weapon-model/pistol.js";
 import * as weapon_model_shotgun from "./weapon-model/shotgun.js";
+import * as weapon_model_smg from "./weapon-model/smg.js";
+import * as weapon_model_sniper_rifle from "./weapon-model/sniper-rifle.js";
+import * as weapon_fire_assault_rifle_fire from "./weapon-fire/assault-rifle-fire.js";
+import * as weapon_fire_pistol_fire from "./weapon-fire/pistol-fire.js";
 import * as weapon_fire_shotgun_fire from "./weapon-fire/shotgun-fire.js";
+import * as weapon_fire_smg_fire from "./weapon-fire/smg-fire.js";
+import * as weapon_fire_sniper_rifle_fire from "./weapon-fire/sniper-rifle-fire.js";
+import * as weapon_demo_assault_rifle_demo from "./weapon-demo/assault-rifle-demo.js";
+import * as weapon_demo_pistol_demo from "./weapon-demo/pistol-demo.js";
 import * as weapon_demo_shotgun_demo from "./weapon-demo/shotgun-demo.js";
+import * as weapon_demo_smg_demo from "./weapon-demo/smg-demo.js";
+import * as weapon_demo_sniper_rifle_demo from "./weapon-demo/sniper-rifle-demo.js";
 import * as transitions_blinds from "./transitions/blinds.js";
 import * as transitions_burn_away from "./transitions/burn-away.js";
 import * as transitions_crt_off from "./transitions/crt-off.js";
@@ -434,6 +447,7 @@ export const effects = {
   "projectiles/laser-bolt": projectiles_laser_bolt,
   "projectiles/magic-missile": projectiles_magic_missile,
   "projectiles/muzzle-pistol": projectiles_muzzle_pistol,
+  "projectiles/muzzle-rifle": projectiles_muzzle_rifle,
   "projectiles/muzzle-shotgun": projectiles_muzzle_shotgun,
   "projectiles/muzzle-smg": projectiles_muzzle_smg,
   "projectiles/plasma-shot": projectiles_plasma_shot,
@@ -543,9 +557,21 @@ export const effects = {
   "pickups/potion": pickups_potion,
   "pickups/power-star": pickups_power_star,
   "pickups/xp-orb": pickups_xp_orb,
+  "weapon-model/assault-rifle": weapon_model_assault_rifle,
+  "weapon-model/pistol": weapon_model_pistol,
   "weapon-model/shotgun": weapon_model_shotgun,
+  "weapon-model/smg": weapon_model_smg,
+  "weapon-model/sniper-rifle": weapon_model_sniper_rifle,
+  "weapon-fire/assault-rifle-fire": weapon_fire_assault_rifle_fire,
+  "weapon-fire/pistol-fire": weapon_fire_pistol_fire,
   "weapon-fire/shotgun-fire": weapon_fire_shotgun_fire,
+  "weapon-fire/smg-fire": weapon_fire_smg_fire,
+  "weapon-fire/sniper-rifle-fire": weapon_fire_sniper_rifle_fire,
+  "weapon-demo/assault-rifle-demo": weapon_demo_assault_rifle_demo,
+  "weapon-demo/pistol-demo": weapon_demo_pistol_demo,
   "weapon-demo/shotgun-demo": weapon_demo_shotgun_demo,
+  "weapon-demo/smg-demo": weapon_demo_smg_demo,
+  "weapon-demo/sniper-rifle-demo": weapon_demo_sniper_rifle_demo,
   "transitions/blinds": transitions_blinds,
   "transitions/burn-away": transitions_burn_away,
   "transitions/crt-off": transitions_crt_off,

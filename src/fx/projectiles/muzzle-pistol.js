@@ -19,6 +19,7 @@ export const meta = {
     brass: ["#4a2e10", "#8c5c1c", "#d9a441", "#ffe39a"],
     smoke: ["#26222e", "#3b3644", "#544e5e", "#6f6979", "#8c8596", "#aca5b5", "#cbc4d2"],
     height: 26,
+    eject: true,
     seed: 3,
   },
 };
@@ -47,6 +48,7 @@ export function create(o) {
   }
   smoke.add({ x: -7, y: MY - 2, vx: -6, vy: -18, r0: 1.2, r1: 4, life: 1.05, a: 0.4, rise: 8, delay: 0.03 });
   const shell = { vx: -R.range(25, 45), vy: -R.range(95, 130), va: R.sign() * R.range(22, 32), a0: R.range(0, 6.28) };
+  const showCasing = o.eject !== false;
   let t = 0;
   return {
     update(dt) {
@@ -60,7 +62,7 @@ export function create(o) {
       for (const q of list) q.w *= 0.4 + pop;
       cloud(p, list, SM, [SM[0], mix(F[1], SM[1], 0.5), mix(F[2], SM[2], 0.4), F[3], F[4], F[5], F[7]], { dens: 1.5, max: 0.8, lit: 1.4 });
       // the casing: out of the port, up and back, tumbling, a bounce or two, then it lies there and fades
-      if (t < meta.duration) drawCasing(p, casing(-7, MY - 1, shell.vx, shell.vy, shell.va, t, 850, -0.5, 0.42, shell.a0), B, Math.min(1, (meta.duration - 0.05 - t) / 0.3));
+      if (showCasing && t < meta.duration) drawCasing(p, casing(-7, MY - 1, shell.vx, shell.vy, shell.va, t, 850, -0.5, 0.42, shell.a0), B, Math.min(1, (meta.duration - 0.05 - t) / 0.3));
       // the flash: the hero frame with a white core, then one cooler, smaller frame
       if (t < 2 * F1) {
         const f = t < F1 ? 1 : 2, L = flashShape(rng(shapeSeed), f, { size: 1.15, spike: [15, 22], diag: [7, 12], cross: [4.5, 8], back: [3, 5.5] });

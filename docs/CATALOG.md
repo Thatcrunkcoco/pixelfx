@@ -1,6 +1,6 @@
 # Catalog
 
-295 effects in 26 categories. Every one is a file in
+308 effects in 26 categories. Every one is a file in
 `src/fx/<category>/<name>.js`; render any of them with `node tools/render.mjs <id> --gif`.
 
 ## moves
@@ -214,6 +214,7 @@ bullets, rockets, lasers, arrows.
 | Laser bolt | `projectiles/laser-bolt` | loop 0.5s | 128×32 | A red laser bolt: a white-hot core in a rounded head, red bands tapering back, pulses racing down it, a tail that shimmers apart into wavering dashes. |
 | Magic missile | `projectiles/magic-missile` | one-shot 1.9s | 208×112 | Motes gather into an arcane orb at a hand `height` px above the floor (the origin); it weaves to its target trailing a twisting ribbon and bursts into a star of light. |
 | Pistol shot | `projectiles/muzzle-pistol` | one-shot 1.8s | 160×130 | One pistol shot from a muzzle `height` px above the floor (the origin): a spiky white-cored flash, sparks, a curl of smoke hooking up and back, a casing that bounces and settles. |
+| Rifle shot | `projectiles/muzzle-rifle` | one-shot 2.2s | 176×140 | One rifle shot from a muzzle `height` px above the floor: a long white-cored flash with jagged side tongues, sparks, a curling gas cloud, and a brass casing tumbling out. |
 | Shotgun blast | `projectiles/muzzle-shotgun` | one-shot 3.2s | 160×88 | A shotgun blast from a muzzle `height` px above the floor (the origin): a wide ragged fan of flame, pellet streaks, a heavy rolling smoke cloud, a red shell kicked out on the pump. |
 | SMG burst | `projectiles/muzzle-smg` | loop 1s | 112×72 | Sustained fire at twelve rounds a second: each shot a different spiky flash with a white core, sparks, smoke wisps piling up and drifting, brass casings bouncing on the floor. |
 | Plasma shot | `projectiles/plasma-shot` | loop 0.8s | 144×60 | A glowing plasma blob: hot knots churning in its core, a corona crackling over its skin, its tail necking into droplets that tear off, cool and wink out behind. |
@@ -393,7 +394,11 @@ standalone weapon sprites with pivots and attachment points.
 
 | effect | id | | size | what it does |
 |---|---|---|---|---|
+| Assault rifle | `weapon-model/assault-rifle` | sprite | 80×28 | A carbine-length assault rifle: polymer stock and railed handguard, curved magazine, ejection port, gas block, front sight and flash hider. Static model facing right. |
+| Pistol | `weapon-model/pistol` | sprite | 48×24 | A polymer-framed semi-auto pistol: steel slide with serrations and ejection port, exposed barrel tip, iron sights and a checkered grip. Static model facing right. |
 | Shotgun | `weapon-model/shotgun` | sprite | 64×24 | A pump-action 12-gauge: walnut stock and ribbed fore-end, blued barrel and receiver, brass bead sight. A static weapon model facing right with grip and muzzle anchors. |
+| SMG | `weapon-model/smg` | sprite | 60×28 | A compact submachine gun: boxy stamped receiver, short vented barrel shroud, straight magazine, wire stock, charging handle and polymer grip. Static model facing right. |
+| Sniper rifle | `weapon-model/sniper-rifle` | sprite | 96×28 | A bolt-action sniper rifle: long free-floating barrel with muzzle brake, scope with lens glint, bolt handle, cheek-rest stock and folded bipod. Static model facing right. |
 
 ## weapon fire
 
@@ -401,7 +406,11 @@ reusable weapon firing cycles, ready for any projectile range.
 
 | effect | id | | size | what it does |
 |---|---|---|---|---|
+| Assault rifle fire | `weapon-fire/assault-rifle-fire` | loop 2.52s | 196×152 | A range-agnostic assault rifle cycle: recoil kicks the carbine back, the bolt carrier works, the muzzle flashes and smokes, and a casing ejects. Add your own projectile and impact. |
+| Pistol fire | `weapon-fire/pistol-fire` | loop 2.1s | 176×140 | A range-agnostic pistol cycle: the slide racks back and returns, the muzzle flashes and smokes, and a brass casing kicks out of the port. Add your own projectile and impact. |
 | Shotgun fire | `weapon-fire/shotgun-fire` | loop 3.4s | 184×112 | A range-agnostic pump shotgun cycle: recoil, muzzle flash and smoke, a spent hull tumbling out, and the fore-end racking back to rest. Add your own projectile and impact. |
+| SMG fire | `weapon-fire/smg-fire` | loop 2.06s | 176×140 | A range-agnostic SMG cycle: a snappy blowback recoil, charging handle kick, short muzzle flash and smoke, and a brass casing out of the port. Add your own projectile and impact. |
+| Sniper rifle fire | `weapon-fire/sniper-rifle-fire` | loop 2.55s | 216×152 | A range-agnostic bolt-action sniper cycle: heavy recoil, a long flash and smoke, the bolt handle cycling back and forth, and a casing ejected. Add your own projectile and impact. |
 
 ## weapon demo
 
@@ -409,7 +418,11 @@ fixed-range weapon shots showing firing, travel and impact together.
 
 | effect | id | | size | what it does |
 |---|---|---|---|---|
+| Assault rifle demo | `weapon-demo/assault-rifle-demo` | loop 2.74s | 272×156 | A fixed-range demo burst: the assault rifle fires three shots, the bolt works, casings eject, tracers cross the floor, and each round hits the wall in a cluster. |
+| Pistol demo | `weapon-demo/pistol-demo` | loop 2.1s | 240×144 | A fixed-range demo shot: the pistol fires and its slide racks, the casing ejects, a tracer crosses the floor, and the bullet hits the wall 110 px from the muzzle. |
 | Shotgun demo | `weapon-demo/shotgun-demo` | loop 3.4s | 224×112 | A fixed-range demo shot: the pump shotgun fires and racks a shell, muzzle flash and smoke bloom, the hull tumbles out, and the pellets hit a wall 108 px away. |
+| SMG demo | `weapon-demo/smg-demo` | loop 2.38s | 248×144 | A fixed-range demo burst: the SMG rattles off five shots, the bolt snaps back, casings spray from the port, and a tight stream of tracers hits the wall in a spread. |
+| Sniper rifle demo | `weapon-demo/sniper-rifle-demo` | loop 2.55s | 336×156 | A fixed-range demo shot: the sniper rifle fires with heavy recoil, the bolt cycles, a long tracer crosses the range and the round slams into the wall 129 px from the muzzle. |
 
 ## transitions
 

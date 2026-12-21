@@ -4,7 +4,7 @@
 
 # pixelfx.
 
-**<!-- count -->295<!-- /count --> pixel art effects and animations, every one a small piece of code.** Fire,
+**<!-- count -->308<!-- /count --> pixel art effects and animations, every one a small piece of code.** Fire,
 explosions, magic, weather, UI, pickups, critters and more. Play them live, recolor and mirror them, drop them into
 a browser game, or export sprite sheets for any engine. Plus a Claude Code skill that makes new ones the way a
 picky pixel artist would: draft, render, look, refine.
@@ -40,7 +40,7 @@ the idea at library scale, with a skill to keep going.
 | **sci-fi** | 12 | emp blast, energy core, force field, glitch, hologram, jetpack... |
 | **melee** | 12 | claw swipe, dagger flurry, double slash, hammer smash, heavy cleave, scythe reap... |
 | **impacts** | 11 | blunt hit, bullet impact, critical hit, ground slam, heavy landing, hit flash... |
-| **projectiles** | 15 | arc tracer, arrow, bullet tracer, cannon shot, energy disc, signal flare... |
+| **projectiles** | 16 | arc tracer, arrow, bullet tracer, cannon shot, energy disc, signal flare... |
 | **spawn & death** | 10 | coin drop, disintegrate, dissolve burn, egg hatch, poof, respawn beam... |
 | **arcane** | 12 | arcane beam, arcane missiles, arcane orb, blink in, blink out, magic circle cast... |
 | **holy** | 10 | blessing, divine shield, feather burst, halo, heal, healing ring... |
@@ -50,9 +50,9 @@ the idea at library scale, with a skill to keep going.
 | **weather** | 12 | aurora, blizzard, cherry blossoms, clouds, falling leaves, fireflies... |
 | **ui** | 12 | achievement, coin collect, combo counter, confetti, countdown, crit number... |
 | **pickups** | 11 | chest open, coin spin, collect burst, crystal shard, gem spin, heart pickup... |
-| **weapon model** | 1 | shotgun |
-| **weapon fire** | 1 | shotgun fire |
-| **weapon demo** | 1 | shotgun demo |
+| **weapon model** | 5 | assault rifle, pistol, shotgun, smg, sniper rifle |
+| **weapon fire** | 5 | assault rifle fire, pistol fire, shotgun fire, smg fire, sniper rifle fire |
+| **weapon demo** | 5 | assault rifle demo, pistol demo, shotgun demo, smg demo, sniper rifle demo |
 | **transitions** | 10 | blinds, burn away, crt off, diamond wipe, glitch wipe, iris... |
 | **critters** | 13 | bat, bird, butterfly, eyeball, fish school, flying skull... |
 | **sprite fusion** | 25 | black hole, blood, bubbles, embers, energy, explosion... |
