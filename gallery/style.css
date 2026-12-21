@@ -118,9 +118,12 @@ main { max-width: 1240px; margin: 0 auto; }
 /* big effects (explosions, weather, full-screen transitions) get four cells, so their 1 px lines survive */
 .tile.big { grid-column: span 2; grid-row: span 2; }
 .tile.screen .stage, .sheet .big.screen { aspect-ratio: 16 / 9; }
-.tile .stage { background: var(--stage); aspect-ratio: 6 / 5; overflow: hidden; border: 1px solid transparent; display: grid; place-items: center; }
+.tile .stage { position: relative; background: var(--stage); aspect-ratio: 6 / 5; overflow: hidden; border: 1px solid transparent; display: grid; place-items: center; }
 .tile:hover .stage, .tile:focus-visible .stage { border-color: var(--quiet); }
 .tile canvas, .detail canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+/* the effect canvas is integer-scaled and centred; the backdrop layer behind it fills the whole stage */
+.tile .stage > canvas, .sheet .big > canvas { position: absolute; z-index: 1; }
+.tile .stage > canvas.backdrop, .sheet .big > canvas.backdrop { inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 .tile figcaption { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; min-width: 0; }
 .tile b { font: 500 14px/1.3 var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .tile small { font: 400 11px/1.3 var(--mono); color: var(--quiet); white-space: nowrap; letter-spacing: 0.04em; }
@@ -172,7 +175,7 @@ main { max-width: 1240px; margin: 0 auto; }
 .compare-head span { font: 400 12px/1 var(--mono); color: var(--quiet); letter-spacing: 0.04em; }
 .compare-head span:last-child { text-align: right; color: #f53cd1; }
 .sheet .big.against { margin-top: 0; }
-.against-err { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; text-align: center; font: 400 12px/1.6 var(--mono); color: var(--quiet); }
+.against-err { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 16px; text-align: center; font: 400 12px/1.6 var(--mono); color: var(--quiet); }
 .scrub-wrap { position: relative; flex: 1; min-width: 60px; height: 22px; display: flex; align-items: center; --thumb: 12px; }
 .scrub { width: 100%; height: 22px; margin: 0; padding: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; }
 .scrub::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--patch) 0%, var(--patch) var(--p, 0%), #3a3545 var(--p, 0%), #3a3545 100%); }
@@ -192,6 +195,7 @@ main { max-width: 1240px; margin: 0 auto; }
 .stepb { padding: 2px 8px; }
 .close {
   position: absolute;
+  z-index: 2;
   top: 10px;
   right: 10px;
   border: 1px solid var(--line);

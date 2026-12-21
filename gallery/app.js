@@ -24,8 +24,19 @@ class Player {
   constructor(canvas, fx, aspect, pad) {
     Object.assign(this, { canvas, fx, ctx: canvas.getContext("2d"), opts: {}, flip: false, actor: true, speed: 1, playing: true, screen: isScreen(fx) });
     this.bg = fx.meta.bg;
+    // full-stage backdrop layer behind the integer-scaled effect canvas, so sky/ground fill the tile or detail stage
+    this.bgCanvas = el("canvas", { className: "backdrop" });
+    this.bgCanvas.setAttribute("aria-hidden", "true");
+    canvas.parentElement.insertBefore(this.bgCanvas, canvas);
+    this.bgCtx = this.bgCanvas.getContext("2d");
+    this.bgTemp = el("canvas");
+    this.bgTempCtx = this.bgTemp.getContext("2d");
     this.ro = new ResizeObserver(() => this.fit());
     this.layout(aspect, pad);
+  }
+  dispose() {
+    this.ro.disconnect();
+    this.bgCanvas.remove();
   }
   // the art-pixel stage: the effect's canvas plus some room, stretched to the tile's aspect; CSS scales it up
   layout(aspect, pad) {
@@ -57,29 +68,76 @@ class Player {
     if (!stage) return;
     const dpr = window.devicePixelRatio || 1, sw = stage.clientWidth * dpr, sh = stage.clientHeight * dpr;
     if (!sw || !sh) return;
+    const fill = (rendering) => Object.assign(this.canvas.style, { position: "absolute", left: "0", top: "0", width: "100%", height: "100%", imageRendering: rendering });
     if (this.screen) {
       // full-screen effects fill the stage; they cannot letterbox without showing its edges
-      this.canvas.style.width = "100%";
-      this.canvas.style.height = "100%";
-      this.canvas.style.imageRendering = sw < this.W ? "auto" : "";
+      fill(sw < this.W ? "auto" : "");
+      Object.assign(this, { k: 0, sw, sh });
+      this.updateBackdrop();
       return;
     }
     const k = Math.floor(Math.min(sw / this.W, sh / this.H));
     if (k >= 1) {
-      this.canvas.style.width = `${(this.W * k) / dpr}px`;
-      this.canvas.style.height = `${(this.H * k) / dpr}px`;
-      this.canvas.style.imageRendering = "pixelated";
+      const w = this.W * k, h = this.H * k, dx = Math.floor((sw - w) / 2), dy = Math.floor((sh - h) / 2);
+      Object.assign(this.canvas.style, { position: "absolute", left: `${dx / dpr}px`, top: `${dy / dpr}px`, width: `${w / dpr}px`, height: `${h / dpr}px`, imageRendering: "pixelated" });
+      Object.assign(this, { k, dx, dy, sw, sh });
     } else {
       // too small to fit even one device pixel per art pixel: shrink smoothly rather than drop whole lines
-      this.canvas.style.width = "100%";
-      this.canvas.style.height = "100%";
-      this.canvas.style.imageRendering = "auto";
+      fill("auto");
+      Object.assign(this, { k: 0, sw, sh });
     }
+    this.updateBackdrop();
   }
   setBg(kind) {
     this.bg = kind;
-    this.bgBuf = kind === "none" ? null : backdrop(kind, this.W, this.H, this.y);
+    this.updateBackdrop();
     this.dirty = true;
+  }
+  // Paint the backdrop across the whole stage, aligned to the effect canvas's art-pixel grid. The effect canvas
+  // composites over the same backdrop pixels (bgBuf), so its edges line up with the layer and glows blend exactly
+  // as before. Full-screen effects and the shrink-to-fit branch paint the backdrop in the canvas instead.
+  updateBackdrop() {
+    const kind = this.bg, W = this.W, H = this.H, y = this.y, k = this.k;
+    if (kind === "none") {
+      this.bgBuf = null;
+      this.bgCanvas.style.display = "none";
+      return;
+    }
+    if (this.screen || !(k >= 1)) {
+      this.bgBuf = backdrop(kind, W, H, y);
+      this.bgCanvas.style.display = "none";
+      return;
+    }
+    const { sw, sh, dx, dy } = this;
+    // art-pixel region covering the stage, with art (0, 0) at the effect canvas's top-left
+    const u0 = Math.floor(-dx / k), v0 = Math.floor(-dy / k);
+    const rw = Math.ceil((sw - dx) / k) - u0, rh = Math.ceil((sh - dy) / k) - v0;
+    const reg = backdrop(kind, rw, rh, y - v0);
+    // the effect canvas's slice of the same backdrop
+    const buf = new Uint32Array(W * H);
+    for (let row = 0; row < H; row++) {
+      const src = (row - v0) * rw - u0;
+      buf.set(reg.subarray(src, src + W), row * W);
+    }
+    this.bgBuf = buf;
+    // the full-stage layer, k device pixels per art pixel
+    const bw = Math.max(1, Math.round(sw)), bh = Math.max(1, Math.round(sh));
+    if (this.bgCanvas.width !== bw) this.bgCanvas.width = bw;
+    if (this.bgCanvas.height !== bh) this.bgCanvas.height = bh;
+    this.bgCanvas.style.display = "";
+    const tmp = this.bgTemp;
+    if (tmp.width !== rw) tmp.width = rw;
+    if (tmp.height !== rh) tmp.height = rh;
+    const img = this.bgTempCtx.createImageData(rw, rh), data = img.data;
+    for (let i = 0, j = 0; i < rw * rh; i++, j += 4) {
+      const c = reg[i];
+      data[j] = c & 255; data[j + 1] = (c >>> 8) & 255; data[j + 2] = (c >>> 16) & 255; data[j + 3] = 255;
+    }
+    this.bgTempCtx.putImageData(img, 0, 0);
+    const ctx = this.bgCtx;
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, bw, bh);
+    ctx.drawImage(tmp, dx + u0 * k, dy + v0 * k, rw * k, rh * k);
   }
   // an effect with an act plays it, unless the character is switched off
   get acted() {
@@ -482,6 +540,7 @@ function openDetail(fx) {
   $("#d-play").textContent = "pause";
   $("#d-sheet").replaceChildren();
   code(fx);
+  againstPlayer?.dispose();
   againstPlayer = null;
   $("#detail").classList.remove("comparing");
   $("#d-compare-head").hidden = true;
@@ -572,7 +631,12 @@ function sheet() {
 function wireDetail() {
   const d = $("#detail");
   $("#d-close").addEventListener("click", () => d.close());
-  d.addEventListener("close", () => (detail = null));
+  d.addEventListener("close", () => {
+    againstPlayer?.dispose();
+    againstPlayer = null;
+    detail?.dispose();
+    detail = null;
+  });
   d.addEventListener("click", (e) => e.target === d && d.close());
   $("#d-play").addEventListener("click", (e) => {
     const on = !detail.playing;
