@@ -1,4 +1,4 @@
-import { hex } from "../../core/index.js";
+import { hex, lerp } from "../../core/index.js";
 import { STAND_POSE, TURN } from "./_poses.js";
 
 // A sprint-style run cycle: the faster gait of the movement set, on the same 80x56 canvas and pivot as movement/walk.
@@ -57,24 +57,29 @@ export const meta = {
 const DEG = Math.PI / 180;
 const SOLE = -4; // the rig's own standing foot height, so the leg keeps its length instead of folding up
 
-// The torso is held forward through the whole stride: lean 4.4 is about 19 degrees, and the head is carried a little
-// up (hy -0.5) so he looks ahead instead of at the floor. It is not a plank: the chest twists against the hips, the
-// hips shift over the planted foot while the shoulders counter-sway to stay over the feet, the shoulder line rolls
-// slightly toward the stance side, and the forward lean breathes a little behind the vertical bob.
-const LEAN = 4.4;
-const LEAN_SWING = 0.6; // how much the forward lean deepens at compression and lifts in flight
-const LEAN_LAG = 0.6; // radians the lean breathes behind the bob (about three-quarters of a frame)
+// The torso stays tall and quiet over the legs, the way the reference runner carries himself: a steady forward lean
+// of about 10-13 degrees through the whole stride, with only a subtle change from stance to flight. The chest turns
+// against the hips just enough to keep the shoulders alive, without rocking the whole upper body back and forth.
+// The head counter-tilts so the gaze stays level.
+const LEAN = 2.7; // reference lean in rig units (about 12 degrees), used to counter-tilt the head
+const LEAN_KEYS = [
+  [0, 2.4], // contact: ~10 degrees
+  [0.125, 2.2], // compression: ~10 degrees, tall over the support leg
+  [0.375, 2.8], // toe-off: ~12 degrees
+  [0.5, 3.0], // early flight: ~13 degrees
+  [0.625, 2.9], // flight peak: ~13 degrees
+  [0.8, 2.6], // late flight: ~11 degrees
+];
 const HEAD = -0.5;
-const SWAY = 0.55; // px the hips shift over the planted foot, and back over the other
-const SHOULDER_SWAY = 0.65; // px the shoulders counter-sway relative to the hips, keeping them over the feet
+const SWAY = 0.15; // px the hips shift over the planted foot, and back over the other
+const SHOULDER_SWAY = 0.35; // px the shoulders counter-sway relative to the hips, keeping them over the feet
 const SWAY_LAG = 0.22; // radians of lag in the shoulder sway and roll (about half a frame)
-const TWIST = 11 * DEG; // chest turn against the legs, either side of the rig's own facing
-const HIP_TWIST = 6 * DEG; // hips turn with the legs, opposite the chest
+const TWIST = 6 * DEG; // chest turn against the legs, either side of the rig's own facing
+const HIP_TWIST = 3.5 * DEG; // hips turn with the legs, opposite the chest
 const CHEST_LAG = 0.35; // radians the chest twist trails the hips (about nine-tenths of a frame)
-const ROLL = 0.07; // radians the shoulder line rolls toward the stance side (4 degrees, enough to read at pixel size)
-const HEAD_ROLL = 0.24; // how much the head counter-rolls to stay level
-const NECK = 0.45; // px the neck lifts over the compressed stance and sinks in flight, steadying the head over the bob
-const ARM_LAG = 1 / FRAMES; // one 60 fps frame of follow-through: the arms trail the legs instead of snapping with them
+const ROLL = 0.03; // radians the shoulder line rolls toward the stance side
+const HEAD_ROLL = 0.16; // how much the head counter-rolls to stay level
+const NECK = 0.35; // px the neck lifts over the compressed stance and sinks in flight, steadying the head over the bob
 const BOOT_ALIGN = 0.8; // how much of the body's three-quarter turn the boots cancel to point down the lane
 
 // Forefoot landing, heel dropping through the load, then rolling onto the toe for the drive. A sprint lands on the
@@ -82,6 +87,21 @@ const BOOT_ALIGN = 0.8; // how much of the body's three-quarter turn the boots c
 // is smooth through the 6 stance frames and meets the swing's 36 degree toe-off exactly.
 const TOUCHDOWN_TOE = 20;
 const smooth = (u) => u * u * (3 - 2 * u);
+// Smooth periodic cubic through keys [[u, value], ...] in [0, 1): C1 continuous and seamless across the loop.
+function periodicCurve(u, keys) {
+  const n = keys.length, xs = keys.map((k) => k[0]), ys = keys.map((k) => k[1]);
+  u = ((u % 1) + 1) % 1;
+  let i = n - 1;
+  for (let j = 0; j < n; j++) if (u < xs[j]) { i = (j - 1 + n) % n; break; }
+  const x0 = xs[i], x1 = i + 1 < n ? xs[i + 1] : xs[0] + 1, h = x1 - x0, t = (u - x0) / h;
+  const y0 = ys[i], y1 = ys[(i + 1) % n];
+  const slope = (j) => {
+    const jj = (j + n) % n, xp = jj > 0 ? xs[jj - 1] : xs[n - 1] - 1, xn = jj + 1 < n ? xs[jj + 1] : xs[0] + 1;
+    return ((jj + 1 < n ? ys[jj + 1] : ys[0]) - (jj > 0 ? ys[jj - 1] : ys[n - 1])) / (xn - xp);
+  };
+  const m0 = slope(i), m1 = slope(i + 1), t2 = t * t, t3 = t2 * t;
+  return (2 * t3 - 3 * t2 + 1) * y0 + (t3 - 2 * t2 + t) * h * m0 + (-2 * t3 + 3 * t2) * y1 + (t3 - t2) * h * m1;
+}
 function stanceToe(k) {
   if (k < 1 / 3) return 20 - 12 * smooth(k * 3); // forefoot touches, heel lowers as the weight comes onto it
   return 8 + 28 * smooth((k - 1 / 3) * 1.5); // heel lifts and rolls onto the toe for push-off
@@ -95,18 +115,18 @@ function stanceToe(k) {
 // stay as the even frames and the odd frames are Catmull-Rom in-betweens.
 const SWING_KEYS = [
   [-10.0, 2.6, 36], // toe-off: the leg is still long behind the hip, boot just off the floor
-  [-10.5, 3.6, 42], // residual: hip extension finishes as the leg starts to fold
-  [-8.5, 7.5, 44], // heel recovery: the knee folds and the boot snaps up
-  [-5.0, 11.5, 40], // heel near the butt, thigh still under the hip
-  [-2.5, 11.5, 32], // heel kick peaks as the thigh starts driving through
+  [-10.2, 3.2, 42], // residual: hip extension finishes while the leg stays long
+  [-10.0, 3.8, 44], // flight: the trailing leg stays extended behind the hip, heel just starting to lift
+  [-6.8, 9.0, 40], // heel recovery: the knee folds and the boot snaps up
+  [-3.2, 11.5, 32], // heel kick peaks as the thigh starts driving through
   [3.5, 7.0, 22], // passing: the knee comes forward and the shin begins to open
-  [5.5, 5.5, 12], // knee drive: the shin unfolds under the rising thigh
-  [8.0, 5.5, 4], // peak knee lift: knee high, shin hanging open under it
-  [8.0, 5.0, 6], // switch: the thigh starts down as the foot stays ahead
-  [7.8, 4.5, 12], // pawing back: the foot retracts toward the landing spot
-  [7.25, 3.5, 18], // foot descends under the body
-  [6.5, 2.25, 21], // almost down
-  [6.0, 1.2, 22], // last airborne 30 fps pose before touchdown
+  [5.0, 6.2, 12], // knee drive: thigh rises while the shin stays folded
+  [5.6, 6.6, 4], // peak knee lift: knee high, heel tucked under the thigh
+  [4.7, 5.6, 8], // toe-off front leg: foot tucked back under the raised thigh
+  [5.2, 5.2, 12], // shin begins to unfold as the thigh starts down
+  [6.2, 4.2, 17], // flight: foot opens forward under the descending thigh
+  [6.4, 2.8, 20], // foot reaches forward for the landing
+  [6.1, 1.4, 21], // last airborne 30 fps pose before touchdown
   [FRONT, 0, TOUCHDOWN_TOE], // touchdown: the next stance begins
 ];
 function catmull(p0, p1, p2, p3, t) {
@@ -139,42 +159,53 @@ function foot(u) {
   return { x: row[0], y: SOLE - row[1], toe: row[2] };
 }
 
-// The arms pump opposite the legs and opposite each other, with both elbows staying bent through the whole swing:
-// the near hand is back by the hip at the near foot's touchdown (u = 0), drives forward through the pass, and is full
-// forward at chest height when the near foot is behind at toe-off; the far arm does the same half a stride later. The
-// hands ride an oval path so the driving hand goes forward and up while the returning one passes lower by the hip;
-// neither arm reaches straight back or folds shut in front of the chest.
+// The arms pump in strict opposition to the legs on a smooth periodic curve: no holds or snaps, the hands move
+// through every frame. Each arm drives forward into toe-off, keeps moving through the flight, then returns through
+// the other stance. The forward hand rides compact and high near chest height; the rear hand passes behind the hip.
+// Both elbows stay bent around 75-100 degrees.
+const ARM_KEYS = [
+  [0, -0.8], // near contact: near arm back, far arm forward
+  [0.0625, -0.5], // near compression: starting to drive forward
+  [STANCE, 0.8], // near toe-off: near arm forward, far arm back
+  [0.3125, 1.0], // flight (near): forward peak
+  [0.5, 0.55], // far contact: still forward, returning
+  [0.5625, 0.15], // far compression: passing back
+  [0.6875, -0.65], // far toe-off: near arm back, far arm forward
+  [0.8125, -0.98], // flight (far): back peak
+];
+const armSwing = (u) => periodicCurve(u, ARM_KEYS);
 function arms(u) {
-  const phase = (u - ARM_LAG) * Math.PI * 2;
-  const swing = -Math.cos(phase); // -1 when the near foot lands (near hand back), +1 when the far foot lands
-  const lag = Math.sin(phase); // +1 as the near hand drives forward, -1 as it draws back: gives each hand an oval path
+  const s = armSwing(u), f = -s; // near arm swing, far arm opposite
+  const mid = (a) => (a + 1) * 0.5;
+  const arc = 1 - s * s; // passing hands dip a little instead of sliding on a straight chord
   return {
-    // Targets tuned so both elbows stay in a compact sprint pump, about 65-105 degrees through the whole stride.
-    near: { x: 2.2 + 7.5 * swing + 1.2 * lag, y: -20 - 2.3 * swing - 1.0 * lag, z: 4.5 - 0.35 * swing },
-    far: { x: 7.3 - 7.0 * swing - 1.2 * lag, y: -18.6 + 1.8 * swing + 0.7 * lag, z: -4.5 + 0.35 * swing },
+    // Near arm: back behind the hip -> compact high forward drive at chest height.
+    near: { x: lerp(-3.0, 9.5, mid(s)), y: lerp(-20.5, -24.5, mid(s)) + arc * 0.7, z: 4.5 - 0.25 * s },
+    // Far arm: behind the hip -> forward drive, a touch lower and wider in the three-quarter view.
+    far: { x: lerp(-1.0, 13.5, mid(f)), y: lerp(-21.0, -21.0, mid(f)) + arc * 0.6, z: -4.5 + 0.25 * f },
   };
 }
 
-// The body rises through flight and gives at mid-stance: lowest just after touchdown (v = 0.125), highest half-way
-// through the flight phase (v = 0.625). One rise and fall per step, two per stride. The forward lean breathes with
-// it, a touch deeper through the compressed stance and taller in the air, trailing the bob by about a frame.
-const BOB_MID = 1.5;
-const BOB_AMP = 1.1;
+// The body rises through flight and gives at mid-stance: lowest at compression (v = 0.125), highest at flight peak
+// (v = 0.625). The stance is taller than a squat: the hips stay close to standing height through contact and
+// compression, so the support leg bends without folding under him, while the torso lean follows its own curve.
+const BOB_MID = 0.8;
+const BOB_AMP = 0.5;
 function bodyAt(u) {
   const phase = u * Math.PI * 2;
   const v = (u * 2) % 1; // step phase, 0 at touchdown
   const wave = Math.cos((v - 0.125) * Math.PI * 2);
-  const leanWave = Math.cos((v - 0.125) * Math.PI * 2 - LEAN_LAG);
   const side = Math.sin(phase - SWAY_LAG);
+  const lean = periodicCurve(v, LEAN_KEYS);
   return {
     crouch: BOB_MID + BOB_AMP * wave,
-    lean: LEAN + LEAN_SWING * leanWave,
+    lean,
     hipX: -Math.sin(phase) * SWAY,
     sway: side * SHOULDER_SWAY,
     roll: side * ROLL,
     hipTurn: TURN + Math.sin(phase) * HIP_TWIST,
     turn: TURN - Math.sin(phase - CHEST_LAG) * TWIST,
-    hy: HEAD + 0.16 * Math.sin(phase - 0.45),
+    hy: HEAD + 0.16 * Math.sin(phase - 0.45) - (lean - LEAN) * 0.05,
     hx: -HEAD_ROLL * Math.sin(phase - SWAY_LAG - 0.3),
     neck: NECK * wave,
     x: 0,
