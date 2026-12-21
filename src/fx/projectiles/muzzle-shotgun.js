@@ -18,6 +18,7 @@ export const meta = {
     smoke: ["#221e2a", "#36313f", "#4e4858", "#6a6474", "#888192", "#a8a1b1", "#c8c1cf"],
     shell: ["#4a0f14", "#9a1e22", "#d8423a", "#8c5c1c", "#e9b54a"],
     height: 26,
+    eject: true,
     seed: 5,
   },
 };
@@ -59,6 +60,7 @@ export function create(o) {
   for (let i = 0; i < 6; i++) smoke.add({ x: 2, y: MY, vx: R.range(15, 50), vy: -R.range(10, 25), r0: 1.5, r1: R.range(4, 6), life: R.range(1.8, 2.4), a: 0.5, b: 1, drag: 2, rise: 10, curl: -R.range(1.5, 3), warm: 0.6, delay: 0.08 + i * 0.05 });
   // the pump throws the spent shell a beat later
   const shell = { t0: 0.42, vx: -R.range(30, 55), vy: -R.range(110, 150), va: R.sign() * R.range(16, 24), a0: R.range(0, 6.28) };
+  const showShell = o.eject !== false;
   let t = 0;
   return {
     update(dt) {
@@ -72,7 +74,7 @@ export function create(o) {
       cloud(p, list, SM, [SM[0], mix(F[1], SM[1], 0.5), mix(F[2], SM[2], 0.4), F[3], F[4], F[5], F[7]], { dens: 1.4, max: 0.86, lit: 1.4 });
 
       // the shell: red hull, brass head, tumbling up and back, bouncing, lying a moment
-      if (t > shell.t0 && t < meta.duration - 0.05) {
+      if (showShell && t > shell.t0 && t < meta.duration - 0.05) {
         const k = casing(-9, MY, shell.vx, shell.vy, shell.va, t - shell.t0, 850, -1, 0.35, shell.a0), ca = Math.cos(k.a), sa = Math.sin(k.a), fade = clamp((meta.duration - 0.05 - t) / 0.3);
         for (let d = -1.5; d <= 1.5; d += 0.5) p.dot(k.x + ca * d, k.y + sa * d - 0.5, d > 0.8 ? (d > 1.2 ? SH[4] : SH[3]) : d > -0.6 ? SH[2] : SH[1], fade);
         for (let d = -1; d <= 1; d += 0.5) p.dot(k.x + ca * d - sa, k.y + sa * d + ca - 0.5, d > 0.6 ? SH[3] : SH[0], fade);

@@ -139,7 +139,7 @@ async function checkOne(id) {
     if (!Array.isArray(meta.tags) || !meta.tags.length) errors.push(note("meta-tags", "meta.tags missing"));
     if (!Array.isArray(meta.size) || meta.size.some((v) => !Number.isInteger(v) || v < 8 || v > 480)) errors.push(note("meta-size", "meta.size must be [w, h], whole pixels 8..480"));
     if (!Array.isArray(meta.origin) || meta.origin.length !== 2) errors.push(note("meta-origin", "meta.origin must be [x, y]"));
-    if (!(meta.duration > 0 && meta.duration <= 12)) errors.push(note("meta-duration", "meta.duration must be 0..12 s"));
+    if (!meta.static && !(meta.duration > 0 && meta.duration <= 12)) errors.push(note("meta-duration", "meta.duration must be 0..12 s"));
     if (!BACKDROPS.includes(meta.bg)) errors.push(note("meta-bg", `meta.bg must be one of ${BACKDROPS.join(", ")}`));
     const taken = Object.keys(meta.options ?? {}).filter((k) => ["x", "y", "flip", "angle", "light"].includes(k));
     if (taken.length) errors.push(note("option-reserved", `option ${taken.join(", ")} is reserved for placement and glow: rename it`, { options: taken }));
@@ -155,7 +155,8 @@ async function checkOne(id) {
     };
     const opts = { ...(meta.options ?? {}), seed: meta.options?.seed ?? 1 };
     if (meta.actor) opts.actor = stockActor(meta.actor === 2 ? 2 : 1);
-    const n = Math.max(2, Math.round(meta.duration * meta.fps));
+    const still = !!meta.static;
+    const n = still ? 1 : Math.max(2, Math.round(meta.duration * meta.fps));
     // `maxPx` is the default seed's busiest frame: it is what "draws nothing" is about. Spill is looked for
     // over every seed, because they throw particles further; the two are kept apart so neither hides the other.
     let maxPx = 0, spill = 0, spillSeed = opts.seed, spillLight = 0, ms = [], bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
@@ -174,8 +175,8 @@ async function checkOne(id) {
       return +list[list.length >> 1].toFixed(2);
     };
     if (!mod.create) {
-      for (let i = 0; i <= n; i++) {
-        const t = meta.loop ? ((i % n) / n) * meta.duration : (i / n) * meta.duration;
+      for (let i = 0; i <= (still ? 0 : n); i++) {
+        const t = still ? 0 : meta.loop ? ((i % n) / n) * meta.duration : (i / n) * meta.duration;
         const t0 = performance.now();
         drawAt(fx, t, frame, opts);
         ms.push(performance.now() - t0);
@@ -185,7 +186,7 @@ async function checkOne(id) {
         spillLight = Math.max(spillLight, count(frame.light, (c, j) => (c & 255) + ((c >>> 8) & 255) + ((c >>> 16) & 255) > 90 && !inside(j)));
       }
       // other seeds can throw particles further: look for spills with a few more
-      for (const seed of SEEDS) {
+      if (!still) for (const seed of SEEDS) {
         const o2 = { ...opts, seed };
         for (let i = 0; i <= n; i += 2) {
           drawAt(fx, meta.loop ? ((i % n) / n) * meta.duration : (i / n) * meta.duration, frame, o2);
@@ -199,11 +200,11 @@ async function checkOne(id) {
       if (spill > 0) notes.push(note("outside-canvas", `${spill} px drawn outside the ${W}x${H} canvas (drawing spans x ${bx0}..${bx1}, y ${by0}..${by1}): grow size or move origin`, { px: spill, span: [bx0, by0, bx1, by1], seed: spillSeed }));
       if (spillLight > 60) notes.push(note("glow-spill", `glow spills ${spillLight} px past the canvas`, { px: spillLight }));
       // one-shots end clean
-      const endsDirty = meta.loop ? 0 : (drawAt(fx, meta.duration, frame, opts), count(frame.color, (c, j) => c >>> 24 && inside(j)));
+      const endsDirty = still || meta.loop ? 0 : (drawAt(fx, meta.duration, frame, opts), count(frame.color, (c, j) => c >>> 24 && inside(j)));
       if (endsDirty > 0) notes.push(note("ends-dirty", `${endsDirty} px still drawn at t = duration: one-shots should end empty`, { px: endsDirty }));
       // loops have no seam: stepping from the last frame back to the first changes no more than a normal step
       let seam = null;
-      if (meta.loop) {
+      if (meta.loop && !still) {
         const shots = [];
         for (let i = 0; i < n; i++) {
           drawAt(fx, (i / n) * meta.duration, frame, opts);
@@ -224,13 +225,13 @@ async function checkOne(id) {
       };
       try {
         const short = resolveOptions(meta, { palette: ["#141024", "#5a3c8c", "#c8a0f0", "#ffffff"] });
-        for (let i = 0; i <= 8; i++) drawAt(fx, (i / 8) * meta.duration * (meta.loop ? 0.999 : 1), frame, short);
+        for (let i = 0; i <= (still ? 0 : 8); i++) drawAt(fx, still ? 0 : (i / 8) * meta.duration * (meta.loop ? 0.999 : 1), frame, short);
       } finally {
         Painter.prototype.put = put;
       }
       if (holes) errors.push(note("palette-holes", `${holes} pixels drawn with an undefined color when given a 4-step palette: use fit(o.palette, n)`, { px: holes }));
       // deterministic: the same t twice gives the same frame
-      const tt = meta.duration * 0.37;
+      const tt = still ? 0 : meta.duration * 0.37;
       drawAt(fx, tt, frame, opts);
       const once = frame.color.slice();
       drawAt(fx, tt, frame, opts);
@@ -238,8 +239,8 @@ async function checkOne(id) {
       const med = perf(ms);
       if (med > 4) notes.push(note("slow", `slow: ${med.toFixed(1)} ms a frame`, { ms: med }));
       if (errors.length) return done(pixels());
-      const left = meta.loop ? 0 : endsDirty;
-      return done({ ...pixels(), perfMs: med, ...(meta.loop ? { loopSeam: seam } : {}), ...(left ? { endsDirtyPx: left } : {}), frames: n, fps: meta.fps, duration: meta.duration });
+      const left = still || meta.loop ? 0 : endsDirty;
+      return done({ ...pixels(), perfMs: med, ...(still ? { static: true } : meta.loop ? { loopSeam: seam } : {}), ...(left ? { endsDirtyPx: left } : {}), frames: still ? 1 : n, fps: meta.fps, duration: meta.duration });
     } else {
       // a simulation: step it in order, as a game would, and check every frame
       const run = (seed) => {

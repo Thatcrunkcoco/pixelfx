@@ -1,6 +1,6 @@
 # Catalog
 
-292 effects in 23 categories. Every one is a file in
+294 effects in 24 categories. Every one is a file in
 `src/fx/<category>/<name>.js`; render any of them with `node tools/render.mjs <id> --gif`.
 
 ## moves
@@ -386,6 +386,15 @@ coins, gems, chests, potions.
 | Potion | `pickups/potion` | loop 2.4s | 56×72 | A round glass flask of glowing brew rocks in the air: the brew sloshes behind the rock, bubbles rise and pop, light glows through the glass, wisps curl off the cork. |
 | Power star | `pickups/power-star` | loop 1.6s | 88×84 | A fat bevelled star rocks side to side and swells on each beat, rays of light turning slowly behind it, sparks spinning off its points. |
 | XP orb | `pickups/xp-orb` | loop 1.8s | 72×56 | A small glowing orb races a figure-eight, a comet tail tapering behind it along its path, flecks shed from the tail winking out, its light following it over the floor. |
+
+## weapons
+
+standalone weapon models and their firing animations.
+
+| effect | id | | size | what it does |
+|---|---|---|---|---|
+| Shotgun | `weapons/shotgun` | sprite | 64×24 | A pump-action 12-gauge: walnut stock and ribbed fore-end, blued barrel and receiver, brass bead sight. A static weapon model facing right with grip and muzzle anchors. |
+| Shotgun fire | `weapons/shotgun-fire` | loop 3.4s | 224×112 | The pump shotgun fires and racks a shell: it recoils, the muzzle blooms with pellets and smoke, a spent hull tumbles out, the fore-end pumps, and the shot hits the wall. |
 
 ## transitions
 

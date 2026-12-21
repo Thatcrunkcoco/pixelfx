@@ -73,6 +73,31 @@ that loop come from `cycle`, motion from `fly`, noise from `loopNoise`/`tileFbm`
   `// ... adapted from Sprite Fusion's open-source <name> (https://www.spritefusion.com/pixel-art-vfx/<name>),`
   `// MIT License, Copyright (c) 2026 Hugo Duprez.`
 
+## Static sprites
+
+A model, prop or pickup that does not move sets `meta.static: true` and exports `draw(p, t, o)` like a pure effect, but
+`t` is ignored. The tools render exactly one frame, the gallery labels it `sprite` and hides the playback controls,
+and a sprite sheet has a single frame with `duration: 0`. No `duration`, `loop` or `fps` is needed.
+
+```js
+export const meta = {
+  name: "Shotgun",
+  desc: "A pump-action 12-gauge with walnut furniture and a blued receiver.",
+  tags: ["weapon", "gun", "prop", "sprite"],
+  static: true,
+  size: [64, 24],
+  origin: [22, 15], // the grip, where a hand or mount attaches
+  bg: "dark",
+  options: { wood: ["#1c0f08", "#5e331a", "#c08a50"], metal: ["#07090d", "#2a3445", "#b3c2d4"] },
+  anchors: { grip: [0, 0], muzzle: [38, -6] }, // local px from the origin, carried into the sheet JSON
+};
+```
+
+`meta.anchors` is optional: named points in local pixels relative to the origin (grip, muzzle, handle, etc.). They are
+written to a sprite sheet's `meta.pixelfx.anchors` so an engine can attach or aim the sprite without guessing. Draw the
+model facing right with (0, 0) at its natural attachment point; honor any color ramp options with `fit(o.ramp, n)` so
+recoloring works like every other asset.
+
 ## Acts
 
 An effect shows what the magic does. Its act shows what the character does. Without one, the best effect looks like a

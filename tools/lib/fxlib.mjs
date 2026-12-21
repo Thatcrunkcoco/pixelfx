@@ -58,13 +58,13 @@ export async function loadEffect(id, dir = FX_DIR) {
 export function renderFrames(fx, opts = {}) {
   const { meta } = fx, [W, H] = meta.size, [OX, OY] = meta.origin, m = opts.margin ?? 0;
   const w = W + m * 2, h = H + m * 2, fps = opts.fps ?? meta.fps;
-  const n = Math.max(1, Math.round(meta.duration * fps) + (meta.loop ? 0 : 1));
+  const n = meta.static ? 1 : Math.max(1, Math.round(meta.duration * fps) + (meta.loop ? 0 : 1));
   const shown = createFrame(w, h, -m, -m), bare = createFrame(w, h, -m, -m);
   const bgKind = opts.bg ?? meta.bg;
   const bg = bgKind === "none" ? null : backdrop(bgKind, w, h, OY + m);
   const inst = createFx(fx.mod, { x: OX, y: OY, ...(opts.seed !== undefined ? { seed: opts.seed } : {}), ...(opts.options ?? {}) });
   const actor = meta.actor && opts.actor !== false ? inst.options.actor ?? stockActor() : null;
-  const fade = m === 0 && !isScreen(meta);
+  const fade = m === 0 && !isScreen(meta) && !meta.static;
   const frames = [];
   for (let i = 0; i < n; i++) {
     if (i > 0) inst.update(1 / fps);
@@ -222,7 +222,8 @@ export function contactSheet(fx, r, { max = 16, width = 1600, title, zoom } = {}
   const rows = Math.ceil(idx.length / cols), head = 30;
   const img = canvas(pad + cols * (cw + pad), head + rows * (ch + label + pad) + pad);
   const m = fx.meta;
-  img.text(title ?? `${fx.id}  ${m.size[0]}x${m.size[1]}  ${m.duration}S  ${frames.length}F @${fps}  ${m.loop ? "LOOP" : "ONE-SHOT"}`, pad, 8, 3);
+  const info = m.static ? "SPRITE" : `${+m.duration.toFixed(2)}S  ${frames.length}F @${fps}  ${m.loop ? "LOOP" : "ONE-SHOT"}`;
+  img.text(title ?? `${fx.id}  ${m.size[0]}x${m.size[1]}  ${info}`, pad, 8, 3);
   idx.forEach((fi, j) => {
     const x = pad + (j % cols) * (cw + pad), y = head + Math.floor(j / cols) * (ch + label + pad);
     img.text(`${fi}  ${frames[fi].t.toFixed(2)}`, x, y, 2, [140, 134, 160]);
@@ -237,20 +238,20 @@ export function spriteSheet(fx, r, name) {
   const cols = Math.min(n, Math.max(1, Math.ceil(Math.sqrt((n * h) / w)))), rows = Math.ceil(n / cols);
   const img = canvas(cols * w, rows * h, [0, 0, 0, 0]);
   const json = { frames: [], meta: {} };
+  const m = fx.meta;
   frames.forEach((f, i) => {
     const x = (i % cols) * w, y = Math.floor(i / cols) * h;
     img.paste(f.clear, w, h, x, y);
     json.frames.push({
       filename: `${name} ${i}`, frame: { x, y, w, h }, rotated: false, trimmed: false,
-      spriteSourceSize: { x: 0, y: 0, w, h }, sourceSize: { w, h }, duration: Math.round(1000 / fps),
+      spriteSourceSize: { x: 0, y: 0, w, h }, sourceSize: { w, h }, duration: m.static ? 0 : Math.round(1000 / fps),
     });
   });
-  const m = fx.meta;
   json.meta = {
     app: "https://github.com/patch-gg/pixelfx", version: "1", image: `${name}.png`, format: "RGBA8888",
     size: { w: cols * w, h: rows * h }, scale: "1",
     frameTags: [{ name: name, from: 0, to: n - 1, direction: "forward" }],
-    pixelfx: { id: fx.id, name: m.name, fps, loop: m.loop, frames: n, frameSize: [w, h], pivot: m.origin, columns: cols, ...(m.locomotion ? { locomotion: m.locomotion } : {}), ...(fx.mod.act ? { act: actTiming(fx.mod) } : {}) },
+    pixelfx: { id: fx.id, name: m.name, fps, loop: m.loop, frames: n, frameSize: [w, h], pivot: m.origin, columns: cols, ...(m.static ? { static: true } : {}), ...(m.anchors ? { anchors: m.anchors } : {}), ...(m.locomotion ? { locomotion: m.locomotion } : {}), ...(fx.mod.act ? { act: actTiming(fx.mod) } : {}) },
   };
   return { png: img.png(), json };
 }

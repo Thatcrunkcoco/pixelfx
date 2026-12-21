@@ -151,6 +151,10 @@ class Player {
   }
   tick(dt) {
     const m = this.fx.meta, step = 1 / m.fps;
+    if (m.static) {
+      if (this.dirty) this.render();
+      return;
+    }
     if (this.playing && !this.scrubbing) this.acc = Math.min(this.acc + dt * this.speed, 0.25);
     let moved = false;
     while (this.acc >= step) {
@@ -166,7 +170,7 @@ class Player {
   /** How many frames the effect is drawn in: the same count its sprite sheet has. */
   get frameCount() {
     const m = this.fx.meta;
-    return Math.max(1, Math.round(m.duration * m.fps) + (m.loop ? 0 : 1));
+    return m.static ? 1 : Math.max(1, Math.round(m.duration * m.fps) + (m.loop ? 0 : 1));
   }
   /**
    * Show the frame at index i and hold it there. Scrubbing replaces stepping one 1/fps at a time, because a
@@ -232,7 +236,7 @@ function build() {
     const b = fx.mod.act ? actBounds(fx.mod) : null, [fw, fh] = b ? [b.x1 - b.x0, b.y1 - b.y0] : fx.meta.size;
     const fig = el("figure", { className: isScreen(fx) ? "tile big screen" : fw > 200 || fh > 170 || (b && (fw > 130 || fx.mod.act.target || fx.mod.act.targets)) ? "tile big" : "tile", tabIndex: 0 }, [
       el("div", { className: "stage" }, cv),
-      el("figcaption", {}, [el("b", { textContent: fx.name }), el("small", { textContent: fx.meta.loop ? "loop" : `${+fx.meta.duration.toFixed(2)}s` })]),
+      el("figcaption", {}, [el("b", { textContent: fx.name }), el("small", { textContent: fx.meta.static ? "sprite" : fx.meta.loop ? "loop" : `${+fx.meta.duration.toFixed(2)}s` })]),
     ]);
     const t = { fx, fig, cv, player: null, visible: false, hover: false };
     fig.addEventListener("click", () => openDetail(fx));
@@ -522,10 +526,12 @@ function openDetail(fx) {
   $("#d-name").textContent = m.name;
   $("#d-id").textContent = fx.id;
   $("#d-desc").textContent = m.desc;
-  const frames = Math.round(m.duration * m.fps) + (m.loop ? 0 : 1);
+  const frames = m.static ? 1 : Math.round(m.duration * m.fps) + (m.loop ? 0 : 1);
   $("#d-facts").replaceChildren(
-    ...[["kind", m.loop ? "loop" : "one-shot"], ["length", `${+m.duration.toFixed(2)} s, ${frames} frames at ${m.fps} fps`], ...(fx.mod.act ? [["acted", actFacts(fx.mod)]] : []), ["canvas", `${m.size[0]} × ${m.size[1]} px`], ["tags", m.tags.join(", ")]].flatMap(([k, v]) => [el("dt", { textContent: k }), el("dd", { textContent: v })]),
+    ...[["kind", m.static ? "sprite" : m.loop ? "loop" : "one-shot"], ...(m.static ? [] : [["length", `${+m.duration.toFixed(2)} s, ${frames} frames at ${m.fps} fps`]]), ...(fx.mod.act ? [["acted", actFacts(fx.mod)]] : []), ["canvas", `${m.size[0]} × ${m.size[1]} px`], ...(m.anchors ? [["anchors", Object.entries(m.anchors).map(([k, v]) => `${k} ${v[0]},${v[1]}`).join(" · ")]] : []), ["tags", m.tags.join(", ")]].flatMap(([k, v]) => [el("dt", { textContent: k }), el("dd", { textContent: v })]),
   );
+  $("#d-play").closest(".row").hidden = !!m.static;
+  $("#d-scrub").closest(".row").hidden = !!m.static;
   // controls
   $("#d-bg").replaceChildren(...BACKDROPS.concat("none").map((b) => btn(b, () => panes().forEach((p) => p.setBg(b)), b === m.bg, "bg")));
   $("#d-speed").replaceChildren(...[0.25, 0.5, 1].map((s) => btn(`${s}×`, () => panes().forEach((p) => (p.speed = s)), s === 1, "speed")));
@@ -610,7 +616,7 @@ function sheet() {
     drawFrame = (frame) => inst.draw(frame, { body: detail.actor, target: true });
   } else {
     [w, h] = m.size;
-    n = Math.max(1, Math.round(m.duration * fps) + (m.loop ? 0 : 1));
+    n = m.static ? 1 : Math.max(1, Math.round(m.duration * fps) + (m.loop ? 0 : 1));
     inst = createFx(fx.mod, { x: m.origin[0], y: m.origin[1], ...detail.opts, flip: detail.flip });
     drawFrame = (frame) => inst.draw(frame);
   }
@@ -626,7 +632,8 @@ function sheet() {
   const k = Math.max(1, Math.min(4, Math.floor(1100 / (cols * w))));
   const pic = el("img", { src: cv.toDataURL("image/png"), alt: `${m.name} sprite sheet`, width: cols * w * k, height: rows * h * k });
   const cmd = acted ? `node tools/act.mjs ${fx.id} --sheet` : `node tools/render.mjs ${fx.id} --sheet`;
-  $("#d-sheet").replaceChildren(pic, el("p", { textContent: `${n} frames of ${w} × ${h} px, ${cols} across, ${fps} fps, ${m.loop ? "loops" : "plays once"}. Save the image, or run: ${cmd}` }));
+  const note = m.static ? `${w} × ${h} px static sprite.` : `${n} frames of ${w} × ${h} px, ${cols} across, ${fps} fps, ${m.loop ? "loops" : "plays once"}.`;
+  $("#d-sheet").replaceChildren(pic, el("p", { textContent: `${note} Save the image, or run: ${cmd}` }));
 }
 function wireDetail() {
   const d = $("#detail");
