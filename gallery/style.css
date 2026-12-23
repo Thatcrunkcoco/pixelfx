@@ -117,7 +117,11 @@ main { max-width: 1240px; margin: 0 auto; }
 .grid .tile[hidden] { display: none; }
 /* big effects (explosions, weather, full-screen transitions) get four cells, so their 1 px lines survive */
 .tile.big { grid-column: span 2; grid-row: span 2; }
+/* a wide acted effect gets a banner tile so its tighter camera view can scale up instead of shrinking into a square */
+.tile.wide { grid-column: span 4; }
+.tile.wide .stage { aspect-ratio: 4 / 1; }
 .tile.screen .stage, .sheet .big.screen { aspect-ratio: 16 / 9; }
+.detail.wide .sheet { max-width: 1400px; }
 .tile .stage { position: relative; background: var(--stage); aspect-ratio: 6 / 5; overflow: hidden; border: 1px solid transparent; display: grid; place-items: center; }
 .tile:hover .stage, .tile:focus-visible .stage { border-color: var(--quiet); }
 .tile canvas, .detail canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
@@ -165,6 +169,8 @@ main { max-width: 1240px; margin: 0 auto; }
 .detail:not(.comparing) .sheet .compare-col { grid-template-columns: minmax(0, 1fr); }
 /* a single pane is centred at exactly the width a compared pair gives it: half the row, minus half the gap */
 .detail:not(.comparing) .sheet .compare-col > div:first-child { width: calc(50% - 5px); justify-self: center; }
+/* a wide acted effect takes the whole sheet when viewed alone, so its tighter camera view scales up to 4× */
+.detail.wide:not(.comparing) .sheet .compare-col > div:first-child { width: 100%; }
 @media (max-width: 860px) {
   .sheet .compare-col { grid-template-columns: 1fr; }
 }
@@ -250,6 +256,9 @@ pre {
   .chips { flex-wrap: nowrap; flex: 1 1 100%; overflow-x: auto; scrollbar-width: none; }
   #q { width: 100%; max-width: none; }
 }
+@media (max-width: 900px) {
+  .tile.wide { grid-column: 1 / -1; }
+}
 @media (max-width: 330px) {
-  .tile.big { grid-column: auto; grid-row: auto; }
+  .tile.big, .tile.wide { grid-column: auto; grid-row: auto; }
 }

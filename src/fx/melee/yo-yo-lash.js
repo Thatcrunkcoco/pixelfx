@@ -7,13 +7,15 @@ export const meta = {
   name: "Yo-yo lash",
   desc: "A toy yo-yo is flung out like a rope dart, bonks a dummy with a comic pop, rebounds and is yanked back to hand.",
   tags: ["melee", "yoyo", "yo-yo", "rope", "dart", "toy", "comic", "combat", "directional", "one-shot"],
-  size: [192, 96],
-  origin: [32, 86],
+  size: [308, 64],
+  origin: [20, 56],
   duration: 1.5,
   loop: false,
   fps: 30,
   bg: "ground",
   actor: 2,
+  // The gallery frames this tighter view so the long lash still reads large on screen.
+  camera: { x0: -30, y0: -56, x1: 290, y1: 8 },
   options: {
     palette: ["#3a1620", "#8a2030", "#d83a3a", "#ff6a4a", "#ffb04a", "#ffe07a", "#fff8e0"],
     yoyo: ["#3a1620", "#a01f2e", "#e83b3b", "#ff7a5c", "#ffd0a0", "#fff3d6", "#ffffff"],
@@ -27,7 +29,8 @@ const REL = 11 * F; // the yo-yo leaves the hand
 const HIT = 17 * F; // it reaches the dummy
 const TUG = 21 * F; // the hold ends and the reel starts
 const CATCH = 31 * F; // back in the hand
-const TX = 96, TY = -26; // where the dummy is struck
+const YOYO_R = 4.5; // toy disk radius
+const TX = 256, TY = -26; // where the dummy is struck; the string reaches across most of the frame
 
 // The throw is one continuous beat: settle, coil away from the target, snap through, reach, jolt on impact,
 // lean back against the string, yank it in, catch with an overshoot and return to guard.
@@ -90,7 +93,7 @@ function heldAt(t) {
   let bob = 0;
   if (t < REL) bob = Math.sin(clamp(t / COIL, 0, 1) * Math.PI) * 1.2;
   else if (t > CATCH) bob = -Math.sin(clamp((t - CATCH) / 0.18, 0, 1) * Math.PI) * 2;
-  return [hx + 1.5, hy + 4.5 + bob];
+  return [hx + 1.5, hy + 4 + bob];
 }
 
 const SPIN0 = 0.25 * Math.sin(REL * 4);
@@ -156,7 +159,7 @@ function drawString(p, a, b, sag, C) {
 // flattens it on impact, and the stripe turns with the spin so the throw reads as a spinning toy.
 function drawDisk(p, x, y, spin, Y, scale = 1, squash = 0) {
   if (scale <= 0.05) return;
-  const R = 8 * scale, sx = 1 + squash * 0.32, sy = 1 - squash * 0.28;
+  const R = YOYO_R * scale, sx = 1 + squash * 0.32, sy = 1 - squash * 0.28;
   const cx = Math.round(x), cy = Math.round(y), line = Math.max(1, Math.min(1.6, R * 0.22));
   const bandW = Math.max(0.7, R * 0.17), c = Math.cos(spin), s = Math.sin(spin);
   const reach = Math.ceil(R * Math.max(sx, sy) + 1);
@@ -171,7 +174,7 @@ function drawDisk(p, x, y, spin, Y, scale = 1, squash = 0) {
       if (ly > R * 0.28 && r > R - line - 2) col = cream ? Y[4] : Y[1];
       p.px(cx + px, cy + py, col);
     }
-  if (R > 5) {
+  if (R > 4) {
     p.px(cx - Math.round(R * 0.38), cy - Math.round(R * 0.38), Y[6]);
     p.px(cx - Math.round(R * 0.38) + 1, cy - Math.round(R * 0.38), Y[5]);
   }
@@ -191,14 +194,14 @@ export function draw(p, t, o) {
   // outbound speed lines: short dashes streaking back from the disk
   if (t > REL && t < HIT) {
     const u = clamp((t - REL) / (HIT - REL)), k = Math.sin(Math.PI * u);
-    for (const [off, len, c] of [[-6, 10, C[5]], [-2, 16, C[6]], [2, 13, C[5]], [6, 8, C[4]]]) {
-      const x0 = d.x - 10 - len * 0.35, x1 = x0 - len * k;
+    for (const [off, len, c] of [[-3, 6, C[5]], [-0.75, 10, C[6]], [0.75, 8, C[5]], [3, 5, C[4]]]) {
+      const x0 = d.x - 6 - len * 0.35, x1 = x0 - len * k;
       p.line(x0, d.y + off, x1, d.y + off, c, 0.55 + 0.4 * k);
     }
     // echo of the disk a frame and two back
     for (const lag of [F, F * 2]) {
       const g = diskAt(t - lag);
-      for (let a = 0; a < TAU; a += 0.9) p.dot(g.x + Math.cos(a) * 5, g.y + Math.sin(a) * 5, Y[2], 0.45 * k);
+      for (let a = 0; a < TAU; a += 0.9) p.dot(g.x + Math.cos(a) * (YOYO_R - 1.5), g.y + Math.sin(a) * (YOYO_R - 1.5), Y[2], 0.45 * k);
     }
   }
 
@@ -221,13 +224,13 @@ export function draw(p, t, o) {
   // return speed lines trail to the right as the disk is yanked back
   if (t > TUG && t < CATCH) {
     const u = clamp((t - TUG) / (CATCH - TUG)), k = Math.sin(Math.PI * u);
-    for (const [off, len, c] of [[-5, 9, C[4]], [-1, 15, C[5]], [4, 11, C[6]], [8, 7, C[4]]]) {
-      const x0 = d.x + 9 + len * 0.2, x1 = x0 + len * k;
+    for (const [off, len, c] of [[-3, 5, C[4]], [-1, 9, C[5]], [2, 7, C[6]], [4, 4, C[4]]]) {
+      const x0 = d.x + 5 + len * 0.2, x1 = x0 + len * k;
       p.line(x0, d.y + off, x1, d.y + off + k * 2, c, 0.5 + 0.4 * k);
     }
     for (const lag of [F, F * 2]) {
       const g = diskAt(t - lag);
-      for (let a = 0; a < TAU; a += 0.9) p.dot(g.x + Math.cos(a) * 5, g.y + Math.sin(a) * 5, Y[2], 0.4 * k);
+      for (let a = 0; a < TAU; a += 0.9) p.dot(g.x + Math.cos(a) * (YOYO_R - 1.5), g.y + Math.sin(a) * (YOYO_R - 1.5), Y[2], 0.4 * k);
     }
   }
 

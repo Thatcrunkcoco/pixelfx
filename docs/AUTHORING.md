@@ -135,6 +135,9 @@ export const act = {
 - **Hits** freeze everything for `stop` seconds and shake it by `amp` px for `shake` seconds; the target takes `push` (negative
   rocks it towards the caster), `straw`, `flash`, a `skin` (char, ice, shock, holy, shadow, red, poison; `null` clears it) and `shiver`.
   `at` picks one of several targets; `target: false` leaves them out of it. Line these up with the effect's own constants.
+- **`camera`** (optional, gallery only) is a tighter local-space view rect `{ x0, y0, x1, y1 }` for an act; the gallery frames
+  that instead of the full act bounds, and views wider than 3:1 get a wide banner tile. Use it when a long reach makes the
+  whole performance look small at 1×.
 - **Weapons** are `sword greatsword dagger spear hammer scythe claw bow pistol launcher handle`. `two: true` puts both hands on it.
 - **Hold it like you mean it.** An arm reaches about 15 px from its shoulder and bones don't stretch, so step the body (`x`) rather than ask too much,
   and keep a little bend in the elbow. On a swing the blade lags the hand: at mid-swing the arm has gone forward while the blade still points up, so the

@@ -12,6 +12,9 @@ const FX = Object.entries(effects).map(([id, mod]) => {
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // full-screen effects (transitions, weather, impact frames) fill a 16:9 stage edge to edge instead of floating in it
 const isScreen = (fx) => fx.meta.size[0] >= 320 && Math.abs(fx.meta.size[0] / fx.meta.size[1] - 16 / 9) < 0.05;
+// an optional opts-in camera rect in local pixels gives a wide acted effect a tighter, larger view
+const cameraOf = (fx) => (fx.mod.act && fx.meta.camera) || null;
+const isWide = (fx) => { const c = cameraOf(fx); return !!c && (c.x1 - c.x0) / (c.y1 - c.y0) > 3; };
 const $ = (s) => document.querySelector(s);
 function el(tag, props = {}, kids = []) {
   const e = Object.assign(document.createElement(tag), props);
@@ -42,15 +45,17 @@ class Player {
   layout(aspect, pad) {
     Object.assign(this, { aspect, pad });
     // an act needs room for the whole performance, not just the effect's canvas
-    const acted = this.acted, b = acted ? { ...actBounds(this.fx.mod) } : null;
+    const acted = this.acted, cam = acted ? cameraOf(this.fx) : null, b = acted && !cam ? { ...actBounds(this.fx.mod) } : null;
     // an act happens above the floor: don't spend the tile on bricks
     if (b) b.y1 = Math.min(b.y1, 22);
-    const [w, h] = acted ? [b.x1 - b.x0, b.y1 - b.y0] : this.fx.meta.size, [ox, oy] = acted ? [-b.x0, -b.y0] : this.fx.meta.origin;
-    this.W = Math.ceil(Math.max(w * (acted ? Math.min(pad, 1.1) : pad), h * (acted ? Math.min(pad, 1.1) : pad) * aspect));
+    const [w, h] = cam ? [cam.x1 - cam.x0, cam.y1 - cam.y0] : acted ? [b.x1 - b.x0, b.y1 - b.y0] : this.fx.meta.size;
+    const [ox, oy] = cam ? [-cam.x0, -cam.y0] : acted ? [-b.x0, -b.y0] : this.fx.meta.origin;
+    const stretch = cam ? 1 : acted ? Math.min(pad, 1.1) : pad;
+    this.W = Math.ceil(Math.max(w * stretch, h * stretch * aspect));
     this.H = Math.ceil(this.W / aspect);
     this.x = Math.floor((this.W - w) / 2) + ox;
     // an act stands near the bottom of its tile, with the room above it
-    this.y = acted ? Math.max(oy + 2, this.H - b.y1 - 2) : Math.floor((this.H - h) / 2) + oy;
+    this.y = acted ? Math.max(oy + 2, this.H - (cam ? cam.y1 : b.y1) - 2) : Math.floor((this.H - h) / 2) + oy;
     this.canvas.width = this.W;
     this.canvas.height = this.H;
     this.ro.disconnect();
@@ -78,7 +83,7 @@ class Player {
     }
     const k = Math.floor(Math.min(sw / this.W, sh / this.H));
     if (k >= 1) {
-      const w = this.W * k, h = this.H * k, dx = Math.floor((sw - w) / 2), dy = Math.floor((sh - h) / 2);
+      const w = this.W * k, h = this.H * k, dx = Math.floor((sw - w) / 2), dy = this.acted && cameraOf(this.fx) ? sh - h : Math.floor((sh - h) / 2);
       Object.assign(this.canvas.style, { position: "absolute", left: `${dx / dpr}px`, top: `${dy / dpr}px`, width: `${w / dpr}px`, height: `${h / dpr}px`, imageRendering: "pixelated" });
       Object.assign(this, { k, dx, dy, sw, sh });
     } else {
@@ -234,7 +239,7 @@ function build() {
   const makeTile = (fx, grid) => {
     const cv = el("canvas", { ariaLabel: fx.name });
     const b = fx.mod.act ? actBounds(fx.mod) : null, [fw, fh] = b ? [b.x1 - b.x0, b.y1 - b.y0] : fx.meta.size;
-    const fig = el("figure", { className: isScreen(fx) ? "tile big screen" : fw > 200 || fh > 170 || (b && (fw > 130 || fx.mod.act.target || fx.mod.act.targets)) ? "tile big" : "tile", tabIndex: 0 }, [
+    const fig = el("figure", { className: isScreen(fx) ? "tile big screen" : isWide(fx) ? "tile wide" : fw > 200 || fh > 170 || (b && (fw > 130 || fx.mod.act.target || fx.mod.act.targets)) ? "tile big" : "tile", tabIndex: 0 }, [
       el("div", { className: "stage" }, cv),
       el("figcaption", {}, [el("b", { textContent: fx.name }), el("small", { textContent: fx.meta.static ? "sprite" : fx.meta.loop ? "loop" : `${+fx.meta.duration.toFixed(2)}s` })]),
     ]);
@@ -520,6 +525,7 @@ function openAgainst(fx, screen) {
 function openDetail(fx) {
   const d = $("#detail");
   const big = $("#big"), screen = isScreen(fx);
+  d.classList.toggle("wide", isWide(fx));
   big.parentElement.classList.toggle("screen", screen);
   detail = screen ? new Player(big, fx, 16 / 9, 1) : new Player(big, fx, 16 / 10, 1.6);
   const m = fx.meta;
