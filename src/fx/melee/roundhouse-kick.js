@@ -1,13 +1,13 @@
-import { Particles, P, Rng, fit, hex, clamp, smooth, ease, TAU, WHITE, skeleton, DUMMY_PAL } from "../../core/index.js";
-import { swing, onSwing, smear, trace, glowAlong, stone } from "./_lib.js";
+import { Particles, P, PF, Rng, fit, hex, clamp, smooth, ease, rand, TAU, WHITE, skeleton, DUMMY_PAL } from "../../core/index.js";
+import { swing, onSwing, travel, smear, trace, glowAlong, stone } from "./_lib.js";
 import { STAND_POSE } from "../movement/_poses.js";
 import { perFramePoses } from "../movement/_anim.js";
 
 // Roundhouse kick: a fake 360 turn (back to us, arms wide, knee up) unwinds into a high rear-leg roundhouse with the
 // torso arched far back and the leg locked out on one straight line from hip to toe. The wind-up holds until frame 50;
-// the kick runs from 50 to the overshoot. A solid ink-outlined leg smear spans the five fastest frames, a jade crescent
-// and an ink-rimmed white slash ride the boot's path, and dust lifts off the pivot and landing feet.
-// One shot, 100 frames at 60 fps (1.67 s).
+// the kick runs from 50 to the overshoot. A solid ink-outlined leg smear spans the five fastest frames; the streak is
+// spin slash's full-turn ring ported to a diagonal plane for the kick (thick rimmed light-blue body, echo, white
+// closure flare, dotted trace, shavings), and dust lifts off the pivot and landing feet. One shot, 100 frames at 60 fps.
 
 const FPS = 60, FRAMES = 100, D = FRAMES / FPS, DEG = Math.PI / 180;
 const TURN = 36 * DEG, LOOK = TURN * 0.9;
@@ -15,8 +15,8 @@ const KNEE_N = 0.34, KNEE_B = -0.34;
 
 export const meta = {
   name: "Roundhouse kick",
-  desc: "A fake 360 turn unwinds into a high rear-leg roundhouse: back turned, arms wide, knee up, torso arched far back as the boot whips across at head height, then folds back to guard.",
-  tags: ["melee", "kick", "roundhouse", "spin", "fake-360", "kung-fu", "kickboxing", "heavy", "combat", "directional", "one-shot", "character"],
+  desc: "A fake 360 turn unwinds into a high rear-leg roundhouse: back turned, arms wide, knee up, then the boot whips across on a huge diagonal blue slash and folds back to guard.",
+  tags: ["melee", "kick", "roundhouse", "spin", "fake-360", "slash", "kung-fu", "kickboxing", "heavy", "combat", "directional", "one-shot", "character"],
   size: [96, 72],
   origin: [34, 62],
   duration: D,
@@ -25,7 +25,7 @@ export const meta = {
   bg: "ground",
   actor: 2,
   options: {
-    palette: ["#0b2426", "#0f3d3b", "#155c55", "#1f8a7c", "#3cc4ac", "#86ecd7", "#d2fff3", "#ffffff"],
+    palette: ["#0d2238", "#173d5e", "#245f8a", "#3a8fc0", "#67c3e8", "#9fe2fb", "#d4f4ff", "#ffffff"],
     dust: "#5a5268",
     seed: 1,
   },
@@ -64,38 +64,45 @@ const CHAMBER = {
   fbx: 6.5, fby: -16, bzz: 1.4, fbknee: 0.25, fbkneeUp: 1.05, fbyaw: -0.8, toeB: 35, fbroll: 0.5,
   fx: -3.5, fy: -29.5, fz: 5, bx: -6.5, by: -20.5, bz: -5,
 };
-// frame 50: the kick starts here, hips rolling over, far arm flung open, leg unfolding
+// frame 50: the kick starts here, hips rolling over, far arm flung open, leg unfolding low and out
 const LAUNCH = {
-  ...GUARD, x: 2.6, hipX: 2.6, crouch: 1, lean: -7, sway: -4, roll: 0.3, neck: 0.4, hy: 0.2, hx: -0.2,
-  hipTurn: 1.8, turn: 0.5, look: 0.07, toeF: 42, ffyaw: 0.2,
-  fbx: 11.5, fby: -26.5, bzz: 1.8, fbknee: 0.2, fbkneeUp: 1.15, fbyaw: 0.1, toeB: 38, fbroll: 0.8,
-  fx: -6.5, fy: -28.5, fz: 5, bx: 11, by: -23, bz: -4.5,
+  ...GUARD, x: 4.0, hipX: 3.8, crouch: 1, lean: -6, sway: -4, roll: 0.3, neck: 0.4, hy: 0.2, hx: -0.2,
+  hipTurn: 1.82, turn: 0.55, look: 0.07, toeF: 42, ffyaw: 0.2,
+  fbx: 12.0, fby: -21.5, bzz: 1.6, fbknee: 0.2, fbkneeUp: 0.95, fbyaw: 0.35, toeB: -5, fbroll: 0,
+  fx: -7.5, fy: -28.5, fz: 5, bx: 11.5, by: -23, bz: -4.5,
 };
-// the hero frame: torso arched far back, hip rolled over, boot on the end of one long line
+// frame 53: the roundhouse arc — knee still high, shin whipping far out to the right before it rises to the contact
+const SWEEP = {
+  ...GUARD, x: 7.6, hipX: 7.3, crouch: 0, lean: -14, sway: -5.5, roll: 0.35, neck: 0.35, hy: 0.2, hx: -0.2,
+  hipTurn: 1.87, turn: 0.32, look: 0.06, toeF: 42, ffyaw: 0.22,
+  fbx: 22.5, fby: -24.5, bzz: 1.0, fbknee: 0.15, fbkneeUp: 0.8, fbyaw: 0.55, toeB: -20, fbroll: 0,
+  fx: -10, fy: -28.5, fz: 5, bx: -18.5, by: -17.5, bz: -5,
+};
+// the hero frame: torso arched far back, hip rolled over, boot on the end of one huge straight line
 const CONTACT = {
-  ...GUARD, x: 8.5, hipX: 8.2, crouch: -1, lean: -20, sway: -8, roll: 0.5, neck: 0.4, hy: 0.2, hx: -0.2,
+  ...GUARD, x: 13.0, hipX: 12.7, crouch: -1, lean: -28, sway: -11, roll: 0.5, neck: 0.4, hy: 0.2, hx: -0.2,
   hipTurn: 1.95, turn: 0.15, look: 0.05, toeF: 45, ffyaw: 0.25,
-  fbx: 21.4, fby: -34.0, bzz: 0.6, fbknee: 0.2, fbkneeUp: 0.35, fbyaw: 0.73, toeB: -53, fbroll: 0,
-  fx: -10.5, fy: -28.5, fz: 5, bx: -17.5, by: -16.5, bz: -5,
+  fbx: 25.9, fby: -35.0, bzz: 0.6, fbknee: 0.2, fbkneeUp: 0.35, fbyaw: 0.73, toeB: -53, fbroll: 0,
+  fx: -15, fy: -28.5, fz: 5, bx: -21.5, by: -16.5, bz: -5,
 };
 const OVERSHOOT = {
-  ...GUARD, x: 6.8, hipX: 5.0, crouch: 2, lean: -11, sway: -4, roll: 0.3, neck: 0.3, hy: 0.3, hx: -0.1,
+  ...GUARD, x: 10.5, hipX: 8.0, crouch: 2, lean: -13, sway: -5, roll: 0.3, neck: 0.3, hy: 0.3, hx: -0.1,
   hipTurn: 2.5, turn: -0.25, look: 0.1, toeF: 40, ffyaw: 0.2,
-  fbx: 12, fby: -26, bzz: 1.6, fbknee: 0.4, fbkneeUp: 0.45, fbyaw: 0.2, toeB: 30, fbroll: 0.6,
-  fx: -7, fy: -28.5, fz: 5, bx: -15, by: -17, bz: -5,
+  fbx: 15.5, fby: -26.5, bzz: 1.6, fbknee: 0.4, fbkneeUp: 0.45, fbyaw: 0.2, toeB: 30, fbroll: 0.6,
+  fx: -10, fy: -28.5, fz: 5, bx: -18, by: -17, bz: -5,
 };
 const RECHAMBER = {
-  ...GUARD, x: 3.8, hipX: 2.2, crouch: 4, lean: 0, sway: -1, roll: 0.1, neck: 0.15, hy: 0.3,
+  ...GUARD, x: 6.0, hipX: 3.8, crouch: 4, lean: 0, sway: -1, roll: 0.1, neck: 0.15, hy: 0.3,
   hipTurn: 1.45, turn: 0.5, look: 0.15, toeF: 26, ffyaw: 0.15,
   fbx: 6.5, fby: -17, bzz: 1.6, fbknee: 0.25, fbkneeUp: 1.05, fbyaw: -0.5, toeB: 35, fbroll: 0.4,
   fx: 2.5, fy: -27.5, fz: 5.2, bx: 7, by: -22.5, bz: -4.2,
 };
 const PLANT = {
-  ...GUARD, x: 2.4, hipX: 1.2, crouch: 5, lean: 3, sway: 0, roll: 0, neck: 0.1, hy: 0.35,
+  ...GUARD, x: 3.4, hipX: 1.6, crouch: 5, lean: 3, sway: 0, roll: 0, neck: 0.1, hy: 0.35,
   hipTurn: 0.75, turn: 0.68, look: 0.25, toeF: 0, ffyaw: 0, fbx: -6.5, fby: -4, bzz: -2.4, fbknee: -0.34, fbkneeUp: 0, fbyaw: 0, toeB: 0, fbroll: 0,
   fx: 3.8, fy: -26.5, fz: 5.2, bx: 9.3, by: -25.2, bz: -3.8,
 };
-const SETTLE = { ...GUARD, x: 0.8, hipX: 0.8, crouch: 4.5, lean: 3.2, sway: 0, roll: 0, hy: 0.4, fx: 3.6, fy: -26.2, bx: 9.4, by: -25.2 };
+const SETTLE = { ...GUARD, x: 1.2, hipX: 0.8, crouch: 4.5, lean: 3.2, sway: 0, roll: 0, hy: 0.4, fx: 3.6, fy: -26.2, bx: 9.4, by: -25.2 };
 
 // named keyframes, on whole 60 fps frames
 const f = (n) => n / FPS;
@@ -106,6 +113,7 @@ export const keyframes = [
   { name: "Coil + knee", t: f(31), pose: COIL },
   { name: "Chamber", t: f(41), pose: CHAMBER },
   { name: "Launch", t: f(50), pose: LAUNCH },
+  { name: "Sweep", t: f(53), pose: SWEEP },
   { name: "Contact", t: f(56), pose: CONTACT },
   { name: "Overshoot", t: f(64), pose: OVERSHOOT },
   { name: "Rechamber", t: f(73), pose: RECHAMBER },
@@ -122,6 +130,7 @@ const KEYS = [
   [f(31), COIL],
   [f(41), CHAMBER],
   [f(50), LAUNCH],
+  [f(53), SWEEP],
   [f(56), CONTACT, "in"],
   [f(64), OVERSHOOT, "out"],
   [f(73), RECHAMBER],
@@ -131,14 +140,13 @@ const KEYS = [
 ];
 const POSES = perFramePoses(KEYS, FRAMES, FPS);
 export const act = {
-  target: { x: 31 },
   poses: POSES,
-  hits: [{ t: f(56), stop: 0.09, shake: 0.18, amp: 2, push: 3, straw: 20, y: -32 }],
+  hits: [{ t: f(56), stop: 0.09, shake: 0.18, amp: 2, target: false }],
 };
 
 // ---- effect art
 const T_LOAD = f(10), T_TURN = f(20), T_LAUNCH = f(50), T_HIT = f(56), T_PLANT = f(83);
-const SWEEP = T_HIT - T_LAUNCH, ARC_SPAN = 1.303, ARC_W = 5.8, ARC_TRAIL = 0.24, SLASH_SPAN = ARC_SPAN + 0.18;
+const KICK_T = T_HIT - T_LAUNCH, SPAN = TAU, W = 10.5, WE = 3.4, FLARE = 0.3;
 const PIVOT_X = 5.5, LAND_X = -6.5;
 const SM_FROM = 50, SM_TO = 56, SM_WIN = 5;
 const SM_INK = hex(DUMMY_PAL.k), SM_A = hex(DUMMY_PAL.A), SM_C = hex(DUMMY_PAL.C), SM_D = hex(DUMMY_PAL.D);
@@ -161,7 +169,7 @@ function legSD(px, py, leg) {
 
 /**
  * One solid, ink-outlined smear spanning the last five frames of the kick: the union of the leg and boot over
- * those poses, lit jade-white along the newest edge and stepping down through the hero's own armor tones to a
+ * those poses, lit light-blue along the newest edge and stepping down through the hero's own armor tones to a
  * dark tail. Drawn behind the crisp body; held through the hitstop and dithered away as the follow-through folds.
  */
 function drawLegSmear(p, t, C) {
@@ -173,7 +181,7 @@ function drawLegSmear(p, t, C) {
   const legs = [];
   for (let i = start; i <= cur; i++) legs.push(KICK_LEGS[i - SM_FROM]);
   const last = legs.length - 1;
-  p.shade(-2, -39, 28, -9, (x, y, out) => {
+  p.shade(-2, -39, 32, -9, (x, y, out) => {
     let min = 99, recent = 2;
     for (let j = 0; j < legs.length; j++) {
       const sd = legSD(x, y, legs[j]);
@@ -195,53 +203,58 @@ function drawLegSmear(p, t, C) {
 
 export function create(o) {
   const C = fit(o.palette, 8), n = C.length, R = new Rng(o.seed), st = stone(o.dust), floor = () => 0;
-  const ps = new Particles({ rng: R, ground: floor });
-  // the jade crescent rides the boot's own path: launch toe (14.2, -21.3), bowing under the leg to contact toe (23.2, -33.7)
-  const ARC = swing({ cx: 10.515, cy: -33.364, R: 12.65, sy: 1, rot: 0, a0: 1.276, dir: -1 });
-  const ECHO = { ...ARC, R: ARC.R - 1.8 };
-  // the white cartoon slash sits just outside the jade crescent and shoots a little past the boot at contact
-  const SLASH = swing({ cx: ARC.cx, cy: ARC.cy, R: ARC.R + 2.4, sy: 1, rot: 0, a0: ARC.a0 + 0.02, dir: -1 });
-  const headAt = (tt) => ease.inQuad(clamp((tt - T_LAUNCH) / SWEEP));
-  const passedAt = (fr) => T_LAUNCH + SWEEP * Math.sqrt(clamp(fr));
-  let t = 0, scuffed = false, turned = false, struck = false, planted = false;
+  const ps = new Particles({ rng: R, ground: floor, sparks: [C[7], C[6], C[4], C[3]] });
+  // spin-slash's ring on a diagonal plane for the kick: centred on the fighter, tilted -0.5, squashed 0.48, R 30,
+  // sweeping a full turn and closing just past the contact toe at the upper right
+  const A = swing({ cx: 8, cy: -23, R: 30, sy: 0.48, rot: -0.5, a0: -0.3, dir: -1 });
+  const E = { ...A, R: A.R * 0.8 };
+  // the far half of the ring sits deeper in the ramp, as in spin slash
+  const DIM = [C[0], C[0], C[1], C[2], C[3], C[4], C[5], C[6]];
+  const headAt = (tt) => ease.inQuad(clamp((tt - T_LAUNCH) / KICK_T));
+  const passedAt = (fr) => T_LAUNCH + KICK_T * Math.sqrt(clamp(fr));
+  let t = 0, scuffed = false, turned = false, struck = false, planted = false, lastU = 0;
 
-  // the crescent: thickest behind the boot, tapering to points at both ends, hottest along its leading rim
-  const arc = (p, s, w0, lag, rim) => {
-    const tt = t - lag, U = ARC_SPAN * headAt(tt), after = smooth(T_HIT, T_HIT + ARC_TRAIL, tt), T = ARC_SPAN * after;
-    if (U < 0.03 || T >= U - 0.02) return;
-    smear(p, s, T, U, w0, (u, r, out) => {
-      const v = (u - T) / (U - T), w = w0 * (1 - 0.5 * after) * Math.pow(Math.sin(Math.PI * Math.pow(v, 1.8)), 0.55);
-      if (w < 0.35) return;
+  // spin-slash's smear body: thickest just behind the edge, white rim while fresh, cooling inward and toward the tail
+  const body = (p, s, w0, lag, half, rim) => {
+    const tt = t - lag, U = SPAN * headAt(tt), ramp = half < 0 ? DIM : C;
+    if (U < 0.02 || tt > T_HIT + 0.02) return;
+    smear(p, s, 0, U, w0, (u, r, out) => {
+      const age = Math.max(0, tt - passedAt(u / SPAN)), lead = U - u;
+      const w = w0 * Math.pow(clamp(lead / 0.85, 0, 1), 0.5) * (0.3 + 0.7 * Math.exp(-age / 0.075)) * Math.pow(clamp(u / 1.3, 0, 1), 0.7);
+      if (w < 0.45) return;
       const q = (s.R - r) / w;
       if (q < 0 || q > 1) return;
-      const age = Math.max(0, tt - passedAt(u / ARC_SPAN));
-      const ci = rim && q < 0.24 && age < 0.15 ? 0 : Math.round(q * (n - 1) * 0.72 + age * 9 + (1 - v) * 1.8 + 0.4);
-      out.c = C[n - 1 - clamp(ci, 0, n - 1)];
-      out.a = Math.min(1, 0.3 + v / 0.22) * (1 - after * 0.15);
-    });
-    if (rim)
-      glowAlong(p, s, s.R - w0 * 0.42, T, U, 9, C[4], (u) => 0.2 * (1 - after) * Math.exp(-Math.max(0, tt - passedAt(u / ARC_SPAN)) / 0.22) * ((u - T) / (U - T)), 0, 0.35);
+      const ci = rim && q < 0.26 && age < 0.06 ? 0 : Math.round(q * (n - 1) * 0.7 + age * 13 + (rim ? 0.4 : 1.4));
+      out.c = ramp[n - 1 - clamp(ci, 0, n - 1)];
+      out.a = Math.min(1, u / 1.1 + 0.2);
+    }, half);
   };
 
-  // the white slash: a sharp, ink-rimmed crescent tracing the same boot path, overshooting the toe and dissolving
-  // faster than the jade arc; one thin echo streak rides outside it for the hand-drawn double line
-  const slashArc = (p, s, w0, outline, lag, alphaK) => {
-    const tt = t - lag, U = SLASH_SPAN * headAt(tt), after = smooth(T_HIT, T_HIT + 0.2, tt), T = SLASH_SPAN * after;
-    if (U < 0.03 || T >= U - 0.02) return;
-    const pass = (ss, ww, outlinePass) =>
-      smear(p, ss, T, U, ww, (u, r, out) => {
-        const v = (u - T) / (U - T), w = ww * (1 - 0.35 * after) * Math.pow(Math.sin(Math.PI * Math.pow(v, 1.55)), 0.62);
-        if (w < 0.28) return;
-        const q = (ss.R - r) / w;
+  const ring = (p, half) => {
+    // the swept smear and its echo, exactly as spin slash layers them
+    body(p, E, WE, 0.025, half, false);
+    body(p, A, W, 0, half, true);
+    if (t < T_HIT + 0.04)
+      glowAlong(p, A, A.R - 3, 0, SPAN * headAt(t), 11, C[3], (u) => (half < 0 ? 0.2 : 0.3) * Math.exp(-Math.max(0, t - passedAt(u / SPAN)) / 0.08), half, 0.35);
+    if (t < T_HIT) return;
+    // closure: the closed ring flares white through the freeze, swells, thins, cools and breaks into dots
+    const f = (t - T_HIT) / FLARE, ramp = half < 0 ? DIM : C;
+    if (f < 1) {
+      const Rf = A.R + 5.5 * ease.outCubic(f), th = f < 0.13 ? 7.5 : Math.max(1, 5.5 * Math.pow(1 - f, 1.5) + 0.6), S = { ...A, R: Rf };
+      const step = f < 0.13 ? 6 : f < 0.3 ? 5 : f < 0.55 ? 4 : 3;
+      smear(p, S, 0, SPAN, th, (u, r, out) => {
+        const q = (Rf - r) / th;
         if (q < 0 || q > 1) return;
-        out.c = outlinePass ? C[1] : q > 0.78 && v < 0.7 ? C[6] : WHITE;
-        out.a = Math.min(1, 0.35 + v / 0.2) * (1 - after * 0.25) * alphaK;
-      });
-    if (outline > 0) pass({ ...s, R: s.R + outline }, w0 + outline * 2, true);
-    pass(s, w0, false);
+        out.c = f < 0.13 ? (q < 0.6 ? WHITE : ramp[5]) : q < 0.45 ? ramp[step] : ramp[step - 1];
+        out.a = f < 0.4 ? 1 : 1.3 - f;
+      }, half);
+      glowAlong(p, S, Rf - 2, 0, SPAN, 11, C[4], 0.32 * (1 - f) * (1 - f), half, 0.35);
+    }
+    const k = 1 - clamp((t - T_HIT - 0.06) / 0.4);
+    if (k > 0) trace(p, A, A.R - 0.5, 0, SPAN, ramp[4], (u) => clamp(k * 1.5 - rand(Math.floor(u * 30), 5) * 0.8) * 0.95, half);
   };
 
-  // a thin jade wind that coils round the waist while the fake 360 turns him away and back
+  // a thin blue wind that coils round the waist while the fake 360 turns him away and back
   const wind = (p) => {
     const wk = smooth(0.23, 0.36, t) * (1 - smooth(0.62, 0.78, t));
     if (wk <= 0.01) return;
@@ -259,6 +272,15 @@ export function create(o) {
   return {
     update(dt) {
       t += dt;
+      // shavings peel off the edge as it goes round, flung along its path (as spin slash)
+      const U = SPAN * headAt(t);
+      if (t < T_HIT) {
+        for (let u = lastU; u < U; u += 0.3) {
+          const tr = travel(A, u), ox = tr.x - A.cx, oy = tr.y - A.cy, l = Math.hypot(ox, oy) || 1, sp = R.range(28, 80);
+          ps.spawn(P.MOTE, tr.x, tr.y, tr.dx * sp + (ox / l) * sp * 0.35, tr.dy * sp * 0.6 + (oy / l) * sp * 0.35 - R.range(4, 14), R.range(0.2, 0.38), C[4 + R.int(0, 1)], 0.55, 0, Math.sin(A.a0 + A.dir * u) < 0 ? PF.BACK : 0);
+        }
+        lastU = U;
+      }
       // the lead foot scuffs as it takes the weight and pivots
       if (!scuffed && t >= T_LOAD) {
         scuffed = true;
@@ -270,6 +292,16 @@ export function create(o) {
       }
       if (!struck && t >= T_HIT) {
         struck = true;
+        // twinkles left hanging on the loop, and a few sparks off the leading tip (spin slash's closure, scaled down)
+        for (let i = 0; i < 5; i++) {
+          const u = R.range(0, SPAN), [x, y] = onSwing(A, A.R + R.range(-1, 2), u);
+          ps.spawn(P.STAR, x, y, 0, -R.range(2, 8), R.range(0.25, 0.42), R.chance(0.5) ? C[5] : WHITE, R.range(1.2, 2.3), R.range(0.04, 0.14), Math.sin(A.a0 + A.dir * u) < 0 ? PF.BACK : 0);
+        }
+        const end = travel(A, SPAN);
+        for (let i = 0; i < 6; i++) {
+          const a = Math.atan2(end.dy, end.dx) + R.range(-0.5, 0.35), sp = R.range(40, 90);
+          ps.spawn(P.SPARK, end.x, end.y, Math.cos(a) * sp, Math.sin(a) * sp - R.range(6, 22), R.range(0.12, 0.2));
+        }
         // dust rolls off the pivot foot as the force goes through it
         for (let i = 0; i < 10; i++) {
           const s = i % 2 ? -1 : 1;
@@ -289,28 +321,13 @@ export function create(o) {
 
     drawBack(p) {
       wind(p);
+      ring(p, -1);
       ps.draw(p, "back");
       drawLegSmear(p, t, C);
     },
 
     draw(p) {
-      // dotted jade trace lingering where the crescent passed
-      const tr = smooth(T_HIT + 0.02, T_HIT + 0.56, t), traceT = ARC_SPAN * tr, th = 0.9 * (1 - tr);
-      if (traceT > 0.03 && th > 0.01) {
-        trace(p, ARC, ARC.R - 0.5, 0, traceT, C[4], (u) => th * (0.3 + 0.7 * u / ARC_SPAN));
-        trace(p, ARC, ARC.R - 2.8, 0, traceT, C[3], (u) => th * 0.45 * (0.25 + 0.75 * u / ARC_SPAN));
-      }
-      arc(p, ECHO, 2.2, 0.012, false);
-      arc(p, ARC, ARC_W, 0, true);
-      slashArc(p, SLASH, 3.2, 0.9, 0, 1);
-      slashArc(p, { ...SLASH, R: SLASH.R + 1.6 }, 0.9, 0, 0.02, 0.75);
-      // light riding the boot through the sweep
-      const alive = 1 - smooth(T_HIT + 0.02, T_HIT + 0.12, t);
-      if (t >= T_LAUNCH && alive > 0.01) {
-        const [gx, gy] = onSwing(ARC, ARC.R - 2.5, ARC_SPAN * headAt(t));
-        p.glow(gx, gy, 20, C[4], 0.38 * alive);
-        p.glow(gx, gy, 8, WHITE, 0.22 * alive);
-      }
+      ring(p, 1);
       ps.draw(p, "front");
     },
   };
