@@ -35,7 +35,7 @@ export const meta = {
 const NEUTRAL = {
   ...STAND_POSE, x: 0, y: 0, hipTurn: TURN, sway: 0, roll: 0, neck: 0, hx: 0, hy: 0,
   fz: 4.5, bz: -4.5, fzz: 2.4, bzz: -2.4, ffyaw: 0, fbyaw: 0, ffroll: 0, fbroll: 0,
-  ffknee: KNEE_N, fbknee: KNEE_B, ffkneeUp: 0, fbkneeUp: 0, ffstretch: 1, fbstretch: 1, ffboot: 1, fbboot: 1, look: LOOK, toeF: 0, toeB: 0, ffx: 5.5, fbx: -6.5,
+  ffknee: KNEE_N, fbknee: KNEE_B, ffkneeUp: 0, fbkneeUp: 0, ffstretch: 1, fbstretch: 1, ffboot: 1, fbboot: 1, ghost: 0, look: LOOK, toeF: 0, toeB: 0, ffx: 5.5, fbx: -6.5,
 };
 
 // ---- the key drawings
@@ -46,26 +46,26 @@ const LOAD = {
 };
 // the fake 360: back to us, arms flung wide, weight coiled on the lead leg
 const TURN_BACK = {
-  ...GUARD, hipX: -0.3, crouch: 6, lean: 4.5, sway: 0, roll: 0, neck: 0.2, hy: 0.35, hx: 0.1,
+  ...GUARD, hipX: -0.3, crouch: 6, lean: 4.5, sway: 0, roll: 0, neck: 0.2, hy: 0.35, hx: 0.1, ghost: 1,
   hipTurn: 2.15, turn: 2.2, look: 0.12, toeF: 38, ffyaw: 0.3, toeB: 38, fbknee: -0.3,
   fx: -9.5, fy: -24.5, fz: 4.5, bx: 10.5, by: -25.5, bz: -3.5,
 };
 // still turned away, knee up and arms pulled in for the whip
 const COIL = {
-  ...GUARD, hipX: 0.3, crouch: 3, lean: 2, sway: -1, roll: 0.12, neck: 0.3, hy: 0.25, hx: -0.1,
+  ...GUARD, hipX: 0.3, crouch: 3, lean: 2, sway: -1, roll: 0.12, neck: 0.3, hy: 0.25, hx: -0.1, ghost: 1,
   hipTurn: 2.5, turn: 2.45, look: 0.1, toeF: 42, ffyaw: 0.35,
   fbx: 6.5, fby: -16, bzz: 1.4, fbknee: 0.1, fbkneeUp: 1.05, fbyaw: -0.8, toeB: 35, fbroll: 0.5,
   fx: -3, fy: -25, fz: 5, bx: 6, by: -24, bz: -4.5,
 };
 // facing the target again, knee cocked high, far arm trailing: the beat before the kick
 const CHAMBER = {
-  ...GUARD, hipX: 1.0, crouch: 3, lean: 0, sway: -3, roll: 0.15, neck: 0.3, hy: 0.2, hx: -0.15,
+  ...GUARD, hipX: 1.0, crouch: 3, lean: 0, sway: -3, roll: 0.15, neck: 0.3, hy: 0.2, hx: -0.15, ghost: 1,
   hipTurn: 1.5, turn: 0.85, look: 0.1, toeF: 30, ffyaw: 0.1,
   fbx: 6.5, fby: -16.5, bzz: 1.4, fbknee: 0.25, fbkneeUp: 1.08, fbyaw: -0.8, toeB: 35, fbroll: 0.5,
   fx: -3.5, fy: -29.5, fz: 5, bx: -6.5, by: -20.5, bz: -5,
 };
 // the small beat at the top of the chamber: coiled low and tight before the kick lets go
-const CHAMBER_HOLD = { ...CHAMBER, hipX: 1.1, crouch: 5, lean: 2, sway: -3.5, roll: 0.2, neck: 0.2, hy: 0.3, fby: -17.5, fbstretch: 1.03, fx: -4.5, fy: -29.5, bx: -7.5, by: -20.5 };
+const CHAMBER_HOLD = { ...CHAMBER, hipX: 1.1, crouch: 5, lean: 2, sway: -3.5, roll: 0.2, neck: 0.2, hy: 0.3, fby: -17.5, fbstretch: 1.03, ghost: 1, fx: -4.5, fy: -29.5, bx: -7.5, by: -20.5 };
 const LAUNCH = {
   ...GUARD, hipX: 2.3, crouch: 1, lean: -6, sway: -4, roll: 0.3, neck: 0.4, hy: 0.2, hx: -0.2,
   hipTurn: 1.82, turn: 0.55, look: 0.07, toeF: 42, ffyaw: 0.2,
@@ -77,20 +77,26 @@ const SWEEP = {
   ...GUARD, hipX: 5.6, crouch: 0, lean: -16, sway: -6, roll: 0.35, neck: 0.35, hy: 0.2, hx: -0.2,
   hipTurn: 1.87, turn: 0.32, look: 0.06, toeF: 42, ffyaw: 0.22,
   fbx: 27.0, fby: -26.5, bzz: 1.0, fbknee: 0.15, fbkneeUp: 0.8, fbyaw: 0.55, toeB: -18, fbroll: 0, fbstretch: 1.38, fbboot: 1.06,
-  fx: -14.5, fy: -28.5, fz: 5, bx: -23.5, by: -17.5, bz: -5,
+  fx: -14.5, fy: -28.5, fz: 5, bx: -23, by: -21.5, bz: -5,
 };
-// the hero frame: torso arched far back, hip rolled over, boot on the end of one huge straight stretched line
+// the hero frame: torso arched far back, far arm flung up-left like a crane wing, boot on the end of one huge line
 const CONTACT = {
-  ...GUARD, hipX: 9.7, crouch: -1, lean: -31, sway: -12, roll: 0.5, neck: 0.4, hy: 0.2, hx: -0.2,
-  hipTurn: 1.95, turn: 0.15, look: 0.05, toeF: 45, ffyaw: 0.25,
+  ...GUARD, hipX: 9.7, crouch: -1, lean: -31, sway: -12, roll: 0.5, neck: 0.4, hy: -0.1, hx: -0.35,
+  hipTurn: 1.95, turn: 0.15, look: 0.02, toeF: 45, ffyaw: 0.25,
   fbx: 32.6, fby: -37.5, bzz: 0.6, fbknee: 0.2, fbkneeUp: 0.35, fbyaw: 0.73, toeB: -40, fbroll: 0, fbstretch: 1.58, fbboot: 1.18,
-  fx: -21, fy: -28.5, fz: 5, bx: -27.5, by: -16.5, bz: -5,
+  fx: -20, fy: -28.5, fz: 5, bx: -25, by: -24, bz: -5,
+};
+// the hang after the freeze: still fully stretched, torso just beginning to pull back before the rubber-band snap
+const RECOIL = {
+  ...CONTACT, hipX: 8.8, lean: -28, sway: -11, roll: 0.45, neck: 0.35, hy: 0.0, hx: -0.25,
+  fbx: 31.0, fby: -36.5, toeB: -42, fbstretch: 1.52, fbboot: 1.15,
+  fx: -19, fy: -28.5, bx: -24, by: -22.5,
 };
 const OVERSHOOT = {
-  ...GUARD, hipX: 5.2, crouch: 2, lean: -14, sway: -5.5, roll: 0.3, neck: 0.3, hy: 0.3, hx: -0.1,
+  ...GUARD, hipX: 4.6, crouch: 2, lean: -13, sway: -5, roll: 0.3, neck: 0.3, hy: 0.3, hx: -0.1,
   hipTurn: 2.5, turn: -0.25, look: 0.1, toeF: 40, ffyaw: 0.2,
-  fbx: 20.0, fby: -27.5, bzz: 1.6, fbknee: 0.4, fbkneeUp: 0.45, fbyaw: 0.2, toeB: 28, fbroll: 0.6, fbstretch: 1.28, fbboot: 1.08,
-  fx: -14.5, fy: -28.5, fz: 5, bx: -22.5, by: -17, bz: -5,
+  fbx: 18.5, fby: -26.5, bzz: 1.6, fbknee: 0.4, fbkneeUp: 0.45, fbyaw: 0.2, toeB: 28, fbroll: 0.6, fbstretch: 1.22, fbboot: 1.06,
+  fx: -14.5, fy: -28.5, fz: 5, bx: -21.5, by: -21, bz: -5,
 };
 const RECHAMBER = {
   ...GUARD, hipX: 1.2, crouch: 4, lean: 0, sway: -1, roll: 0.1, neck: 0.15, hy: 0.3,
@@ -117,6 +123,7 @@ export const keyframes = [
   { name: "Launch", t: f(50), pose: LAUNCH },
   { name: "Sweep", t: f(53), pose: SWEEP },
   { name: "Contact", t: f(55), pose: CONTACT },
+  { name: "Recoil", t: f(59), pose: RECOIL },
   { name: "Overshoot", t: f(64), pose: OVERSHOOT },
   { name: "Rechamber", t: f(73), pose: RECHAMBER },
   { name: "Plant", t: f(83), pose: PLANT },
@@ -135,6 +142,7 @@ const KEYS = [
   [f(50), LAUNCH],
   [f(53), SWEEP],
   [f(55), CONTACT],
+  [f(59), RECOIL],
   [f(64), OVERSHOOT, "out"],
   [f(73), RECHAMBER],
   [f(83), PLANT, "out"],
@@ -222,7 +230,9 @@ export function create(o) {
     if (U < 0.02 || tt > T_HIT + 0.02) return;
     smear(p, s, 0, U, w0, (u, r, out) => {
       const age = Math.max(0, tt - ringPassed(u / SPAN)), lead = U - u;
-      const w = w0 * Math.pow(clamp(lead / 0.85, 0, 1), 0.5) * (0.3 + 0.7 * Math.exp(-age / 0.075)) * Math.pow(clamp(u / 1.3, 0, 1), 0.7);
+      // a little hand-drawn wobble in the body's width so the ring never reads as a perfect vector ellipse
+      const wob = rim ? 1 + 0.09 * Math.sin(u * 9 + 0.7) + 0.045 * Math.sin(u * 17.3) : 1;
+      const w = w0 * wob * Math.pow(clamp(lead / 0.85, 0, 1), 0.5) * (0.3 + 0.7 * Math.exp(-age / 0.075)) * Math.pow(clamp(u / 1.3, 0, 1), 0.7);
       if (w < 0.45) return;
       const q = (s.R - r) / w;
       if (q < 0 || q > 1) return;
@@ -276,20 +286,61 @@ export function create(o) {
     }
   };
 
-  // a blue wind that coils round the waist while the fake 360 turns him away, tightening as the chamber loads
+  // a bolder blue wind that coils round the waist while the fake 360 turns him away, tightening as the chamber loads
   const wind = (p) => {
     const wk = smooth(0.2, 0.34, t) * (1 - smooth(0.64, 0.8, t));
     if (wk <= 0.01) return;
     const prog = smooth(0.35, 0.78, t);
-    for (let j = 0; j < 4; j++) {
-      const a0 = t * 10.5 + j * (TAU / 4), cx = 2.4 + 0.8 * smooth(0.2, 0.5, t), cy = -21 + (j % 3) * 1.7;
-      const rx = 15.5 - 3.5 * prog - (j % 3) * 1.2, ry = 6.2 - 1.2 * prog + (j % 2) * 0.5, tilt = -0.24;
-      for (let d = 0; d < 2.3; d += 0.08) {
+    for (let j = 0; j < 5; j++) {
+      const a0 = t * 10.5 + j * (TAU / 5), cx = 2.4 + 0.8 * smooth(0.2, 0.5, t), cy = -21 + (j % 3) * 1.7;
+      const rx = 16.5 - 4.5 * prog - (j % 3) * 1.1, ry = 6.5 - 1.5 * prog + (j % 2) * 0.5, tilt = -0.24;
+      for (let d = 0; d < 2.4; d += 0.065) {
         const a = a0 + d, ex = Math.cos(a) * rx, ey = Math.sin(a) * ry;
         const x = cx + ex * Math.cos(tilt) - ey * Math.sin(tilt), y = cy + ex * Math.sin(tilt) + ey * Math.cos(tilt);
-        const k = wk * Math.pow(1 - d / 2.3, 1.1) * Math.min(1, d / 0.18);
-        p.dot(x, y, d < 0.32 ? C[6] : d < 1.0 ? C[5] : C[3], k * 1.35);
+        const k = wk * Math.pow(1 - d / 2.4, 1.1) * Math.min(1, d / 0.16);
+        p.dot(x, y, d < 0.25 ? C[7] : d < 0.75 ? C[6] : d < 1.5 ? C[5] : C[3], k * 1.55);
+        if (d < 0.2) p.glow(x, y, 4, C[4], 0.2 * k);
       }
+    }
+  };
+
+  // short comic energy tips bristling off the ring near the closure, held through the freeze then fading
+  const energyTips = (p) => {
+    const g = t - T_HIT;
+    if (g < 0 || g > 0.26) return;
+    const out = 1 - smooth(0.05, 0.26, g);
+    const tips = [
+      [SPAN - 0.1, 7.2, 1.7, 0.1], [SPAN - 0.42, 5.2, 1.4, 0.35], [SPAN - 0.82, 6.2, 1.5, 0.5],
+      [SPAN - 1.35, 4.4, 1.2, 0.65], [0.35, 5.0, 1.25, 0.5], [1.2, 4.0, 1.1, 0.4],
+    ];
+    for (const [u, len, w, lean] of tips) {
+      const [bx, by] = onSwing(A, A.R + 1.2, u), [tx, ty] = onSwing(A, A.R + 1.2, u + 0.03);
+      const rx = bx - A.cx, ry = by - A.cy, rl = Math.hypot(rx, ry) || 1;
+      let dx = rx / rl + (tx - bx) * 0.8, dy = ry / rl + (ty - by) * 0.8;
+      const dl = Math.hypot(dx, dy) || 1;
+      dx /= dl; dy /= dl;
+      const L = len * out, nx = -dy, ny = dx;
+      const x0 = bx - nx * w * 0.5, y0 = by - ny * w * 0.5, x1 = bx + nx * w * 0.5, y1 = by + ny * w * 0.5;
+      const px = bx + dx * L + nx * lean, py = by + dy * L + ny * lean;
+      p.tri(x0 - nx * 0.7 + dx * 0.3, y0 - ny * 0.7 + dy * 0.3, x1 + nx * 0.7 + dx * 0.3, y1 + ny * 0.7 + dy * 0.3, px + dx * 0.7, py + dy * 0.7, C[1], out);
+      p.tri(x0, y0, x1, y1, px, py, C[6], out);
+    }
+  };
+
+  // radial comic action lines behind the hero through the freeze, fading with the flare
+  const actionLines = (p) => {
+    const g = t - T_HIT;
+    if (g < 0 || g > 0.3) return;
+    const out = 1 - smooth(0.04, 0.3, g);
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * TAU + 0.22, ca = Math.cos(a), sa = Math.sin(a);
+      const r0 = 20 + (i % 3) * 2.5, r1 = r0 + 9 + (i % 4) * 3.5;
+      let x0 = A.cx + ca * r0, y0 = A.cy + sa * r0 * 0.8, x1 = A.cx + ca * r1, y1 = A.cy + sa * r1 * 0.8;
+      if (y1 > 7) { const f = (7 - y0) / (y1 - y0); x1 = x0 + (x1 - x0) * f; y1 = 7; }
+      if (y1 < -58) { const f = (-58 - y0) / (y1 - y0); x1 = x0 + (x1 - x0) * f; y1 = -58; }
+      if (x1 < -40) { const f = (-40 - x0) / (x1 - x0); y1 = y0 + (y1 - y0) * f; x1 = -40; }
+      if (x1 > 60) { const f = (60 - x0) / (x1 - x0); y1 = y0 + (y1 - y0) * f; x1 = 60; }
+      p.line(x0, y0, x1, y1, i % 3 === 0 ? C[3] : C[2], out * (i % 2 ? 0.75 : 0.55));
     }
   };
 
@@ -348,6 +399,7 @@ export function create(o) {
     },
 
     drawBack(p) {
+      actionLines(p);
       wind(p);
       ring(p, -1);
       ps.draw(p, "back");
@@ -357,11 +409,16 @@ export function create(o) {
     draw(p) {
       speedArcs(p);
       ring(p, 1);
-      // a small cartoon glint where the ring closes on the toe, held through the freeze then fading
+      energyTips(p);
+      // a crisp 8-point cartoon glint where the ring closes on the toe, held through the freeze then fading
       const g = t - T_HIT;
-      if (g >= 0 && g < 0.24) {
-        const out = 1 - smooth(0.02, 0.24, g);
-        sparkle(p, TIP[0], TIP[1], 8 * out, C[5], C[3], 0.55 * out);
+      if (g >= 0 && g < 0.26) {
+        const out = 1 - smooth(0.03, 0.26, g);
+        p.glow(TIP[0], TIP[1], 14, C[4], 0.45 * out);
+        sparkle(p, TIP[0], TIP[1], 9 * out, C[6], C[2], 0.6 * out);
+        const d = 4.5 * out, dd = 2.4 * out;
+        for (const [dx, dy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]])
+          p.line(TIP[0] + dx * dd, TIP[1] + dy * dd, TIP[0] + dx * (dd + d), TIP[1] + dy * (dd + d), dx * dy > 0 ? C[5] : WHITE, out);
       }
       ps.draw(p, "front");
     },
