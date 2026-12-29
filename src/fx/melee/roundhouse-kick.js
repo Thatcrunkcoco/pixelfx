@@ -83,7 +83,7 @@ const SWEEP = {
 const CONTACT = {
   ...GUARD, hipX: 9.7, crouch: -1, lean: -31, sway: -12, roll: 0.5, neck: 0.4, hy: 0.2, hx: -0.2,
   hipTurn: 1.95, turn: 0.15, look: 0.05, toeF: 45, ffyaw: 0.25,
-  fbx: 32.2, fby: -40.2, bzz: 0.6, fbknee: 0.2, fbkneeUp: 0.35, fbyaw: 0.73, toeB: -48, fbroll: 0, fbstretch: 1.58, fbboot: 1.18,
+  fbx: 32.6, fby: -37.5, bzz: 0.6, fbknee: 0.2, fbkneeUp: 0.35, fbyaw: 0.73, toeB: -40, fbroll: 0, fbstretch: 1.58, fbboot: 1.18,
   fx: -21, fy: -28.5, fz: 5, bx: -27.5, by: -16.5, bz: -5,
 };
 const OVERSHOOT = {
@@ -207,9 +207,9 @@ function drawLegSmear(p, t, C) {
 export function create(o) {
   const C = fit(o.palette, 8), n = C.length, R = new Rng(o.seed), st = stone(o.dust), floor = () => 0;
   const ps = new Particles({ rng: R, ground: floor, sparks: [C[7], C[6], C[4], C[3]] });
-  // spin-slash's ring on a diagonal plane for the kick: centred on the fighter, tilted -0.55, squashed 0.46, R 36,
-  // sweeping a full turn over 8 frames (f47-f55) with spin slash's fast-start ease, closing on the contact toe
-  const A = swing({ cx: 3.11, cy: -22.18, R: 36, sy: 0.46, rot: -0.55, a0: 0, dir: -1 });
+  // spin-slash's ring on a flatter diagonal plane: tilted -0.3, squashed 0.38, R 38, so the top sits at standing
+  // head height (-38) and the bottom just above the floor; a full turn over 8 frames (f47-f55) closes on the toe
+  const A = swing({ cx: 9.08, cy: -20.22, R: 38, sy: 0.38, rot: -0.3, a0: -0.7, dir: -1 });
   const E = { ...A, R: A.R * 0.8 };
   const TIP = onSwing(A, A.R - 3, SPAN);
   // the far half of the ring sits deeper in the ramp, as in spin slash
@@ -245,7 +245,7 @@ export function create(o) {
     // closure: the closed ring flares white through the freeze, swells, thins, cools and breaks into dots
     const f = (t - T_HIT) / FLARE, ramp = half < 0 ? DIM : C;
     if (f < 1) {
-      const Rf = A.R + 5.5 * ease.outCubic(f), th = f < 0.13 ? 7.8 : Math.max(1, 5.8 * Math.pow(1 - f, 1.5) + 0.6), S = { ...A, R: Rf };
+      const Rf = A.R + 3.5 * ease.outCubic(f), th = f < 0.13 ? 6.8 : Math.max(1, 5 * Math.pow(1 - f, 1.5) + 0.6), S = { ...A, R: Rf };
       const step = f < 0.13 ? 6 : f < 0.3 ? 5 : f < 0.55 ? 4 : 3;
       smear(p, S, 0, SPAN, th, (u, r, out) => {
         const q = (Rf - r) / th;
