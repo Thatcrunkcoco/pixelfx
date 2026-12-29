@@ -288,6 +288,8 @@ function drawBody(S) {
     // foot from heel to toe; ffboot / fbboot scale it about the ankle
     sweep(add(a, mv(R, [0, 1.0 * bs, 0])), add(a, mv(R, [0, 0.1 * bs, 0])), 1.75 * bs, 1.9 * bs, fo, 0);
     sweep(add(a, mv(R, [-1.5 * bs, -0.6 * bs, 0])), add(a, mv(R, [4.6 * bs, -1.1 * bs, 0])), 1.7 * bs, 1.25 * bs, fo, 0);
+    // a popped boot needs an instep bridge between cuff and toe, or its scaled silhouette splits at the top
+    if (bs > 1.001) ellipsoid(add(a, mv(R, [1.3 * bs, 0.15 * bs, 0])), R, [2.7 * bs, 1.45 * bs, 1.75 * bs], fo, 0);
   };
   leg(false, legN, hipN, PART.thighN, PART.kneeN, PART.shinN, PART.footN, "thighN", "shinN", "footN");
   leg(true, legF, hipF, PART.thighF, PART.kneeF, PART.shinF, PART.footF, "thighF", "shinF", "footF");

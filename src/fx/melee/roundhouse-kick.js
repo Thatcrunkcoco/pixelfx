@@ -5,9 +5,9 @@ import { perFramePoses } from "../movement/_anim.js";
 
 // Roundhouse kick: a fake 360 turn (back to us, arms wide, knee up) unwinds into a high rear-leg roundhouse with the
 // torso arched far back and the leg locked out on one straight line from hip to toe. The wind-up holds until frame 50;
-// the kick runs from 50 to the overshoot. A solid ink-outlined leg smear spans the five fastest frames; the streak is
-// spin slash's full-turn ring ported to a diagonal plane for the kick (thick rimmed light-blue body, echo, white
-// closure flare, dotted trace, shavings), and dust lifts off the pivot and landing feet. One shot, 100 frames at 60 fps.
+// the kick runs from 50 to the overshoot. A small ink-outlined boot streak covers the last two frames of the stretch;
+// the main streak is spin slash's full-turn ring ported to a diagonal plane for the kick (thick rimmed light-blue
+// body, echo, white closure flare, dotted trace, shavings), and dust lifts off the pivot and landing feet.
 
 const FPS = 60, FRAMES = 100, D = FRAMES / FPS, DEG = Math.PI / 180;
 const TURN = 36 * DEG, LOOK = TURN * 0.9;
@@ -151,8 +151,8 @@ export const act = {
 const T_LOAD = f(10), T_TURN = f(20), T_COIL = f(31), T_LAUNCH = f(50), T_HIT = f(55), T_PLANT = f(83);
 const T_RING = f(47), RING_T = T_HIT - T_RING, SPAN = TAU, W = 11, WE = 3.2, FLARE = 0.3;
 const PIVOT_X = 5.5, LAND_X = -6.5;
-const SM_FROM = 50, SM_TO = 56, SM_WIN = 5;
-const SM_INK = hex(DUMMY_PAL.k), SM_A = hex(DUMMY_PAL.A), SM_C = hex(DUMMY_PAL.C), SM_D = hex(DUMMY_PAL.D);
+const SM_FROM = 50, SM_TO = 55, SM_WIN = 1;
+const SM_INK = hex(DUMMY_PAL.k);
 
 // the kicking leg on each frame of the sweep, for the hand-drawn smear: hip, knee, ankle, toe
 const KICK_LEGS = Array.from({ length: SM_TO - SM_FROM + 1 }, (_, i) => {
@@ -165,17 +165,16 @@ function capSD(px, py, a, b, ra, rb) {
   const u = clamp(((px - a[0]) * dx + (py - a[1]) * dy) / l2, 0, 1);
   return Math.hypot(a[0] + dx * u - px, a[1] + dy * u - py) - (ra + (rb - ra) * u);
 }
-function legSD(px, py, leg) {
-  const [hip, knee, ankle, toe] = leg;
-  return Math.min(capSD(px, py, hip, knee, 2.9, 2.2), capSD(px, py, knee, ankle, 2.2, 1.7), capSD(px, py, ankle, toe, 1.9, 1.5));
+function bootSD(px, py, leg) {
+  const [, , ankle, toe] = leg;
+  return Math.min(capSD(px, py, ankle, toe, 2.0, 1.6), Math.hypot(px - ankle[0], py - ankle[1]) - 2.0);
 }
 
 /**
- * One solid, ink-outlined smear spanning the last five frames of the kick: the union of the leg and boot over
- * those poses, lit light-blue along the newest edge and stepping down through the hero's own armor tones to a
- * dark tail. Drawn behind the crisp body; held through the hitstop and dithered away as the follow-through folds.
+ * A small boot-only streak spanning the last two frames of the kick: just the heel-to-toe capsule, ink-rimmed,
+ * light-blue with a white leading edge. Kept short so the huge leg stretch never leaves a solid fan behind it.
  */
-function drawLegSmear(p, t, C) {
+function drawBootStreak(p, t, C) {
   if (t < T_LAUNCH) return;
   const fade = 1 - smooth(T_HIT + 0.015, T_HIT + 0.11, t);
   if (fade <= 0.01) return;
@@ -184,22 +183,20 @@ function drawLegSmear(p, t, C) {
   const legs = [];
   for (let i = start; i <= cur; i++) legs.push(KICK_LEGS[i - SM_FROM]);
   const last = legs.length - 1;
-  p.shade(-2, -39, 32, -9, (x, y, out) => {
+  p.shade(8, -40, 40, -15, (x, y, out) => {
     let min = 99, recent = 2;
     for (let j = 0; j < legs.length; j++) {
-      const sd = legSD(x, y, legs[j]);
+      const sd = bootSD(x, y, legs[j]);
       if (sd < min) min = sd;
       if (sd < 0.6) {
         const age = (last - j) / last;
         if (age < recent) recent = age;
       }
     }
-    if (min > 0.85) return;
-    if (min > -0.65) { out.c = SM_INK; out.a = fade; return; }
-    if (recent < 0.26) out.c = min < -1.7 ? WHITE : C[6];
-    else if (recent < 0.5) out.c = SM_A;
-    else if (recent < 0.74) out.c = SM_C;
-    else out.c = SM_D;
+    if (min > 0.8) return;
+    if (min > -0.55) { out.c = SM_INK; out.a = fade; return; }
+    if (recent < 0.5) out.c = min < -1.3 ? WHITE : C[6];
+    else out.c = C[5];
     out.a = fade;
   });
 }
@@ -354,7 +351,7 @@ export function create(o) {
       wind(p);
       ring(p, -1);
       ps.draw(p, "back");
-      drawLegSmear(p, t, C);
+      drawBootStreak(p, t, C);
     },
 
     draw(p) {
