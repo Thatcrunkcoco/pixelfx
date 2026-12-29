@@ -1,12 +1,12 @@
-import { Particles, Lights, P, Rng, fit, hex, clamp, smooth, ease, band, TAU, WHITE, skeleton, DUMMY_PAL } from "../../core/index.js";
-import { swing, onSwing, smear, trace, glowAlong, star, sliver, stone } from "./_lib.js";
+import { Particles, P, Rng, fit, hex, clamp, smooth, ease, TAU, WHITE, skeleton, DUMMY_PAL } from "../../core/index.js";
+import { swing, onSwing, smear, trace, glowAlong, stone } from "./_lib.js";
 import { STAND_POSE } from "../movement/_poses.js";
 import { perFramePoses } from "../movement/_anim.js";
 
 // Roundhouse kick: a fake 360 turn (back to us, arms wide, knee up) unwinds into a high rear-leg roundhouse with the
 // torso arched far back and the leg locked out on one straight line from hip to toe. The wind-up holds until frame 50;
 // the kick runs from 50 to the overshoot. A solid ink-outlined leg smear spans the five fastest frames, a jade crescent
-// rides the boot, and contact lands with a held impact star, sparks, pivot dust and a floor ripple.
+// and an ink-rimmed white slash ride the boot's path, and dust lifts off the pivot and landing feet.
 // One shot, 100 frames at 60 fps (1.67 s).
 
 const FPS = 60, FRAMES = 100, D = FRAMES / FPS, DEG = Math.PI / 180;
@@ -17,8 +17,8 @@ export const meta = {
   name: "Roundhouse kick",
   desc: "A fake 360 turn unwinds into a high rear-leg roundhouse: back turned, arms wide, knee up, torso arched far back as the boot whips across at head height, then folds back to guard.",
   tags: ["melee", "kick", "roundhouse", "spin", "fake-360", "kung-fu", "kickboxing", "heavy", "combat", "directional", "one-shot", "character"],
-  size: [108, 88],
-  origin: [40, 76],
+  size: [96, 72],
+  origin: [34, 62],
   duration: D,
   loop: false,
   fps: FPS,
@@ -139,7 +139,7 @@ export const act = {
 // ---- effect art
 const T_LOAD = f(10), T_TURN = f(20), T_LAUNCH = f(50), T_HIT = f(56), T_PLANT = f(83);
 const SWEEP = T_HIT - T_LAUNCH, ARC_SPAN = 1.303, ARC_W = 5.8, ARC_TRAIL = 0.24, SLASH_SPAN = ARC_SPAN + 0.18;
-const HX = 22, HY = -32, PIVOT_X = 5.5, LAND_X = -6.5;
+const PIVOT_X = 5.5, LAND_X = -6.5;
 const SM_FROM = 50, SM_TO = 56, SM_WIN = 5;
 const SM_INK = hex(DUMMY_PAL.k), SM_A = hex(DUMMY_PAL.A), SM_C = hex(DUMMY_PAL.C), SM_D = hex(DUMMY_PAL.D);
 
@@ -195,7 +195,7 @@ function drawLegSmear(p, t, C) {
 
 export function create(o) {
   const C = fit(o.palette, 8), n = C.length, R = new Rng(o.seed), st = stone(o.dust), floor = () => 0;
-  const ps = new Particles({ rng: R, ground: floor, sparks: [C[7], C[6], C[4], C[3]] }), lights = new Lights();
+  const ps = new Particles({ rng: R, ground: floor });
   // the jade crescent rides the boot's own path: launch toe (14.2, -21.3), bowing under the leg to contact toe (23.2, -33.7)
   const ARC = swing({ cx: 10.515, cy: -33.364, R: 12.65, sy: 1, rot: 0, a0: 1.276, dir: -1 });
   const ECHO = { ...ARC, R: ARC.R - 1.8 };
@@ -203,13 +203,7 @@ export function create(o) {
   const SLASH = swing({ cx: ARC.cx, cy: ARC.cy, R: ARC.R + 2.4, sy: 1, rot: 0, a0: ARC.a0 + 0.02, dir: -1 });
   const headAt = (tt) => ease.inQuad(clamp((tt - T_LAUNCH) / SWEEP));
   const passedAt = (fr) => T_LAUNCH + SWEEP * Math.sqrt(clamp(fr));
-  const spikes = [-3.0, -2.55, -2.05, -1.55, -1.05, -0.55, -0.05, 0.45, 0.95, 1.45].map((a, i) => ({
-    a: a + R.range(-0.08, 0.08), len: (i % 2 ? 8.5 : 13.5) + R.range(0, 2.5), w: i % 2 ? 1.25 : 1.85,
-  }));
-  const rays = [-2.6, -2.05, -1.45, -0.85, -0.25, 0.3, 0.85].map((a, i) => ({
-    a: a + R.range(-0.08, 0.08), r: 6 + R.range(0, 3), v: 10 + R.range(0, 12), arc: (i % 2 ? 0.32 : 0.5) + R.range(0, 0.1),
-  }));
-  let t = 0, scuffed = false, turned = false, hit = false, planted = false;
+  let t = 0, scuffed = false, turned = false, struck = false, planted = false;
 
   // the crescent: thickest behind the boot, tapering to points at both ends, hottest along its leading rim
   const arc = (p, s, w0, lag, rim) => {
@@ -262,14 +256,6 @@ export function create(o) {
     }
   };
 
-  // the floor ring under the pivoting lead foot, far half behind the body and near half in front
-  const ring = (p, half) => {
-    const q = t - T_HIT;
-    if (q < 0 || q >= 0.32) return;
-    const k = q / 0.32, r = 4 + 15 * ease.outCubic(k), th = Math.max(1, 1.8 * (1 - k));
-    band(p, PIVOT_X, 0.5, r, 0.16, th, 0.72 - k * 0.66, [st.shade, C[3], C[4], C[6]], (g) => (half < 0 ? Math.sin(g) < 0 : Math.sin(g) >= 0));
-  };
-
   return {
     update(dt) {
       t += dt;
@@ -282,25 +268,9 @@ export function create(o) {
         turned = true;
         for (let i = 0; i < 5; i++) ps.spawn(P.DUST, PIVOT_X + R.range(-2.5, 2.5), -R.range(0.5, 2), R.range(-34, 34), -R.range(4, 14), R.range(0.28, 0.44), st.dust, R.range(1.3, 2.2));
       }
-      if (!hit && t >= T_HIT) {
-        hit = true;
-        lights.add(HX, HY, 58, C[4], 0.62, 0.36);
-        lights.add(HX, HY, 22, WHITE, 0.85, 0.12);
-        // jade sparks and motes fly off the boot
-        for (let i = 0; i < 20; i++) {
-          const a = R.range(-1.95, 0.55), sp = R.range(70, 160);
-          ps.spawn(P.SPARK, HX + R.range(-2, 2), HY + R.range(-2, 2), Math.cos(a) * sp, Math.sin(a) * sp - R.range(0, 12), R.range(0.14, 0.26));
-        }
-        for (let i = 0; i < 6; i++) {
-          const a = R.range(-2.2, 0.6), d = R.range(3, 9), sp = R.range(50, 130);
-          ps.spawn(P.MOTE, HX + Math.cos(a) * d, HY + Math.sin(a) * d, Math.cos(a) * sp, Math.sin(a) * sp - 15, R.range(0.22, 0.4), R.chance(0.5) ? C[5] : C[6], 0.7);
-        }
-        // twinkles hang round the impact
-        for (let i = 0; i < 7; i++) {
-          const a = R.range(0, TAU), d = R.range(5, 15);
-          ps.spawn(P.STAR, HX + Math.cos(a) * d, HY + Math.sin(a) * d * 0.85, Math.cos(a) * 14, Math.sin(a) * 14 - 8, R.range(0.25, 0.42), R.chance(0.5) ? C[5] : WHITE, R.range(1.2, 2.3), R.range(0.02, 0.1));
-        }
-        // dust rolls off the pivot foot
+      if (!struck && t >= T_HIT) {
+        struck = true;
+        // dust rolls off the pivot foot as the force goes through it
         for (let i = 0; i < 10; i++) {
           const s = i % 2 ? -1 : 1;
           ps.spawn(P.DUST, PIVOT_X + R.range(-2.5, 2.5), -R.range(0.6, 2.2), s * R.range(18, 75) + R.range(-12, 12), -R.range(4, 20), R.range(0.3, 0.52), st.dust, R.range(1.7, 3.0));
@@ -315,19 +285,15 @@ export function create(o) {
         for (let i = 0; i < 4; i++) ps.spawn(P.DUST, LAND_X + R.range(-2, 2), -R.range(0.4, 1.5), R.range(-20, 20), -R.range(3, 9), R.range(0.16, 0.23), st.dust, R.range(1.1, 1.7));
       }
       ps.update(dt);
-      lights.update(dt);
     },
 
     drawBack(p) {
       wind(p);
-      ring(p, -1);
       ps.draw(p, "back");
       drawLegSmear(p, t, C);
     },
 
     draw(p) {
-      ring(p, 1);
-      const q = t - T_HIT;
       // dotted jade trace lingering where the crescent passed
       const tr = smooth(T_HIT + 0.02, T_HIT + 0.56, t), traceT = ARC_SPAN * tr, th = 0.9 * (1 - tr);
       if (traceT > 0.03 && th > 0.01) {
@@ -345,23 +311,7 @@ export function create(o) {
         p.glow(gx, gy, 20, C[4], 0.38 * alive);
         p.glow(gx, gy, 8, WHITE, 0.22 * alive);
       }
-      // the impact star holds through the freeze, then widens, thins and cools
-      if (q >= 0 && q < 0.24) {
-        const out = 1 - smooth(0.04, 0.24, q), sc = 1 + 0.2 * (1 - out), thk = q < 0.04 ? 1 : Math.max(0.3, 1 - ((q - 0.04) / 0.2) * 0.75);
-        star(p, HX, HY, spikes, sc, thk, q < 0.1 ? WHITE : C[7], C[5], C[6], q < 0.1 ? C[1] : C[2]);
-        p.glow(HX, HY, 28, C[4], 0.55 * out);
-        p.glow(HX, HY, 10, WHITE, 0.45 * out);
-      }
-      // curved speed slivers thrown off the impact
-      if (q >= 0 && q < 0.24) {
-        const k = clamp(q / 0.24), out = 1 - k;
-        for (const b of rays) {
-          const r0 = b.r + b.v * ease.outCubic(k);
-          sliver(p, HX, HY, b.a, r0, b.arc * (1 - 0.35 * k), k < 0.35 ? WHITE : k < 0.65 ? C[6] : C[4], out);
-        }
-      }
       ps.draw(p, "front");
-      lights.draw(p);
     },
   };
 }
