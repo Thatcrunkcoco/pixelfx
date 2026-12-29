@@ -20,7 +20,16 @@
 //              other angle in that direction, so a foot can roll heel-to-toe instead of switching. Neither ever goes
 //              through the floor: a boot dropped too low is lifted until it sits on it.
 //   ffyaw, fbyaw  turn the NEAR / FAR boot about the ankle, in radians: 0 points it where the body faces, pi points
-//              it back behind him (a kneeling slide, a boot lying flat behind the shin). ghost  leave after-images
+//              it back behind him (a kneeling slide, a boot lying flat behind the shin). ffroll, fbroll  roll the
+//              NEAR / FAR boot about its own long axis in radians, turning a raised instep towards the viewer or away
+//   ffknee, fbknee  aim the NEAR / FAR knee on the floor plane in radians (0 forward, + towards the viewer, - away),
+//              and ffkneeUp, fbkneeUp lift that aim off the floor, for a roundhouse chamber that turns the knee across
+//              the body and up; unset keeps the forward, slightly open pole
+//   ffstretch, fbstretch  lengthen the NEAR / FAR leg's thigh and shin together (1 is normal, >1 stretches it) for
+//              a cartoon reach without moving the body; unset is 1
+//   ffboot, fbboot  scale the NEAR / FAR boot about the ankle (1 is normal, >1 pops it bigger for a cartoon accent)
+//   look       the head's own facing in radians (0 straight at the target, TURN three-quarters to us), for keeping
+//              the gaze on a mark while the chest turns away; unset follows the chest. ghost  leave after-images
 //
 // How the body works. He faces right, three-quarters towards us, so his near shoulder is on the LEFT of the chest on screen and
 // his far shoulder on the right: for arms raised or open to us, the near hand goes left (fx < 0) and the far hand right (bx > 0). A hand

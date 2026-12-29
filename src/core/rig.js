@@ -54,8 +54,8 @@ function ik(a, target, L1, L2, pole) {
   v = len(v) < 1e-4 ? unit(cross(u, [0, 0, 1])) : unit(v);
   return { joint: add(a, add(mul(u, along), mul(v, h))), end: add(a, to), u, v };
 }
-function frame(t, R) {
-  return { t, R };
+function frame(t, R, s = 1) {
+  return { t, R, s };
 }
 // a frame along a bone: its local x runs down the bone
 function boneFrame(a, b, pole) {
@@ -87,9 +87,11 @@ function solve(pose) {
   const ankleN = [q.ffx, -q.ffy - 1.8, q.fzz ?? 2.4], ankleF = [q.fbx, -q.fby - 1.8, q.bzz ?? -2.4];
   let pelvis = [lean * 0.2 + (q.hipX ?? 0), M.pelvis - q.crouch, 0];
   const hipAt = (s) => add(pelvis, mv(Rp, [0, -M.hipDown, s * M.hipOut]));
-  const maxLeg = (M.thigh + M.shin) * 0.995;
-  for (const [s, a] of [[1, ankleN], [-1, ankleF]]) {
-    const h = hipAt(s), dx = h[0] - a[0], dz = h[2] - a[2], flat = dx * dx + dz * dz;
+  // ffstretch / fbstretch lengthen one leg (thigh and shin together) for a cartoon stretch; unset is 1
+  const stretchN = Math.max(0.4, Math.min(2.5, q.ffstretch ?? 1)), stretchF = Math.max(0.4, Math.min(2.5, q.fbstretch ?? 1));
+  const thighN = M.thigh * stretchN, shinN = M.shin * stretchN, thighF = M.thigh * stretchF, shinF = M.shin * stretchF;
+  for (const [s, a, th, sh] of [[1, ankleN, thighN, shinN], [-1, ankleF, thighF, shinF]]) {
+    const h = hipAt(s), dx = h[0] - a[0], dz = h[2] - a[2], flat = dx * dx + dz * dz, maxLeg = (th + sh) * 0.995;
     if (flat < maxLeg * maxLeg) {
       const top = a[1] + Math.sqrt(maxLeg * maxLeg - flat);
       if (h[1] > top) pelvis = [pelvis[0], pelvis[1] - (h[1] - top), pelvis[2]];
@@ -101,8 +103,9 @@ function solve(pose) {
   const chest = add(waist, [Math.sin(tilt) * M.spine2 + sway * 0.65, Math.cos(tilt) * M.spine2, 0]);
   // neck lifts (+) or sinks (-) the head relative to the chest, so a run can keep the gaze steady over the bob
   const neck = add(chest, mv(Rc, [0, M.neckUp + (q.neck ?? 0), 0]));
-  // the head keeps looking where he's going: it takes only part of the lean and part of the turn
-  const headTurn = M.turn * 0.9 + (turn - M.turn) * 0.35, nod = tilt * 0.35 + (q.hy ?? 0) * 7 * DEG, headRoll = (q.hx ?? 0) * 7 * DEG;
+  // the head keeps looking where he's going: it takes only part of the lean and part of the turn; `look` pins its
+  // own facing (radians, 0 is straight at the target) so the gaze can stay on a mark while the body turns under it
+  const headTurn = q.look ?? (M.turn * 0.9 + (turn - M.turn) * 0.35), nod = tilt * 0.35 + (q.hy ?? 0) * 7 * DEG, headRoll = (q.hx ?? 0) * 7 * DEG;
   const Rh = mm(rotZ(-nod - headRoll), rotY(-headTurn));
   const head = add(neck, mv(Rh, [0.15, M.headUp, 0]));
   // the arms: shoulders reach a little towards a far hand
@@ -140,9 +143,17 @@ function solve(pose) {
   // The pole is mirrored per side (x stays forward, z flips with the side) but then turned with the hips, which has
   // the same effect on both: a shared world-space direction would resolve to different planes per side, and with
   // identical mirrored foot positions the near knee bent 14.7 degrees against the far knee's 24.5.
-  const kneePole = (s) => mv(mm(rotZ(-tilt * 0.25), rotY(0)), [1, 0, s * 0.35]);
+  // ffknee / fbknee aim a knee on the floor plane (radians: 0 forward, + towards the viewer, - away) and ffkneeUp /
+  // fbkneeUp lift the aim off it, for kicks that turn the leg across the body and chamber the knee high; unset keeps
+  // the old forward pole, a little out on each side
+  const kneePole = (s) => {
+    const aim = s > 0 ? q.ffknee : q.fbknee, up = s > 0 ? q.ffkneeUp : q.fbkneeUp, T = rotZ(-tilt * 0.25);
+    if (aim === undefined && up === undefined) return mv(T, [1, 0, s * 0.35]);
+    const a = aim ?? (s > 0 ? 0.337 : -0.337), el = up ?? 0, c = Math.cos(el);
+    return mv(T, [c * Math.cos(a), Math.sin(el), c * Math.sin(a)]);
+  };
   const hipN = hipAt(1), hipF = hipAt(-1);
-  const legN = ik(hipN, ankleN, M.thigh, M.shin, kneePole(1)), legF = ik(hipF, ankleF, M.thigh, M.shin, kneePole(-1));
+  const legN = ik(hipN, ankleN, thighN, shinN, kneePole(1)), legF = ik(hipF, ankleF, thighF, shinF, kneePole(-1));
   const footDir = (s) => { const t = hipTurn * 0.6 + s * 8 * DEG; return [Math.cos(t), 0, Math.sin(t)]; };
   const B = {
     pelvis: frame(pelvis, Rp), waist: frame(waist, mm(rotZ(-tilt * 0.6), rotY(-(turn + hipTurn) / 2))), chest: frame(chest, Rc), head: frame(head, Rh), neck: frame(neck, Rh),
@@ -162,13 +173,17 @@ function solve(pose) {
     // ffyaw / fbyaw turn the boot about the ankle: 0 points it where the body faces, pi points it back behind him
     const yaw = -Math.atan2(footDir(weak)[2], footDir(weak)[0]) + (q[weak > 0 ? "ffyaw" : "fbyaw"] ?? 0);
     const want = toe === true ? TOE_ANGLE * DEG : typeof toe === "number" ? toe * DEG : 0;
-    const R0 = mm(rotY(yaw), rotZ(-want));
+    // ffroll / fbroll roll the boot about its own long axis (radians) so a raised kick can turn its instep to the target
+    const roll = q[weak > 0 ? "ffroll" : "fbroll"] ?? 0;
+    // ffboot / fbboot scale the whole boot about the ankle for a cartoon pop; unset is 1
+    const bs = Math.max(0.5, Math.min(1.8, q[weak > 0 ? "ffboot" : "fbboot"] ?? 1));
+    const R0 = mm(mm(rotY(yaw), rotZ(-want)), rotX(roll));
     // the toe as it hangs off the ankle: heel at the ankle, toe out along the boot
-    const heel = add(end, mv(R0, [-1.5, -0.6, 0])), tip = add(heel, mv(R0, [6.1, -0.5, 0]));
+    const heel = add(end, mv(R0, [-1.5 * bs, -0.6 * bs, 0])), tip = add(heel, mv(R0, [6.1 * bs, -0.5 * bs, 0]));
     // if the toe is through the floor, lift the ankle just enough to sit the boot on it — the heel is the pivot a foot
     // really rolls on, so this raises the boot rather than tilting it a second time
     const under = Math.max(0, -Math.min(heel[1], tip[1]));
-    return frame(add(end, [0, under, 0]), R0);
+    return frame(add(end, [0, under, 0]), R0, bs);
   };
   B.footN = footAt(1, q.toeF);
   B.footF = footAt(-1, q.toeB);
@@ -268,11 +283,13 @@ function drawBody(S) {
     useFrame(nameS);
     sweep(L.joint, L.end, 2.15, 1.4, sh, 0, 0.4);
     useFrame(nameFt);
-    const R = F_(nameFt).R, a = F_(nameFt).t;
+    const F = F_(nameFt), R = F.R, a = F.t, bs = F.s ?? 1;
     // the boot: a short shaft with a cuff that sits proud of the shin (so the boot has a readable top edge), then the
-    // foot from heel to toe
-    sweep(add(a, mv(R, [0, 1.0, 0])), add(a, mv(R, [0, 0.1, 0])), 1.75, 1.9, fo, 0);
-    sweep(add(a, mv(R, [-1.5, -0.6, 0])), add(a, mv(R, [4.6, -1.1, 0])), 1.7, 1.25, fo, 0);
+    // foot from heel to toe; ffboot / fbboot scale it about the ankle
+    sweep(add(a, mv(R, [0, 1.0 * bs, 0])), add(a, mv(R, [0, 0.1 * bs, 0])), 1.75 * bs, 1.9 * bs, fo, 0);
+    sweep(add(a, mv(R, [-1.5 * bs, -0.6 * bs, 0])), add(a, mv(R, [4.6 * bs, -1.1 * bs, 0])), 1.7 * bs, 1.25 * bs, fo, 0);
+    // a popped boot needs an instep bridge between cuff and toe, or its scaled silhouette splits at the top
+    if (bs > 1.001) ellipsoid(add(a, mv(R, [1.3 * bs, 0.15 * bs, 0])), R, [2.7 * bs, 1.45 * bs, 1.75 * bs], fo, 0);
   };
   leg(false, legN, hipN, PART.thighN, PART.kneeN, PART.shinN, PART.footN, "thighN", "shinN", "footN");
   leg(true, legF, hipF, PART.thighF, PART.kneeF, PART.shinF, PART.footF, "thighF", "shinF", "footF");
