@@ -87,9 +87,11 @@ function solve(pose) {
   const ankleN = [q.ffx, -q.ffy - 1.8, q.fzz ?? 2.4], ankleF = [q.fbx, -q.fby - 1.8, q.bzz ?? -2.4];
   let pelvis = [lean * 0.2 + (q.hipX ?? 0), M.pelvis - q.crouch, 0];
   const hipAt = (s) => add(pelvis, mv(Rp, [0, -M.hipDown, s * M.hipOut]));
-  const maxLeg = (M.thigh + M.shin) * 0.995;
-  for (const [s, a] of [[1, ankleN], [-1, ankleF]]) {
-    const h = hipAt(s), dx = h[0] - a[0], dz = h[2] - a[2], flat = dx * dx + dz * dz;
+  // ffstretch / fbstretch lengthen one leg (thigh and shin together) for a cartoon stretch; unset is 1
+  const stretchN = Math.max(0.4, Math.min(2.5, q.ffstretch ?? 1)), stretchF = Math.max(0.4, Math.min(2.5, q.fbstretch ?? 1));
+  const thighN = M.thigh * stretchN, shinN = M.shin * stretchN, thighF = M.thigh * stretchF, shinF = M.shin * stretchF;
+  for (const [s, a, th, sh] of [[1, ankleN, thighN, shinN], [-1, ankleF, thighF, shinF]]) {
+    const h = hipAt(s), dx = h[0] - a[0], dz = h[2] - a[2], flat = dx * dx + dz * dz, maxLeg = (th + sh) * 0.995;
     if (flat < maxLeg * maxLeg) {
       const top = a[1] + Math.sqrt(maxLeg * maxLeg - flat);
       if (h[1] > top) pelvis = [pelvis[0], pelvis[1] - (h[1] - top), pelvis[2]];
@@ -151,7 +153,7 @@ function solve(pose) {
     return mv(T, [c * Math.cos(a), Math.sin(el), c * Math.sin(a)]);
   };
   const hipN = hipAt(1), hipF = hipAt(-1);
-  const legN = ik(hipN, ankleN, M.thigh, M.shin, kneePole(1)), legF = ik(hipF, ankleF, M.thigh, M.shin, kneePole(-1));
+  const legN = ik(hipN, ankleN, thighN, shinN, kneePole(1)), legF = ik(hipF, ankleF, thighF, shinF, kneePole(-1));
   const footDir = (s) => { const t = hipTurn * 0.6 + s * 8 * DEG; return [Math.cos(t), 0, Math.sin(t)]; };
   const B = {
     pelvis: frame(pelvis, Rp), waist: frame(waist, mm(rotZ(-tilt * 0.6), rotY(-(turn + hipTurn) / 2))), chest: frame(chest, Rc), head: frame(head, Rh), neck: frame(neck, Rh),

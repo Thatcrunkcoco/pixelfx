@@ -25,6 +25,8 @@
 //   ffknee, fbknee  aim the NEAR / FAR knee on the floor plane in radians (0 forward, + towards the viewer, - away),
 //              and ffkneeUp, fbkneeUp lift that aim off the floor, for a roundhouse chamber that turns the knee across
 //              the body and up; unset keeps the forward, slightly open pole
+//   ffstretch, fbstretch  lengthen the NEAR / FAR leg's thigh and shin together (1 is normal, >1 stretches it) for
+//              a cartoon reach without moving the body; unset is 1
 //   look       the head's own facing in radians (0 straight at the target, TURN three-quarters to us), for keeping
 //              the gaze on a mark while the chest turns away; unset follows the chest. ghost  leave after-images
 //

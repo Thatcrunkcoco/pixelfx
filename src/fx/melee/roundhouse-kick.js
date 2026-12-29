@@ -17,8 +17,8 @@ export const meta = {
   name: "Roundhouse kick",
   desc: "A fake 360 turn unwinds into a high rear-leg roundhouse: back turned, arms wide, knee up, then the boot whips across on a huge diagonal blue slash and folds back to guard.",
   tags: ["melee", "kick", "roundhouse", "spin", "fake-360", "slash", "kung-fu", "kickboxing", "heavy", "combat", "directional", "one-shot", "character"],
-  size: [96, 72],
-  origin: [34, 62],
+  size: [100, 72],
+  origin: [38, 62],
   duration: D,
   loop: false,
   fps: FPS,
@@ -35,74 +35,75 @@ export const meta = {
 const NEUTRAL = {
   ...STAND_POSE, x: 0, y: 0, hipTurn: TURN, sway: 0, roll: 0, neck: 0, hx: 0, hy: 0,
   fz: 4.5, bz: -4.5, fzz: 2.4, bzz: -2.4, ffyaw: 0, fbyaw: 0, ffroll: 0, fbroll: 0,
-  ffknee: KNEE_N, fbknee: KNEE_B, ffkneeUp: 0, fbkneeUp: 0, look: LOOK, toeF: 0, toeB: 0, ffx: 5.5, fbx: -6.5,
+  ffknee: KNEE_N, fbknee: KNEE_B, ffkneeUp: 0, fbkneeUp: 0, ffstretch: 1, fbstretch: 1, look: LOOK, toeF: 0, toeB: 0, ffx: 5.5, fbx: -6.5,
 };
 
 // ---- the key drawings
 const GUARD = { ...NEUTRAL, crouch: 2, lean: 2, hipX: 0.3, hipTurn: 0.72, turn: 0.68, look: 0.25, hy: 0.3, fx: 3.5, fy: -26.5, fz: 5.2, bx: 9.5, by: -25.5, bz: -3.8 };
 const LOAD = {
-  ...GUARD, x: 0.7, hipX: 1.0, crouch: 5, lean: 4, hipTurn: 1.25, turn: 1.2, sway: 0.4, look: 0.14, hy: 0.4,
+  ...GUARD, hipX: 0.0, crouch: 5, lean: 4, hipTurn: 1.25, turn: 1.2, sway: 0.4, look: 0.14, hy: 0.4,
   toeB: 36, fbknee: -0.24, fx: 4, fy: -27.5, bx: -1, by: -21, bz: -4.5,
 };
 // the fake 360: back to us, arms flung wide, weight coiled on the lead leg
 const TURN_BACK = {
-  ...GUARD, x: 1.0, hipX: 1.0, crouch: 6, lean: 4.5, sway: 0, roll: 0, neck: 0.2, hy: 0.35, hx: 0.1,
+  ...GUARD, hipX: -0.3, crouch: 6, lean: 4.5, sway: 0, roll: 0, neck: 0.2, hy: 0.35, hx: 0.1,
   hipTurn: 2.15, turn: 2.2, look: 0.12, toeF: 38, ffyaw: 0.3, toeB: 38, fbknee: -0.3,
   fx: -9.5, fy: -24.5, fz: 4.5, bx: 10.5, by: -25.5, bz: -3.5,
 };
 // still turned away, knee up and arms pulled in for the whip
 const COIL = {
-  ...GUARD, x: 1.6, hipX: 1.3, crouch: 3, lean: 2, sway: -1, roll: 0.12, neck: 0.3, hy: 0.25, hx: -0.1,
+  ...GUARD, hipX: 0.3, crouch: 3, lean: 2, sway: -1, roll: 0.12, neck: 0.3, hy: 0.25, hx: -0.1,
   hipTurn: 2.5, turn: 2.45, look: 0.1, toeF: 42, ffyaw: 0.35,
   fbx: 6.5, fby: -16, bzz: 1.4, fbknee: 0.1, fbkneeUp: 1.05, fbyaw: -0.8, toeB: 35, fbroll: 0.5,
   fx: -3, fy: -25, fz: 5, bx: 6, by: -24, bz: -4.5,
 };
 // facing the target again, knee cocked high, far arm trailing: the beat before the kick
 const CHAMBER = {
-  ...GUARD, x: 1.8, hipX: 1.5, crouch: 2, lean: -2, sway: -3, roll: 0.15, neck: 0.4, hy: 0.15, hx: -0.15,
+  ...GUARD, hipX: 1.0, crouch: 2, lean: -2, sway: -3, roll: 0.15, neck: 0.4, hy: 0.15, hx: -0.15,
   hipTurn: 1.5, turn: 0.85, look: 0.1, toeF: 30, ffyaw: 0.1,
   fbx: 6.5, fby: -16, bzz: 1.4, fbknee: 0.25, fbkneeUp: 1.05, fbyaw: -0.8, toeB: 35, fbroll: 0.5,
   fx: -3.5, fy: -29.5, fz: 5, bx: -6.5, by: -20.5, bz: -5,
 };
-// frame 50: the kick starts here, hips rolling over, far arm flung open, leg unfolding low and out
+// the small beat at the top of the chamber, before the kick lets go
+const CHAMBER_HOLD = { ...CHAMBER, hipX: 1.1, crouch: 3, lean: -3, sway: -3.5, roll: 0.2, fby: -17, fbstretch: 1.03, fx: -4, fy: -29.5, bx: -7, by: -20.5 };
 const LAUNCH = {
-  ...GUARD, x: 4.0, hipX: 3.8, crouch: 1, lean: -6, sway: -4, roll: 0.3, neck: 0.4, hy: 0.2, hx: -0.2,
+  ...GUARD, hipX: 2.1, crouch: 1, lean: -6, sway: -4, roll: 0.3, neck: 0.4, hy: 0.2, hx: -0.2,
   hipTurn: 1.82, turn: 0.55, look: 0.07, toeF: 42, ffyaw: 0.2,
-  fbx: 12.0, fby: -21.5, bzz: 1.6, fbknee: 0.2, fbkneeUp: 0.95, fbyaw: 0.35, toeB: -5, fbroll: 0,
-  fx: -7.5, fy: -28.5, fz: 5, bx: 11.5, by: -23, bz: -4.5,
+  fbx: 13.0, fby: -22.0, bzz: 1.6, fbknee: 0.2, fbkneeUp: 0.95, fbyaw: 0.35, toeB: -5, fbroll: 0, fbstretch: 1.12,
+  fx: -8.5, fy: -28.5, fz: 5, bx: -13, by: -20.5, bz: -5,
 };
 // frame 53: the roundhouse arc — knee still high, shin whipping far out to the right before it rises to the contact
 const SWEEP = {
-  ...GUARD, x: 7.6, hipX: 7.3, crouch: 0, lean: -14, sway: -5.5, roll: 0.35, neck: 0.35, hy: 0.2, hx: -0.2,
+  ...GUARD, hipX: 5.2, crouch: 0, lean: -15, sway: -5.5, roll: 0.35, neck: 0.35, hy: 0.2, hx: -0.2,
   hipTurn: 1.87, turn: 0.32, look: 0.06, toeF: 42, ffyaw: 0.22,
-  fbx: 22.5, fby: -24.5, bzz: 1.0, fbknee: 0.15, fbkneeUp: 0.8, fbyaw: 0.55, toeB: -20, fbroll: 0,
-  fx: -10, fy: -28.5, fz: 5, bx: -18.5, by: -17.5, bz: -5,
+  fbx: 24.5, fby: -25.0, bzz: 1.0, fbknee: 0.15, fbkneeUp: 0.8, fbyaw: 0.55, toeB: -20, fbroll: 0, fbstretch: 1.22,
+  fx: -13, fy: -28.5, fz: 5, bx: -22.5, by: -17.5, bz: -5,
 };
-// the hero frame: torso arched far back, hip rolled over, boot on the end of one huge straight line
+// the hero frame: torso arched far back, hip rolled over, boot on the end of one huge straight stretched line
 const CONTACT = {
-  ...GUARD, x: 13.0, hipX: 12.7, crouch: -1, lean: -28, sway: -11, roll: 0.5, neck: 0.4, hy: 0.2, hx: -0.2,
+  ...GUARD, hipX: 8.8, crouch: -1, lean: -28, sway: -11, roll: 0.5, neck: 0.4, hy: 0.2, hx: -0.2,
   hipTurn: 1.95, turn: 0.15, look: 0.05, toeF: 45, ffyaw: 0.25,
-  fbx: 25.9, fby: -35.0, bzz: 0.6, fbknee: 0.2, fbkneeUp: 0.35, fbyaw: 0.73, toeB: -53, fbroll: 0,
-  fx: -15, fy: -28.5, fz: 5, bx: -21.5, by: -16.5, bz: -5,
+  fbx: 27.5, fby: -36.5, bzz: 0.6, fbknee: 0.2, fbkneeUp: 0.35, fbyaw: 0.73, toeB: -46, fbroll: 0, fbstretch: 1.32,
+  fx: -18.5, fy: -28.5, fz: 5, bx: -25, by: -16.5, bz: -5,
 };
 const OVERSHOOT = {
-  ...GUARD, x: 10.5, hipX: 8.0, crouch: 2, lean: -13, sway: -5, roll: 0.3, neck: 0.3, hy: 0.3, hx: -0.1,
+  ...GUARD, hipX: 4.8, crouch: 2, lean: -13, sway: -5, roll: 0.3, neck: 0.3, hy: 0.3, hx: -0.1,
   hipTurn: 2.5, turn: -0.25, look: 0.1, toeF: 40, ffyaw: 0.2,
-  fbx: 15.5, fby: -26.5, bzz: 1.6, fbknee: 0.4, fbkneeUp: 0.45, fbyaw: 0.2, toeB: 30, fbroll: 0.6,
-  fx: -10, fy: -28.5, fz: 5, bx: -18, by: -17, bz: -5,
+  fbx: 17.5, fby: -26.5, bzz: 1.6, fbknee: 0.4, fbkneeUp: 0.45, fbyaw: 0.2, toeB: 30, fbroll: 0.6, fbstretch: 1.15,
+  fx: -13, fy: -28.5, fz: 5, bx: -21, by: -17, bz: -5,
 };
 const RECHAMBER = {
-  ...GUARD, x: 6.0, hipX: 3.8, crouch: 4, lean: 0, sway: -1, roll: 0.1, neck: 0.15, hy: 0.3,
+  ...GUARD, hipX: 1.2, crouch: 4, lean: 0, sway: -1, roll: 0.1, neck: 0.15, hy: 0.3,
   hipTurn: 1.45, turn: 0.5, look: 0.15, toeF: 26, ffyaw: 0.15,
-  fbx: 6.5, fby: -17, bzz: 1.6, fbknee: 0.25, fbkneeUp: 1.05, fbyaw: -0.5, toeB: 35, fbroll: 0.4,
+  fbx: 6.5, fby: -17, bzz: 1.6, fbknee: 0.25, fbkneeUp: 1.05, fbyaw: -0.5, toeB: 35, fbroll: 0.4, fbstretch: 1.05,
   fx: 2.5, fy: -27.5, fz: 5.2, bx: 7, by: -22.5, bz: -4.2,
 };
 const PLANT = {
-  ...GUARD, x: 3.4, hipX: 1.6, crouch: 5, lean: 3, sway: 0, roll: 0, neck: 0.1, hy: 0.35,
+  ...GUARD, hipX: 0.4, crouch: 5, lean: 3, sway: 0, roll: 0, neck: 0.1, hy: 0.35,
   hipTurn: 0.75, turn: 0.68, look: 0.25, toeF: 0, ffyaw: 0, fbx: -6.5, fby: -4, bzz: -2.4, fbknee: -0.34, fbkneeUp: 0, fbyaw: 0, toeB: 0, fbroll: 0,
   fx: 3.8, fy: -26.5, fz: 5.2, bx: 9.3, by: -25.2, bz: -3.8,
 };
-const SETTLE = { ...GUARD, x: 1.2, hipX: 0.8, crouch: 4.5, lean: 3.2, sway: 0, roll: 0, hy: 0.4, fx: 3.6, fy: -26.2, bx: 9.4, by: -25.2 };
+const SETTLE = { ...GUARD, hipX: 0.16, crouch: 4.5, lean: 3.2, sway: 0, roll: 0, hy: 0.4, fx: 3.6, fy: -26.2, bx: 9.4, by: -25.2 };
 
 // named keyframes, on whole 60 fps frames
 const f = (n) => n / FPS;
@@ -112,6 +113,7 @@ export const keyframes = [
   { name: "Turn away", t: f(20), pose: TURN_BACK },
   { name: "Coil + knee", t: f(31), pose: COIL },
   { name: "Chamber", t: f(41), pose: CHAMBER },
+  { name: "Chamber hold", t: f(44), pose: CHAMBER_HOLD },
   { name: "Launch", t: f(50), pose: LAUNCH },
   { name: "Sweep", t: f(53), pose: SWEEP },
   { name: "Contact", t: f(56), pose: CONTACT },
@@ -129,9 +131,10 @@ const KEYS = [
   [f(20), TURN_BACK],
   [f(31), COIL],
   [f(41), CHAMBER],
+  [f(44), CHAMBER_HOLD],
   [f(50), LAUNCH],
   [f(53), SWEEP],
-  [f(56), CONTACT, "in"],
+  [f(56), CONTACT],
   [f(64), OVERSHOOT, "out"],
   [f(73), RECHAMBER],
   [f(83), PLANT, "out"],
@@ -145,8 +148,8 @@ export const act = {
 };
 
 // ---- effect art
-const T_LOAD = f(10), T_TURN = f(20), T_LAUNCH = f(50), T_HIT = f(56), T_PLANT = f(83);
-const KICK_T = T_HIT - T_LAUNCH, SPAN = TAU, W = 10.5, WE = 3.4, FLARE = 0.3;
+const T_LOAD = f(10), T_TURN = f(20), T_COIL = f(31), T_LAUNCH = f(50), T_HIT = f(56), T_PLANT = f(83);
+const T_RING = f(47), RING_T = T_HIT - T_RING, SPAN = TAU, W = 9.5, WE = 3.0, FLARE = 0.3;
 const PIVOT_X = 5.5, LAND_X = -6.5;
 const SM_FROM = 50, SM_TO = 56, SM_WIN = 5;
 const SM_INK = hex(DUMMY_PAL.k), SM_A = hex(DUMMY_PAL.A), SM_C = hex(DUMMY_PAL.C), SM_D = hex(DUMMY_PAL.D);
@@ -193,8 +196,8 @@ function drawLegSmear(p, t, C) {
     }
     if (min > 0.85) return;
     if (min > -0.65) { out.c = SM_INK; out.a = fade; return; }
-    if (recent < 0.22) out.c = min < -2.2 ? WHITE : C[6];
-    else if (recent < 0.48) out.c = SM_A;
+    if (recent < 0.26) out.c = min < -1.7 ? WHITE : C[6];
+    else if (recent < 0.5) out.c = SM_A;
     else if (recent < 0.74) out.c = SM_C;
     else out.c = SM_D;
     out.a = fade;
@@ -204,22 +207,23 @@ function drawLegSmear(p, t, C) {
 export function create(o) {
   const C = fit(o.palette, 8), n = C.length, R = new Rng(o.seed), st = stone(o.dust), floor = () => 0;
   const ps = new Particles({ rng: R, ground: floor, sparks: [C[7], C[6], C[4], C[3]] });
-  // spin-slash's ring on a diagonal plane for the kick: centred on the fighter, tilted -0.5, squashed 0.48, R 30,
-  // sweeping a full turn and closing just past the contact toe at the upper right
-  const A = swing({ cx: 8, cy: -23, R: 30, sy: 0.48, rot: -0.5, a0: -0.3, dir: -1 });
+  // spin-slash's ring on a diagonal plane for the kick: centred on the fighter, tilted -0.5, squashed 0.48, R 30.5,
+  // sweeping a full turn over 9 frames (f47-f56) with spin slash's fast-start ease, closing on the contact toe
+  const A = swing({ cx: 3.97, cy: -21.97, R: 30.5, sy: 0.48, rot: -0.5, a0: -0.1, dir: -1 });
   const E = { ...A, R: A.R * 0.8 };
   // the far half of the ring sits deeper in the ramp, as in spin slash
   const DIM = [C[0], C[0], C[1], C[2], C[3], C[4], C[5], C[6]];
-  const headAt = (tt) => ease.inQuad(clamp((tt - T_LAUNCH) / KICK_T));
-  const passedAt = (fr) => T_LAUNCH + KICK_T * Math.sqrt(clamp(fr));
-  let t = 0, scuffed = false, turned = false, struck = false, planted = false, lastU = 0;
+  // spin slash's turn curve and its inverse: fast out of the gate, settling into the close
+  const ringHead = (tt) => 1 - Math.pow(1 - clamp((tt - T_RING) / RING_T), 1.6);
+  const ringPassed = (fr) => T_RING + RING_T * (1 - Math.pow(1 - clamp(fr), 1 / 1.6));
+  let t = 0, scuffed = false, turned = false, coiled = false, struck = false, planted = false, lastU = 0;
 
   // spin-slash's smear body: thickest just behind the edge, white rim while fresh, cooling inward and toward the tail
   const body = (p, s, w0, lag, half, rim) => {
-    const tt = t - lag, U = SPAN * headAt(tt), ramp = half < 0 ? DIM : C;
+    const tt = t - lag, U = SPAN * ringHead(tt), ramp = half < 0 ? DIM : C;
     if (U < 0.02 || tt > T_HIT + 0.02) return;
     smear(p, s, 0, U, w0, (u, r, out) => {
-      const age = Math.max(0, tt - passedAt(u / SPAN)), lead = U - u;
+      const age = Math.max(0, tt - ringPassed(u / SPAN)), lead = U - u;
       const w = w0 * Math.pow(clamp(lead / 0.85, 0, 1), 0.5) * (0.3 + 0.7 * Math.exp(-age / 0.075)) * Math.pow(clamp(u / 1.3, 0, 1), 0.7);
       if (w < 0.45) return;
       const q = (s.R - r) / w;
@@ -235,12 +239,12 @@ export function create(o) {
     body(p, E, WE, 0.025, half, false);
     body(p, A, W, 0, half, true);
     if (t < T_HIT + 0.04)
-      glowAlong(p, A, A.R - 3, 0, SPAN * headAt(t), 11, C[3], (u) => (half < 0 ? 0.2 : 0.3) * Math.exp(-Math.max(0, t - passedAt(u / SPAN)) / 0.08), half, 0.35);
+      glowAlong(p, A, A.R - 3, 0, SPAN * ringHead(t), 11, C[3], (u) => (half < 0 ? 0.2 : 0.3) * Math.exp(-Math.max(0, t - ringPassed(u / SPAN)) / 0.08), half, 0.35);
     if (t < T_HIT) return;
     // closure: the closed ring flares white through the freeze, swells, thins, cools and breaks into dots
     const f = (t - T_HIT) / FLARE, ramp = half < 0 ? DIM : C;
     if (f < 1) {
-      const Rf = A.R + 5.5 * ease.outCubic(f), th = f < 0.13 ? 7.5 : Math.max(1, 5.5 * Math.pow(1 - f, 1.5) + 0.6), S = { ...A, R: Rf };
+      const Rf = A.R + 4.2 * ease.outCubic(f), th = f < 0.13 ? 6.8 : Math.max(1, 5 * Math.pow(1 - f, 1.5) + 0.6), S = { ...A, R: Rf };
       const step = f < 0.13 ? 6 : f < 0.3 ? 5 : f < 0.55 ? 4 : 3;
       smear(p, S, 0, SPAN, th, (u, r, out) => {
         const q = (Rf - r) / th;
@@ -254,17 +258,19 @@ export function create(o) {
     if (k > 0) trace(p, A, A.R - 0.5, 0, SPAN, ramp[4], (u) => clamp(k * 1.5 - rand(Math.floor(u * 30), 5) * 0.8) * 0.95, half);
   };
 
-  // a thin blue wind that coils round the waist while the fake 360 turns him away and back
+  // a blue wind that coils round the waist while the fake 360 turns him away, tightening as the chamber loads
   const wind = (p) => {
-    const wk = smooth(0.23, 0.36, t) * (1 - smooth(0.62, 0.78, t));
+    const wk = smooth(0.2, 0.34, t) * (1 - smooth(0.64, 0.8, t));
     if (wk <= 0.01) return;
+    const prog = smooth(0.35, 0.78, t);
     for (let j = 0; j < 4; j++) {
-      const a0 = t * 10.5 + j * (TAU / 4), cx = 2.4 + 0.8 * smooth(0.2, 0.5, t), cy = -21 + (j % 3) * 1.7, rx = 14 - (j % 3) * 1.2, ry = 5.6 + (j % 2) * 0.5, tilt = -0.24;
-      for (let d = 0; d < 2.3; d += 0.09) {
+      const a0 = t * 10.5 + j * (TAU / 4), cx = 2.4 + 0.8 * smooth(0.2, 0.5, t), cy = -21 + (j % 3) * 1.7;
+      const rx = 15.5 - 3.5 * prog - (j % 3) * 1.2, ry = 6.2 - 1.2 * prog + (j % 2) * 0.5, tilt = -0.24;
+      for (let d = 0; d < 2.3; d += 0.08) {
         const a = a0 + d, ex = Math.cos(a) * rx, ey = Math.sin(a) * ry;
         const x = cx + ex * Math.cos(tilt) - ey * Math.sin(tilt), y = cy + ex * Math.sin(tilt) + ey * Math.cos(tilt);
         const k = wk * Math.pow(1 - d / 2.3, 1.1) * Math.min(1, d / 0.18);
-        p.dot(x, y, d < 0.32 ? C[6] : d < 1.0 ? C[5] : C[3], k * 1.1);
+        p.dot(x, y, d < 0.32 ? C[6] : d < 1.0 ? C[5] : C[3], k * 1.35);
       }
     }
   };
@@ -273,7 +279,7 @@ export function create(o) {
     update(dt) {
       t += dt;
       // shavings peel off the edge as it goes round, flung along its path (as spin slash)
-      const U = SPAN * headAt(t);
+      const U = SPAN * ringHead(t);
       if (t < T_HIT) {
         for (let u = lastU; u < U; u += 0.3) {
           const tr = travel(A, u), ox = tr.x - A.cx, oy = tr.y - A.cy, l = Math.hypot(ox, oy) || 1, sp = R.range(28, 80);
@@ -288,7 +294,11 @@ export function create(o) {
       }
       if (!turned && t >= T_TURN) {
         turned = true;
-        for (let i = 0; i < 5; i++) ps.spawn(P.DUST, PIVOT_X + R.range(-2.5, 2.5), -R.range(0.5, 2), R.range(-34, 34), -R.range(4, 14), R.range(0.28, 0.44), st.dust, R.range(1.3, 2.2));
+        for (let i = 0; i < 7; i++) ps.spawn(P.DUST, PIVOT_X + R.range(-2.5, 2.5), -R.range(0.5, 2), R.range(-38, 38), -R.range(4, 15), R.range(0.28, 0.44), st.dust, R.range(1.3, 2.3));
+      }
+      if (!coiled && t >= T_COIL) {
+        coiled = true;
+        for (let i = 0; i < 4; i++) ps.spawn(P.DUST, PIVOT_X + R.range(-2.5, 2.5), -R.range(0.5, 2), R.range(-32, 32), -R.range(4, 14), R.range(0.26, 0.4), st.dust, R.range(1.2, 2.0));
       }
       if (!struck && t >= T_HIT) {
         struck = true;
@@ -303,13 +313,13 @@ export function create(o) {
           ps.spawn(P.SPARK, end.x, end.y, Math.cos(a) * sp, Math.sin(a) * sp - R.range(6, 22), R.range(0.12, 0.2));
         }
         // dust rolls off the pivot foot as the force goes through it
-        for (let i = 0; i < 10; i++) {
+        for (let i = 0; i < 14; i++) {
           const s = i % 2 ? -1 : 1;
-          ps.spawn(P.DUST, PIVOT_X + R.range(-2.5, 2.5), -R.range(0.6, 2.2), s * R.range(18, 75) + R.range(-12, 12), -R.range(4, 20), R.range(0.3, 0.52), st.dust, R.range(1.7, 3.0));
+          ps.spawn(P.DUST, PIVOT_X + R.range(-2.5, 2.5), -R.range(0.6, 2.2), s * R.range(22, 85) + R.range(-12, 12), -R.range(4, 22), R.range(0.3, 0.52), st.dust, R.range(1.8, 3.2));
         }
-        for (let i = 0; i < 3; i++) {
+        for (let i = 0; i < 4; i++) {
           const s = i % 2 ? -1 : 1;
-          ps.spawn(P.SMOKE, PIVOT_X + s * R.range(0, 3), -R.range(1, 3), s * R.range(18, 50), -R.range(5, 15), R.range(0.42, 0.58), st.dust, R.range(3.4, 4.8), R.range(0.02, 0.06));
+          ps.spawn(P.SMOKE, PIVOT_X + s * R.range(0, 3), -R.range(1, 3), s * R.range(20, 55), -R.range(5, 16), R.range(0.42, 0.58), st.dust, R.range(3.8, 5.2), R.range(0.02, 0.06));
         }
       }
       if (!planted && t >= T_PLANT) {
