@@ -54,8 +54,8 @@ function ik(a, target, L1, L2, pole) {
   v = len(v) < 1e-4 ? unit(cross(u, [0, 0, 1])) : unit(v);
   return { joint: add(a, add(mul(u, along), mul(v, h))), end: add(a, to), u, v };
 }
-function frame(t, R) {
-  return { t, R };
+function frame(t, R, s = 1) {
+  return { t, R, s };
 }
 // a frame along a bone: its local x runs down the bone
 function boneFrame(a, b, pole) {
@@ -175,13 +175,15 @@ function solve(pose) {
     const want = toe === true ? TOE_ANGLE * DEG : typeof toe === "number" ? toe * DEG : 0;
     // ffroll / fbroll roll the boot about its own long axis (radians) so a raised kick can turn its instep to the target
     const roll = q[weak > 0 ? "ffroll" : "fbroll"] ?? 0;
+    // ffboot / fbboot scale the whole boot about the ankle for a cartoon pop; unset is 1
+    const bs = Math.max(0.5, Math.min(1.8, q[weak > 0 ? "ffboot" : "fbboot"] ?? 1));
     const R0 = mm(mm(rotY(yaw), rotZ(-want)), rotX(roll));
     // the toe as it hangs off the ankle: heel at the ankle, toe out along the boot
-    const heel = add(end, mv(R0, [-1.5, -0.6, 0])), tip = add(heel, mv(R0, [6.1, -0.5, 0]));
+    const heel = add(end, mv(R0, [-1.5 * bs, -0.6 * bs, 0])), tip = add(heel, mv(R0, [6.1 * bs, -0.5 * bs, 0]));
     // if the toe is through the floor, lift the ankle just enough to sit the boot on it — the heel is the pivot a foot
     // really rolls on, so this raises the boot rather than tilting it a second time
     const under = Math.max(0, -Math.min(heel[1], tip[1]));
-    return frame(add(end, [0, under, 0]), R0);
+    return frame(add(end, [0, under, 0]), R0, bs);
   };
   B.footN = footAt(1, q.toeF);
   B.footF = footAt(-1, q.toeB);
@@ -281,11 +283,11 @@ function drawBody(S) {
     useFrame(nameS);
     sweep(L.joint, L.end, 2.15, 1.4, sh, 0, 0.4);
     useFrame(nameFt);
-    const R = F_(nameFt).R, a = F_(nameFt).t;
+    const F = F_(nameFt), R = F.R, a = F.t, bs = F.s ?? 1;
     // the boot: a short shaft with a cuff that sits proud of the shin (so the boot has a readable top edge), then the
-    // foot from heel to toe
-    sweep(add(a, mv(R, [0, 1.0, 0])), add(a, mv(R, [0, 0.1, 0])), 1.75, 1.9, fo, 0);
-    sweep(add(a, mv(R, [-1.5, -0.6, 0])), add(a, mv(R, [4.6, -1.1, 0])), 1.7, 1.25, fo, 0);
+    // foot from heel to toe; ffboot / fbboot scale it about the ankle
+    sweep(add(a, mv(R, [0, 1.0 * bs, 0])), add(a, mv(R, [0, 0.1 * bs, 0])), 1.75 * bs, 1.9 * bs, fo, 0);
+    sweep(add(a, mv(R, [-1.5 * bs, -0.6 * bs, 0])), add(a, mv(R, [4.6 * bs, -1.1 * bs, 0])), 1.7 * bs, 1.25 * bs, fo, 0);
   };
   leg(false, legN, hipN, PART.thighN, PART.kneeN, PART.shinN, PART.footN, "thighN", "shinN", "footN");
   leg(true, legF, hipF, PART.thighF, PART.kneeF, PART.shinF, PART.footF, "thighF", "shinF", "footF");

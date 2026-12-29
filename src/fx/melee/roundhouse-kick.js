@@ -1,4 +1,4 @@
-import { Particles, P, PF, Rng, fit, hex, clamp, smooth, ease, rand, TAU, WHITE, skeleton, DUMMY_PAL } from "../../core/index.js";
+import { Particles, P, PF, Rng, fit, hex, clamp, smooth, ease, rand, sparkle, TAU, WHITE, skeleton, DUMMY_PAL } from "../../core/index.js";
 import { swing, onSwing, travel, smear, trace, glowAlong, stone } from "./_lib.js";
 import { STAND_POSE } from "../movement/_poses.js";
 import { perFramePoses } from "../movement/_anim.js";
@@ -17,8 +17,8 @@ export const meta = {
   name: "Roundhouse kick",
   desc: "A fake 360 turn unwinds into a high rear-leg roundhouse: back turned, arms wide, knee up, then the boot whips across on a huge diagonal blue slash and folds back to guard.",
   tags: ["melee", "kick", "roundhouse", "spin", "fake-360", "slash", "kung-fu", "kickboxing", "heavy", "combat", "directional", "one-shot", "character"],
-  size: [100, 72],
-  origin: [38, 62],
+  size: [104, 72],
+  origin: [42, 62],
   duration: D,
   loop: false,
   fps: FPS,
@@ -35,7 +35,7 @@ export const meta = {
 const NEUTRAL = {
   ...STAND_POSE, x: 0, y: 0, hipTurn: TURN, sway: 0, roll: 0, neck: 0, hx: 0, hy: 0,
   fz: 4.5, bz: -4.5, fzz: 2.4, bzz: -2.4, ffyaw: 0, fbyaw: 0, ffroll: 0, fbroll: 0,
-  ffknee: KNEE_N, fbknee: KNEE_B, ffkneeUp: 0, fbkneeUp: 0, ffstretch: 1, fbstretch: 1, look: LOOK, toeF: 0, toeB: 0, ffx: 5.5, fbx: -6.5,
+  ffknee: KNEE_N, fbknee: KNEE_B, ffkneeUp: 0, fbkneeUp: 0, ffstretch: 1, fbstretch: 1, ffboot: 1, fbboot: 1, look: LOOK, toeF: 0, toeB: 0, ffx: 5.5, fbx: -6.5,
 };
 
 // ---- the key drawings
@@ -59,38 +59,38 @@ const COIL = {
 };
 // facing the target again, knee cocked high, far arm trailing: the beat before the kick
 const CHAMBER = {
-  ...GUARD, hipX: 1.0, crouch: 2, lean: -2, sway: -3, roll: 0.15, neck: 0.4, hy: 0.15, hx: -0.15,
+  ...GUARD, hipX: 1.0, crouch: 3, lean: 0, sway: -3, roll: 0.15, neck: 0.3, hy: 0.2, hx: -0.15,
   hipTurn: 1.5, turn: 0.85, look: 0.1, toeF: 30, ffyaw: 0.1,
-  fbx: 6.5, fby: -16, bzz: 1.4, fbknee: 0.25, fbkneeUp: 1.05, fbyaw: -0.8, toeB: 35, fbroll: 0.5,
+  fbx: 6.5, fby: -16.5, bzz: 1.4, fbknee: 0.25, fbkneeUp: 1.08, fbyaw: -0.8, toeB: 35, fbroll: 0.5,
   fx: -3.5, fy: -29.5, fz: 5, bx: -6.5, by: -20.5, bz: -5,
 };
-// the small beat at the top of the chamber, before the kick lets go
-const CHAMBER_HOLD = { ...CHAMBER, hipX: 1.1, crouch: 3, lean: -3, sway: -3.5, roll: 0.2, fby: -17, fbstretch: 1.03, fx: -4, fy: -29.5, bx: -7, by: -20.5 };
+// the small beat at the top of the chamber: coiled low and tight before the kick lets go
+const CHAMBER_HOLD = { ...CHAMBER, hipX: 1.1, crouch: 5, lean: 2, sway: -3.5, roll: 0.2, neck: 0.2, hy: 0.3, fby: -17.5, fbstretch: 1.03, fx: -4.5, fy: -29.5, bx: -7.5, by: -20.5 };
 const LAUNCH = {
-  ...GUARD, hipX: 2.1, crouch: 1, lean: -6, sway: -4, roll: 0.3, neck: 0.4, hy: 0.2, hx: -0.2,
+  ...GUARD, hipX: 2.3, crouch: 1, lean: -6, sway: -4, roll: 0.3, neck: 0.4, hy: 0.2, hx: -0.2,
   hipTurn: 1.82, turn: 0.55, look: 0.07, toeF: 42, ffyaw: 0.2,
-  fbx: 13.0, fby: -22.0, bzz: 1.6, fbknee: 0.2, fbkneeUp: 0.95, fbyaw: 0.35, toeB: -5, fbroll: 0, fbstretch: 1.12,
-  fx: -8.5, fy: -28.5, fz: 5, bx: -13, by: -20.5, bz: -5,
+  fbx: 13.8, fby: -22.5, bzz: 1.6, fbknee: 0.2, fbkneeUp: 0.95, fbyaw: 0.35, toeB: -5, fbroll: 0, fbstretch: 1.15,
+  fx: -9, fy: -28.5, fz: 5, bx: -13.5, by: -20.5, bz: -5,
 };
 // frame 53: the roundhouse arc — knee still high, shin whipping far out to the right before it rises to the contact
 const SWEEP = {
-  ...GUARD, hipX: 5.2, crouch: 0, lean: -15, sway: -5.5, roll: 0.35, neck: 0.35, hy: 0.2, hx: -0.2,
+  ...GUARD, hipX: 5.6, crouch: 0, lean: -16, sway: -6, roll: 0.35, neck: 0.35, hy: 0.2, hx: -0.2,
   hipTurn: 1.87, turn: 0.32, look: 0.06, toeF: 42, ffyaw: 0.22,
-  fbx: 24.5, fby: -25.0, bzz: 1.0, fbknee: 0.15, fbkneeUp: 0.8, fbyaw: 0.55, toeB: -20, fbroll: 0, fbstretch: 1.22,
-  fx: -13, fy: -28.5, fz: 5, bx: -22.5, by: -17.5, bz: -5,
+  fbx: 27.0, fby: -26.5, bzz: 1.0, fbknee: 0.15, fbkneeUp: 0.8, fbyaw: 0.55, toeB: -18, fbroll: 0, fbstretch: 1.38, fbboot: 1.06,
+  fx: -14.5, fy: -28.5, fz: 5, bx: -23.5, by: -17.5, bz: -5,
 };
 // the hero frame: torso arched far back, hip rolled over, boot on the end of one huge straight stretched line
 const CONTACT = {
-  ...GUARD, hipX: 8.8, crouch: -1, lean: -28, sway: -11, roll: 0.5, neck: 0.4, hy: 0.2, hx: -0.2,
+  ...GUARD, hipX: 9.7, crouch: -1, lean: -31, sway: -12, roll: 0.5, neck: 0.4, hy: 0.2, hx: -0.2,
   hipTurn: 1.95, turn: 0.15, look: 0.05, toeF: 45, ffyaw: 0.25,
-  fbx: 27.5, fby: -36.5, bzz: 0.6, fbknee: 0.2, fbkneeUp: 0.35, fbyaw: 0.73, toeB: -46, fbroll: 0, fbstretch: 1.32,
-  fx: -18.5, fy: -28.5, fz: 5, bx: -25, by: -16.5, bz: -5,
+  fbx: 32.2, fby: -40.2, bzz: 0.6, fbknee: 0.2, fbkneeUp: 0.35, fbyaw: 0.73, toeB: -48, fbroll: 0, fbstretch: 1.58, fbboot: 1.18,
+  fx: -21, fy: -28.5, fz: 5, bx: -27.5, by: -16.5, bz: -5,
 };
 const OVERSHOOT = {
-  ...GUARD, hipX: 4.8, crouch: 2, lean: -13, sway: -5, roll: 0.3, neck: 0.3, hy: 0.3, hx: -0.1,
+  ...GUARD, hipX: 5.2, crouch: 2, lean: -14, sway: -5.5, roll: 0.3, neck: 0.3, hy: 0.3, hx: -0.1,
   hipTurn: 2.5, turn: -0.25, look: 0.1, toeF: 40, ffyaw: 0.2,
-  fbx: 17.5, fby: -26.5, bzz: 1.6, fbknee: 0.4, fbkneeUp: 0.45, fbyaw: 0.2, toeB: 30, fbroll: 0.6, fbstretch: 1.15,
-  fx: -13, fy: -28.5, fz: 5, bx: -21, by: -17, bz: -5,
+  fbx: 20.0, fby: -27.5, bzz: 1.6, fbknee: 0.4, fbkneeUp: 0.45, fbyaw: 0.2, toeB: 28, fbroll: 0.6, fbstretch: 1.28, fbboot: 1.08,
+  fx: -14.5, fy: -28.5, fz: 5, bx: -22.5, by: -17, bz: -5,
 };
 const RECHAMBER = {
   ...GUARD, hipX: 1.2, crouch: 4, lean: 0, sway: -1, roll: 0.1, neck: 0.15, hy: 0.3,
@@ -116,7 +116,7 @@ export const keyframes = [
   { name: "Chamber hold", t: f(44), pose: CHAMBER_HOLD },
   { name: "Launch", t: f(50), pose: LAUNCH },
   { name: "Sweep", t: f(53), pose: SWEEP },
-  { name: "Contact", t: f(56), pose: CONTACT },
+  { name: "Contact", t: f(55), pose: CONTACT },
   { name: "Overshoot", t: f(64), pose: OVERSHOOT },
   { name: "Rechamber", t: f(73), pose: RECHAMBER },
   { name: "Plant", t: f(83), pose: PLANT },
@@ -134,7 +134,7 @@ const KEYS = [
   [f(44), CHAMBER_HOLD],
   [f(50), LAUNCH],
   [f(53), SWEEP],
-  [f(56), CONTACT],
+  [f(55), CONTACT],
   [f(64), OVERSHOOT, "out"],
   [f(73), RECHAMBER],
   [f(83), PLANT, "out"],
@@ -144,12 +144,12 @@ const KEYS = [
 const POSES = perFramePoses(KEYS, FRAMES, FPS);
 export const act = {
   poses: POSES,
-  hits: [{ t: f(56), stop: 0.09, shake: 0.18, amp: 2, target: false }],
+  hits: [{ t: f(55), stop: 0.11, shake: 0.2, amp: 2.5, target: false }],
 };
 
 // ---- effect art
-const T_LOAD = f(10), T_TURN = f(20), T_COIL = f(31), T_LAUNCH = f(50), T_HIT = f(56), T_PLANT = f(83);
-const T_RING = f(47), RING_T = T_HIT - T_RING, SPAN = TAU, W = 9.5, WE = 3.0, FLARE = 0.3;
+const T_LOAD = f(10), T_TURN = f(20), T_COIL = f(31), T_LAUNCH = f(50), T_HIT = f(55), T_PLANT = f(83);
+const T_RING = f(47), RING_T = T_HIT - T_RING, SPAN = TAU, W = 11, WE = 3.2, FLARE = 0.3;
 const PIVOT_X = 5.5, LAND_X = -6.5;
 const SM_FROM = 50, SM_TO = 56, SM_WIN = 5;
 const SM_INK = hex(DUMMY_PAL.k), SM_A = hex(DUMMY_PAL.A), SM_C = hex(DUMMY_PAL.C), SM_D = hex(DUMMY_PAL.D);
@@ -207,10 +207,11 @@ function drawLegSmear(p, t, C) {
 export function create(o) {
   const C = fit(o.palette, 8), n = C.length, R = new Rng(o.seed), st = stone(o.dust), floor = () => 0;
   const ps = new Particles({ rng: R, ground: floor, sparks: [C[7], C[6], C[4], C[3]] });
-  // spin-slash's ring on a diagonal plane for the kick: centred on the fighter, tilted -0.5, squashed 0.48, R 30.5,
-  // sweeping a full turn over 9 frames (f47-f56) with spin slash's fast-start ease, closing on the contact toe
-  const A = swing({ cx: 3.97, cy: -21.97, R: 30.5, sy: 0.48, rot: -0.5, a0: -0.1, dir: -1 });
+  // spin-slash's ring on a diagonal plane for the kick: centred on the fighter, tilted -0.55, squashed 0.46, R 36,
+  // sweeping a full turn over 8 frames (f47-f55) with spin slash's fast-start ease, closing on the contact toe
+  const A = swing({ cx: 3.11, cy: -22.18, R: 36, sy: 0.46, rot: -0.55, a0: 0, dir: -1 });
   const E = { ...A, R: A.R * 0.8 };
+  const TIP = onSwing(A, A.R - 3, SPAN);
   // the far half of the ring sits deeper in the ramp, as in spin slash
   const DIM = [C[0], C[0], C[1], C[2], C[3], C[4], C[5], C[6]];
   // spin slash's turn curve and its inverse: fast out of the gate, settling into the close
@@ -244,7 +245,7 @@ export function create(o) {
     // closure: the closed ring flares white through the freeze, swells, thins, cools and breaks into dots
     const f = (t - T_HIT) / FLARE, ramp = half < 0 ? DIM : C;
     if (f < 1) {
-      const Rf = A.R + 4.2 * ease.outCubic(f), th = f < 0.13 ? 6.8 : Math.max(1, 5 * Math.pow(1 - f, 1.5) + 0.6), S = { ...A, R: Rf };
+      const Rf = A.R + 5.5 * ease.outCubic(f), th = f < 0.13 ? 7.8 : Math.max(1, 5.8 * Math.pow(1 - f, 1.5) + 0.6), S = { ...A, R: Rf };
       const step = f < 0.13 ? 6 : f < 0.3 ? 5 : f < 0.55 ? 4 : 3;
       smear(p, S, 0, SPAN, th, (u, r, out) => {
         const q = (Rf - r) / th;
@@ -256,6 +257,26 @@ export function create(o) {
     }
     const k = 1 - clamp((t - T_HIT - 0.06) / 0.4);
     if (k > 0) trace(p, A, A.R - 0.5, 0, SPAN, ramp[4], (u) => clamp(k * 1.5 - rand(Math.floor(u * 30), 5) * 0.8) * 0.95, half);
+  };
+
+  // two thin comic speed arcs chasing the leading edge just outside the ring, held through the freeze and fading
+  const speedArcs = (p) => {
+    if (t < T_RING) return;
+    const alive = 1 - smooth(T_HIT + 0.02, T_HIT + 0.22, t);
+    if (alive <= 0.01) return;
+    const U = SPAN * ringHead(Math.min(t, T_HIT));
+    for (const [dr, w0, len, lag, col] of [[3.4, 1.2, 0.9, 0.08, C[6]], [5.2, 0.8, 0.65, 0.2, C[5]]]) {
+      const S = { ...A, R: A.R + dr }, u1 = U - lag, u0 = Math.max(0, u1 - len);
+      if (u1 - u0 < 0.05) continue;
+      smear(p, S, u0, u1, w0, (u, r, out) => {
+        const v = (u - u0) / (u1 - u0), w = w0 * Math.pow(Math.sin(Math.PI * v), 0.6);
+        if (w < 0.25) return;
+        const q = (S.R - r) / w;
+        if (q < 0 || q > 1) return;
+        out.c = col;
+        out.a = alive * Math.min(1, v / 0.2);
+      });
+    }
   };
 
   // a blue wind that coils round the waist while the fake 360 turns him away, tightening as the chamber loads
@@ -337,7 +358,14 @@ export function create(o) {
     },
 
     draw(p) {
+      speedArcs(p);
       ring(p, 1);
+      // a small cartoon glint where the ring closes on the toe, held through the freeze then fading
+      const g = t - T_HIT;
+      if (g >= 0 && g < 0.24) {
+        const out = 1 - smooth(0.02, 0.24, g);
+        sparkle(p, TIP[0], TIP[1], 8 * out, C[5], C[3], 0.55 * out);
+      }
       ps.draw(p, "front");
     },
   };

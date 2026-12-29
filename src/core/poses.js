@@ -27,6 +27,7 @@
 //              the body and up; unset keeps the forward, slightly open pole
 //   ffstretch, fbstretch  lengthen the NEAR / FAR leg's thigh and shin together (1 is normal, >1 stretches it) for
 //              a cartoon reach without moving the body; unset is 1
+//   ffboot, fbboot  scale the NEAR / FAR boot about the ankle (1 is normal, >1 pops it bigger for a cartoon accent)
 //   look       the head's own facing in radians (0 straight at the target, TURN three-quarters to us), for keeping
 //              the gaze on a mark while the chest turns away; unset follows the chest. ghost  leave after-images
 //
