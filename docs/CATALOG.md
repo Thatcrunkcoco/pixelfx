@@ -1,6 +1,6 @@
 # Catalog
 
-311 effects in 26 categories. Every one is a file in
+312 effects in 26 categories. Every one is a file in
 `src/fx/<category>/<name>.js`; render any of them with `node tools/render.mjs <id> --gif`.
 
 ## moves
@@ -172,6 +172,7 @@ slashes, smears, cleaves, combos.
 | Double slash | `melee/double-slash` | one-shot 0.8s | 164×108 | A down cut, then an up cut that crosses it: the moment the X closes both strokes flash white, the crossing bursts with light and sparks, and a dotted X lingers. |
 | Hammer smash | `melee/hammer-smash` | one-shot 2s | 208×112 | A hammer drops in front in a wedge of motion: a white slam with rays, a dome of force, a dent with cracks, rocks thrown up that bounce and settle, and dust. |
 | Heavy cleave | `melee/heavy-cleave` | one-shot 1.9s | 208×116 | A glint over the head, then a thick ember arc accelerates over the top into the floor: a white slam, glowing cracks, dust rolling both ways, grit and rising embers. |
+| Roundhouse kick | `melee/roundhouse-kick` | one-shot 1.67s | 104×72 | A fake 360 turn unwinds into a high rear-leg roundhouse: back turned, arms wide, knee up, then the boot whips across on a huge diagonal blue slash and folds back to guard. |
 | Scythe reap | `melee/scythe-reap` | one-shot 2.1s | 184×116 | A slow, huge dark crescent reaps round the front with a pale ghostly edge; it hangs, then tears away from the tail into curling wisps and cold vapour. |
 | Spear sweep | `melee/spear-sweep` | one-shot 1.5s | 216×84 | A wide low sweep at shin height: a long flat crescent swings from behind the legs round the front, and the wind of it kicks a wake of dust and grit along the floor. |
 | Spin slash | `melee/spin-slash` | one-shot 0.8s | 208×104 | The blade whirls once round the waist on a tilted plane, behind the body and back in front; the closed ring flares white, dissolves into a dotted trace and throws sparks. |
@@ -179,7 +180,7 @@ slashes, smears, cleaves, combos.
 | Thrust | `melee/thrust` | one-shot 0.75s | 196×76 | A piercing stab: a bundle of streaks shoots out from the hand to a point, a long four-point star flares at the tip with a pierce ring, sparks and speed lines. |
 | Uppercut | `melee/uppercut` | one-shot 0.85s | 132×128 | A crescent rises from the floor past the face, and at the top a comic impact star bursts: bold outline, hot core, burst lines, twinkles and sparks. |
 | Whip crack | `melee/whip-crack` | one-shot 0.85s | 192×80 | A whip rolls out to the right as a loop running down its length, faster and faster, until the tip flips over and cracks: a white pop, a ring of air, sparks and a puff of smoke. |
-| Yo-yo lash | `melee/yo-yo-lash` | one-shot 1.5s | 192×96 | A toy yo-yo is flung out like a rope dart, bonks a dummy with a comic pop, rebounds and is yanked back to hand. |
+| Yo-yo lash | `melee/yo-yo-lash` | one-shot 1.5s | 308×64 | A toy yo-yo is flung out like a rope dart, bonks a dummy with a comic pop, rebounds and is yanked back to hand. |
 
 ## impacts
 
