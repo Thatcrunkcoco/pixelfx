@@ -101,8 +101,9 @@ function solve(pose) {
   const chest = add(waist, [Math.sin(tilt) * M.spine2 + sway * 0.65, Math.cos(tilt) * M.spine2, 0]);
   // neck lifts (+) or sinks (-) the head relative to the chest, so a run can keep the gaze steady over the bob
   const neck = add(chest, mv(Rc, [0, M.neckUp + (q.neck ?? 0), 0]));
-  // the head keeps looking where he's going: it takes only part of the lean and part of the turn
-  const headTurn = M.turn * 0.9 + (turn - M.turn) * 0.35, nod = tilt * 0.35 + (q.hy ?? 0) * 7 * DEG, headRoll = (q.hx ?? 0) * 7 * DEG;
+  // the head keeps looking where he's going: it takes only part of the lean and part of the turn; `look` pins its
+  // own facing (radians, 0 is straight at the target) so the gaze can stay on a mark while the body turns under it
+  const headTurn = q.look ?? (M.turn * 0.9 + (turn - M.turn) * 0.35), nod = tilt * 0.35 + (q.hy ?? 0) * 7 * DEG, headRoll = (q.hx ?? 0) * 7 * DEG;
   const Rh = mm(rotZ(-nod - headRoll), rotY(-headTurn));
   const head = add(neck, mv(Rh, [0.15, M.headUp, 0]));
   // the arms: shoulders reach a little towards a far hand
@@ -140,7 +141,15 @@ function solve(pose) {
   // The pole is mirrored per side (x stays forward, z flips with the side) but then turned with the hips, which has
   // the same effect on both: a shared world-space direction would resolve to different planes per side, and with
   // identical mirrored foot positions the near knee bent 14.7 degrees against the far knee's 24.5.
-  const kneePole = (s) => mv(mm(rotZ(-tilt * 0.25), rotY(0)), [1, 0, s * 0.35]);
+  // ffknee / fbknee aim a knee on the floor plane (radians: 0 forward, + towards the viewer, - away) and ffkneeUp /
+  // fbkneeUp lift the aim off it, for kicks that turn the leg across the body and chamber the knee high; unset keeps
+  // the old forward pole, a little out on each side
+  const kneePole = (s) => {
+    const aim = s > 0 ? q.ffknee : q.fbknee, up = s > 0 ? q.ffkneeUp : q.fbkneeUp, T = rotZ(-tilt * 0.25);
+    if (aim === undefined && up === undefined) return mv(T, [1, 0, s * 0.35]);
+    const a = aim ?? (s > 0 ? 0.337 : -0.337), el = up ?? 0, c = Math.cos(el);
+    return mv(T, [c * Math.cos(a), Math.sin(el), c * Math.sin(a)]);
+  };
   const hipN = hipAt(1), hipF = hipAt(-1);
   const legN = ik(hipN, ankleN, M.thigh, M.shin, kneePole(1)), legF = ik(hipF, ankleF, M.thigh, M.shin, kneePole(-1));
   const footDir = (s) => { const t = hipTurn * 0.6 + s * 8 * DEG; return [Math.cos(t), 0, Math.sin(t)]; };
@@ -162,7 +171,9 @@ function solve(pose) {
     // ffyaw / fbyaw turn the boot about the ankle: 0 points it where the body faces, pi points it back behind him
     const yaw = -Math.atan2(footDir(weak)[2], footDir(weak)[0]) + (q[weak > 0 ? "ffyaw" : "fbyaw"] ?? 0);
     const want = toe === true ? TOE_ANGLE * DEG : typeof toe === "number" ? toe * DEG : 0;
-    const R0 = mm(rotY(yaw), rotZ(-want));
+    // ffroll / fbroll roll the boot about its own long axis (radians) so a raised kick can turn its instep to the target
+    const roll = q[weak > 0 ? "ffroll" : "fbroll"] ?? 0;
+    const R0 = mm(mm(rotY(yaw), rotZ(-want)), rotX(roll));
     // the toe as it hangs off the ankle: heel at the ankle, toe out along the boot
     const heel = add(end, mv(R0, [-1.5, -0.6, 0])), tip = add(heel, mv(R0, [6.1, -0.5, 0]));
     // if the toe is through the floor, lift the ankle just enough to sit the boot on it — the heel is the pivot a foot
