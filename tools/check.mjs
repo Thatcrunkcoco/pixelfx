@@ -31,13 +31,12 @@ function drawAt(fx, t, frame, opts) {
 }
 // an act: its data makes sense, and the body doesn't teleport when no key asked it to
 const POSE_KEYS = new Set("x y crouch hipX hipTurn sway roll neck clean cleanKeep lean twist turn yaw hx hy look fx fy fz bx by bz ffx ffy fbx fby fzz bzz ffyaw fbyaw ffroll fbroll ffknee fbknee ffkneeUp fbkneeUp ffstretch fbstretch ffboot fbboot weapon sa two offWeapon sb armsFront toeF toeB face ghost wl wz pull nocked".split(" "));
-const TALL_KEYS = new Set("pelX pelY chestX chestY headX headY handNX handNY handFX handFY cleaverN cleaverF footNX footNY footFX footFY".split(" "));
-const TRACED_KEYS = new Set(["frame"]);
+const TALL_KEYS = new Set(["frame"]);
 function checkAct(fx, errs, notes) {
   const { mod, meta } = fx, a = mod.act, k = a.poses;
-  const rig = rigFor(meta), tall = meta.rig === "tall-knight", traced = meta.rig === "tall-knight-traced";
-  const poseKeys = traced ? TRACED_KEYS : tall ? TALL_KEYS : POSE_KEYS;
-  const hands = (q) => traced ? [0, 0, 0, 0] : tall ? [q.handNX ?? 0, q.handNY ?? 0, q.handFX ?? 0, q.handFY ?? 0] : [q.fx ?? 7, q.fy ?? -14, q.bx ?? -8, q.by ?? -14];
+  const rig = rigFor(meta), tall = meta.rig === "tall-knight";
+  const poseKeys = tall ? TALL_KEYS : POSE_KEYS;
+  const hands = (q) => tall ? [0, 0, 0, 0] : [q.fx ?? 7, q.fy ?? -14, q.bx ?? -8, q.by ?? -14];
   if (!Array.isArray(k) || !k.length) return errs.push(note("act-empty", "act.poses is empty"));
   k.forEach(([t, pose], i) => {
     if (typeof t !== "number") errs.push(note("act-key-time", `act key ${i}: no time`, { key: i }));
@@ -118,7 +117,7 @@ function checkKeyframes(fx, errs, notes) {
     }
     if (k.pose !== undefined) {
       if (!k.pose || typeof k.pose !== "object") errs.push(note("keyframe-pose", `keyframes[${i}] pose must be an object`, { key: i }));
-      else for (const n of Object.keys(k.pose)) if (!((meta.rig === "tall-knight-traced" ? TRACED_KEYS : meta.rig === "tall-knight" ? TALL_KEYS : POSE_KEYS)).has(n)) errs.push(note("keyframe-pose", `keyframes[${i}] pose has unknown field "${n}"`, { key: i, field: n }));
+      else for (const n of Object.keys(k.pose)) if (!((meta.rig === "tall-knight" ? TALL_KEYS : POSE_KEYS)).has(n)) errs.push(note("keyframe-pose", `keyframes[${i}] pose has unknown field "${n}"`, { key: i, field: n }));
     }
   });
 }

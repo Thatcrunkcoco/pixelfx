@@ -1,14 +1,15 @@
-// Tall Knight run: 60 drawings in a one-second loop at 60 fps. The 10 traced GIF key drawings stay pixel-exact on
-// frames 0, 6, ... 54; five in-between drawings fill each key interval so every frame moves.
+// Tall Knight run: 60 frames in a one-second loop at 60 fps, posed from the canonical 12-part rig
+// (src/core/rig-tall-knight.js). The 10 traced GIF key drawings are the reference poses; the rig sprites keep
+// one consistent shape for every frame, so the cycle moves smoothly with no per-key pops or fragmented parts.
 import { TRACE_NAMES } from "./_tall-knight-traced.js";
 
-const FPS = 60, FRAMES = 60, D = FRAMES / FPS;
+const FPS = 60, FRAMES = 60, D = FRAMES / FPS, KEY_EVERY = 6;
 
 export const meta = {
   name: "Tall Knight run",
   desc: "The tall dual-cleaver knight charges in a wide-striding run: both cleavers rock back into a high V, then cross and overlap as the arms swing forward. One-second loop.",
   tags: ["movement", "run", "charge", "gait", "locomotion", "tall-knight", "cleaver", "dual-wield", "character", "cycle", "loop", "directional"],
-  rig: "tall-knight-traced",
+  rig: "tall-knight",
   size: [320, 280],
   origin: [160, 248],
   duration: D,
@@ -21,8 +22,8 @@ export const meta = {
 
 export const keyframes = TRACE_NAMES.map((name, i) => ({
   name,
-  t: (i * 6) / FPS,
-  pose: { frame: i * 6 },
+  t: (i * KEY_EVERY) / FPS,
+  pose: { frame: i * KEY_EVERY },
 }));
 
 export const act = {
