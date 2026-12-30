@@ -16,6 +16,7 @@ import * as moves_pistol_shots from "./moves/pistol-shots.js";
 import * as moves_rocket_launcher from "./moves/rocket-launcher.js";
 import * as moves_sword_combo from "./moves/sword-combo.js";
 import * as movement_cleaver_idle from "./movement/cleaver-idle.js";
+import * as movement_cleaver_run from "./movement/cleaver-run.js";
 import * as movement_cleaver_stance from "./movement/cleaver-stance.js";
 import * as movement_crouch from "./movement/crouch.js";
 import * as movement_crouch_idle from "./movement/crouch-idle.js";
@@ -335,6 +336,7 @@ export const effects = {
   "moves/rocket-launcher": moves_rocket_launcher,
   "moves/sword-combo": moves_sword_combo,
   "movement/cleaver-idle": movement_cleaver_idle,
+  "movement/cleaver-run": movement_cleaver_run,
   "movement/cleaver-stance": movement_cleaver_stance,
   "movement/crouch": movement_crouch,
   "movement/crouch-idle": movement_crouch_idle,
