@@ -249,6 +249,7 @@ import * as pickups_potion from "./pickups/potion.js";
 import * as pickups_power_star from "./pickups/power-star.js";
 import * as pickups_xp_orb from "./pickups/xp-orb.js";
 import * as weapon_model_assault_rifle from "./weapon-model/assault-rifle.js";
+import * as weapon_model_dragon_cleaver from "./weapon-model/dragon-cleaver.js";
 import * as weapon_model_grenade from "./weapon-model/grenade.js";
 import * as weapon_model_pistol from "./weapon-model/pistol.js";
 import * as weapon_model_shotgun from "./weapon-model/shotgun.js";
@@ -565,6 +566,7 @@ export const effects = {
   "pickups/power-star": pickups_power_star,
   "pickups/xp-orb": pickups_xp_orb,
   "weapon-model/assault-rifle": weapon_model_assault_rifle,
+  "weapon-model/dragon-cleaver": weapon_model_dragon_cleaver,
   "weapon-model/grenade": weapon_model_grenade,
   "weapon-model/pistol": weapon_model_pistol,
   "weapon-model/shotgun": weapon_model_shotgun,

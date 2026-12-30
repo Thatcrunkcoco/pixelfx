@@ -4,7 +4,7 @@
 
 # pixelfx.
 
-**<!-- count -->312<!-- /count --> pixel art effects and animations, every one a small piece of code.** Fire,
+**<!-- count -->313<!-- /count --> pixel art effects and animations, every one a small piece of code.** Fire,
 explosions, magic, weather, UI, pickups, critters and more. Play them live, recolor and mirror them, drop them into
 a browser game, or export sprite sheets for any engine. Plus a Claude Code skill that makes new ones the way a
 picky pixel artist would: draft, render, look, refine.
@@ -50,7 +50,7 @@ the idea at library scale, with a skill to keep going.
 | **weather** | 12 | aurora, blizzard, cherry blossoms, clouds, falling leaves, fireflies... |
 | **ui** | 12 | achievement, coin collect, combo counter, confetti, countdown, crit number... |
 | **pickups** | 11 | chest open, coin spin, collect burst, crystal shard, gem spin, heart pickup... |
-| **weapon model** | 6 | assault rifle, grenade, pistol, shotgun, smg, sniper rifle |
+| **weapon model** | 7 | assault rifle, dragon cleaver, grenade, pistol, shotgun, smg... |
 | **weapon fire** | 5 | assault rifle fire, pistol fire, shotgun fire, smg fire, sniper rifle fire |
 | **weapon demo** | 5 | assault rifle demo, pistol demo, shotgun demo, smg demo, sniper rifle demo |
 | **transitions** | 10 | blinds, burn away, crt off, diamond wipe, glitch wipe, iris... |

@@ -1,6 +1,6 @@
 # Catalog
 
-312 effects in 26 categories. Every one is a file in
+313 effects in 26 categories. Every one is a file in
 `src/fx/<category>/<name>.js`; render any of them with `node tools/render.mjs <id> --gif`.
 
 ## moves
@@ -398,6 +398,7 @@ standalone weapon sprites with pivots and attachment points.
 | effect | id | | size | what it does |
 |---|---|---|---|---|
 | Assault rifle | `weapon-model/assault-rifle` | sprite | 80×28 | A carbine-length assault rifle: polymer stock and railed handguard, curved magazine, ejection port, gas block, front sight and flash hider. Static model facing right. |
+| Dragon cleaver | `weapon-model/dragon-cleaver` | sprite | 64×29 | A dragon-hilted fantasy cleaver: a wrapped grip and coiled bronze dragon guard holding a wide, jagged blue-steel blade with an upswept point. Static model facing right. |
 | Grenade | `weapon-model/grenade` | sprite | 24×24 | A pineapple hand grenade: grooved olive body lit from the top left, steel cap, pull ring and safety lever. A static weapon model facing upright, with center and pin anchors. |
 | Pistol | `weapon-model/pistol` | sprite | 48×24 | A polymer-framed semi-auto pistol: steel slide with serrations and ejection port, exposed barrel tip, iron sights and a checkered grip. Static model facing right. |
 | Shotgun | `weapon-model/shotgun` | sprite | 64×24 | A pump-action 12-gauge: walnut stock and ribbed fore-end, blued barrel and receiver, brass bead sight. A static weapon model facing right with grip and muzzle anchors. |
