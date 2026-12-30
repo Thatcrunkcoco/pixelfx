@@ -30,7 +30,7 @@ function drawAt(fx, t, frame, opts) {
   mod.draw(p, t, opts);
 }
 // an act: its data makes sense, and the body doesn't teleport when no key asked it to
-const POSE_KEYS = new Set("x y crouch hipX hipTurn sway roll neck clean cleanKeep lean twist turn yaw hx hy look fx fy fz bx by bz ffx ffy fbx fby fzz bzz ffyaw fbyaw ffroll fbroll ffknee fbknee ffkneeUp fbkneeUp ffstretch fbstretch ffboot fbboot ffthick fbthick weapon sa two offWeapon sb armsFront toeF toeB face ghost wl wz pull nocked".split(" "));
+const POSE_KEYS = new Set("x y crouch hipX hipTurn sway roll neck clean cleanKeep lean twist turn yaw hx hy look fx fy fz bx by bz ffx ffy fbx fby fzz bzz ffyaw fbyaw ffroll fbroll ffknee fbknee ffkneeUp fbkneeUp ffstretch fbstretch ffboot fbboot weapon sa two offWeapon sb armsFront toeF toeB face ghost wl wz pull nocked".split(" "));
 const TALL_KEYS = new Set("pelX pelY chestX chestY headX headY handNX handNY handFX handFY cleaverN cleaverF footNX footNY footFX footFY".split(" "));
 const TRACED_KEYS = new Set(["frame"]);
 function checkAct(fx, errs, notes) {

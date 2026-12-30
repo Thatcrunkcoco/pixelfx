@@ -89,8 +89,6 @@ function solve(pose) {
   const hipAt = (s) => add(pelvis, mv(Rp, [0, -M.hipDown, s * M.hipOut]));
   // ffstretch / fbstretch lengthen one leg (thigh and shin together) for a cartoon stretch; unset is 1
   const stretchN = Math.max(0.4, Math.min(2.5, q.ffstretch ?? 1)), stretchF = Math.max(0.4, Math.min(2.5, q.fbstretch ?? 1));
-  // ffthick / fbthick widen the leg's thigh, knee and shin (1 is the stock character) for a stockier build
-  const thickN = Math.max(0.6, Math.min(2, q.ffthick ?? 1)), thickF = Math.max(0.6, Math.min(2, q.fbthick ?? 1));
   const thighN = M.thigh * stretchN, shinN = M.shin * stretchN, thighF = M.thigh * stretchF, shinF = M.shin * stretchF;
   for (const [s, a, th, sh] of [[1, ankleN, thighN, shinN], [-1, ankleF, thighF, shinF]]) {
     const h = hipAt(s), dx = h[0] - a[0], dz = h[2] - a[2], flat = dx * dx + dz * dz, maxLeg = (th + sh) * 0.995;
@@ -189,7 +187,7 @@ function solve(pose) {
   };
   B.footN = footAt(1, q.toeF);
   B.footF = footAt(-1, q.toeB);
-  return { B, W, OW, q, axis, side, armN, armF, legN, legF, sN, sF, hipN, hipF, turn, thickN, thickF };
+  return { B, W, OW, q, axis, side, armN, armF, legN, legF, sN, sF, hipN, hipF, turn };
 }
 
 // ---- drawing: every part goes through one depth buffer
@@ -253,7 +251,7 @@ const PART = { pelvis: 1, waist: 2, chest: 3, neck: 4, head: 5, face: 6, upperN:
 const useFrame = (name) => { curFrameIndex = FRAME_IDS.indexOf(name); };
 
 function drawBody(S) {
-  const { B, armN, armF, legN, legF, sN, sF, hipN, hipF, turn, thickN, thickF } = S, F_ = (name) => B[name];
+  const { B, armN, armF, legN, legF, sN, sF, hipN, hipF, turn } = S, F_ = (name) => B[name];
   useFrame("pelvis");
   ellipsoid(add(F_("pelvis").t, mv(F_("pelvis").R, [0, -0.2, 0])), F_("pelvis").R, [2.9, 2.6, 4.2], PART.pelvis, 0);
   useFrame("waist");
@@ -278,12 +276,12 @@ function drawBody(S) {
   };
   arm(false, armN, sN, PART.upperN, PART.elbowN, PART.foreN, PART.handN, "upperN", "foreN");
   arm(true, armF, sF, PART.upperF, PART.elbowF, PART.foreF, PART.handF, "upperF", "foreF");
-  const leg = (far, L, hip, th, kn, sh, fo, nameT, nameS, nameFt, thick) => {
+  const leg = (far, L, hip, th, kn, sh, fo, nameT, nameS, nameFt) => {
     useFrame(nameT);
-    sweep(hip, L.joint, 3.2 * thick, 2.2 * thick, th, 0);
-    sphere(L.joint, 1.9 * thick, kn, 1);
+    sweep(hip, L.joint, 3.2, 2.2, th, 0);
+    sphere(L.joint, 1.9, kn, 1);
     useFrame(nameS);
-    sweep(L.joint, L.end, 2.15 * thick, 1.4 * thick, sh, 0, 0.4);
+    sweep(L.joint, L.end, 2.15, 1.4, sh, 0, 0.4);
     useFrame(nameFt);
     const F = F_(nameFt), R = F.R, a = F.t, bs = F.s ?? 1;
     // the boot: a short shaft with a cuff that sits proud of the shin (so the boot has a readable top edge), then the
@@ -293,8 +291,8 @@ function drawBody(S) {
     // a popped boot needs an instep bridge between cuff and toe, or its scaled silhouette splits at the top
     if (bs > 1.001) ellipsoid(add(a, mv(R, [1.3 * bs, 0.15 * bs, 0])), R, [2.7 * bs, 1.45 * bs, 1.75 * bs], fo, 0);
   };
-  leg(false, legN, hipN, PART.thighN, PART.kneeN, PART.shinN, PART.footN, "thighN", "shinN", "footN", thickN);
-  leg(true, legF, hipF, PART.thighF, PART.kneeF, PART.shinF, PART.footF, "thighF", "shinF", "footF", thickF);
+  leg(false, legN, hipN, PART.thighN, PART.kneeN, PART.shinN, PART.footN, "thighN", "shinN", "footN");
+  leg(true, legF, hipF, PART.thighF, PART.kneeF, PART.shinF, PART.footF, "thighF", "shinF", "footF");
   void turn;
 }
 
@@ -555,7 +553,7 @@ const keyOf = (p) => {
   for (const k of Object.keys(p).sort()) {
     const v = p[k];
     if (v === undefined || k === "x" || k === "y" || k === "ghost" || k === "deletedPoses") continue;
-    s += k + (typeof v === "number" ? (k === "sa" || k === "sb" || k === "wl" || k === "yaw" || k === "turn" ? Math.round(v * 20) : k === "ffstretch" || k === "fbstretch" || k === "ffboot" || k === "fbboot" || k === "ffthick" || k === "fbthick" || k === "ffknee" || k === "fbknee" || k === "ffkneeUp" || k === "fbkneeUp" ? Math.round(v * 100) : Math.round(v)) : v) + ",";
+    s += k + (typeof v === "number" ? (k === "sa" || k === "sb" || k === "wl" || k === "yaw" || k === "turn" ? Math.round(v * 20) : Math.round(v)) : v) + ",";
   }
   return s;
 };

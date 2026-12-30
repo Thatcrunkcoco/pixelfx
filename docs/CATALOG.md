@@ -32,7 +32,7 @@ standing, walking, jumping and sliding: the basics of getting around.
 | effect | id | | size | what it does |
 |---|---|---|---|---|
 | Cleaver idle | `movement/cleaver-idle` | loop 2s | 80×56 | He breathes in the chained cleaver guard: chest opens, both cleavers lift, the near chain loop sways and settles, the far chain stays tucked. Frame 0 is Cleaver stance. |
-| Cleaver run | `movement/cleaver-run` | loop 0.53s | 80×56 | A low three-quarter combat charge: the open V guard rocks with the arms, opening at the drive and closing across the front at contact. Move at 90 px/s. |
+| Cleaver run | `movement/cleaver-run` | loop 0.53s | 80×56 | A forward-hunched combat run with two level dragon cleavers swung across each other: tall straight legs, low knees, steady torso, straight arms. Move at 86.25 px/s. |
 | Cleaver stance | `movement/cleaver-stance` | loop 1s | 80×56 | Neutral chained-cleaver guard: feet planted wide, near cleaver low across the thigh with its chain loop hanging, far cleaver raised at the hip. Base keyframe for the cleaver set. |
 | Crouch | `movement/crouch` | one-shot 0.67s | 80×56 | He stands easy and drops into a low ready crouch: hips sink, knees fold, hands come forward to brace, and a little dust kicks off his boots. Holds the crouch. |
 | Crouch idle | `movement/crouch-idle` | loop 2s | 80×56 | Held low in the ready crouch, he breathes: hips and braced hands lift a pixel, chest opens a touch, then he settles back down. The held state between crouch and stand-up. |
