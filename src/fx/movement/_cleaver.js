@@ -6,6 +6,7 @@ import { fit, hex, skeleton, READY } from "../../core/index.js";
 
 export const CLEAVER_BLADE = ["#6d758d", "#8b93af", "#b3b9d1", "#dae0ea"];
 export const CLEAVER_HILT = ["#5b3138", "#71413b", "#bb7547", "#dba463", "#f4d29c"];
+export const CLEAVER_CHAIN = ["#222530", "#41485c", "#6c7590", "#aab2ca"];
 const GLINT = hex("#ffffff");
 
 // 64 x 29 Dragon cleaver compacted to a 24 x 11 held weapon: 0-3 blade dark to bright, a-e hilt dark to bright.
@@ -29,6 +30,11 @@ const CHARS = { 0: 0, 1: 1, 2: 2, 3: 3, a: 4, b: 5, c: 6, d: 7, e: 8, W: 9 };
 export function cleaverPalette(blade = CLEAVER_BLADE, hilt = CLEAVER_HILT) {
   const B = fit(blade, 4), H = fit(hilt, 5);
   return [B[0], B[1], B[2], B[3], H[0], H[1], H[2], H[3], H[4], GLINT];
+}
+
+/** The four chain colors, ink to highlight. */
+export function cleaverChainPalette(chain = CLEAVER_CHAIN) {
+  return fit(chain, 4);
 }
 
 const cache = new Map();
@@ -56,6 +62,65 @@ export function drawCleaver(p, x, y, angle, pal) {
   for (const [dx, dy, i] of rotated(angle)) p.px(x + dx, y + dy, pal[i]);
 }
 
+/** Local point where a chain meets the pommel: `back` px behind the grip along the blade's axis. */
+export function cleaverPommel(hand, angle, back = 3.5) {
+  return [hand[0] - Math.cos(angle) * back, hand[1] + Math.sin(angle) * back];
+}
+
+/**
+ * Points of a slack chain hanging in a U from `anchor` (local px, y negative up): a narrow loop that bows `width`
+ * px to the left, drops `drop` px, and swings its bottom `sway` px sideways (positive = right).
+ */
+export function slackChain(anchor, { drop = 7, width = 4, sway = 0 } = {}) {
+  const [x, y] = anchor, w = width, d = drop;
+  return [
+    [x, y],
+    [x - w * 0.24, y + d * 0.18],
+    [x - w * 0.58, y + d * 0.42],
+    [x - w * 0.84, y + d * 0.68],
+    [x - w * 0.82 + sway * 0.3, y + d * 0.9],
+    [x - w * 0.52 + sway * 0.7, y + d],
+    [x - w * 0.2 + sway, y + d * 0.92],
+    [x - w * 0.04 + sway * 0.8, y + d * 0.68],
+    [x + sway * 0.3, y + d * 0.4],
+    [x, y + d * 0.15],
+    [x, y],
+  ];
+}
+
+/** Whole pixels along a polyline, in order, with no repeated pixels at the joints. */
+function chainPixels(points) {
+  const out = [];
+  const push = (x, y) => {
+    const n = out.length;
+    if (!n || out[n - 1][0] !== x || out[n - 1][1] !== y) out.push([x, y]);
+  };
+  for (let i = 0; i < points.length - 1; i++) {
+    let x0 = Math.floor(points[i][0]), y0 = Math.floor(points[i][1]);
+    const x1 = Math.floor(points[i + 1][0]), y1 = Math.floor(points[i + 1][1]);
+    const dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1, dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+    let err = dx + dy;
+    for (;;) {
+      push(x0, y0);
+      if (x0 === x1 && y0 === y1) break;
+      const e2 = 2 * err;
+      if (e2 >= dy) { err += dy; x0 += sx; }
+      if (e2 <= dx) { err += dx; y0 += sy; }
+    }
+  }
+  return out;
+}
+
+/**
+ * Draw a chain along a polyline in local pixels: each link is a bright-to-mid highlight followed by two dark steel
+ * pixels, so the chain stays continuous over a dark background while the links still read as separate at 1x and
+ * over armor. `phase` shifts the link pattern along the chain.
+ */
+export function drawChain(p, points, pal, phase = 0) {
+  const px = chainPixels(points), pat = [3, 2, 1, 1];
+  for (let i = 0; i < px.length; i++) p.px(px[i][0], px[i][1], pal[pat[(((i + Math.round(phase)) % 4) + 4) % 4]]);
+}
+
 // The stance is authored at a 60 degree body yaw. Hand targets are given in screen terms (x, y, depth from the
 // body's centre plane) and converted back to the pose's pre-yaw coordinates, so the pose reads clearly at 3/4.
 const YAW = Math.PI / 3, C = Math.cos(YAW), S = Math.sin(YAW);
@@ -73,12 +138,18 @@ export const CLEAVER_STANCE = {
   yaw: YAW, look: 0, neck: 0, hy: 0,
   ffx: 0, fbx: 0, ffy: -4, fby: -4, fzz: 8, bzz: -8,
   crouch: 4, ffstretch: 1.15, fbstretch: 1.15, turn: 0.15, lean: 4, hipX: 0,
-  ...cleaverHandTargets([-4, -12], [13, -12]), // near hand at the left hip, far hand extended right
+  ...cleaverHandTargets([-7, -15], [10, -15]), // both hands at the hips, elbows bent
   ffyaw: -0.9, fbyaw: 0.9,
 };
 
-/** Screen-space cleaver angles for the neutral stance: near blade slightly up, far slightly down. */
-export const CLEAVER_ANGLES = { near: 0.05, far: -0.05 };
+/** Screen-space cleaver angles for the neutral V guard: near blade low across the body, far blade raised. */
+export const CLEAVER_ANGLES = { near: -0.2, far: 0.74 };
+
+/** How the two slack chains hang in the neutral stance: the near loop reads clearly, the far one tucks behind. */
+export const CLEAVER_CHAIN_LOOPS = {
+  near: { drop: 8.2, width: 5.4 },
+  far: { drop: 4.8, width: 2.8 },
+};
 
 /** Whole-pixel hand positions in local space for a pose; the far hand is behind the body, the near hand in front. */
 export function cleaverHands(pose = CLEAVER_STANCE) {
