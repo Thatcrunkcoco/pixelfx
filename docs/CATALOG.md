@@ -50,7 +50,7 @@ standing, walking, jumping and sliding: the basics of getting around.
 | Slide loop | `movement/slide-loop` | loop 0.4s | 80×56 | A comedic knee slide on the spot: he rocks back on both knees, arms flung up and out, while dust and thin streaks tear back along the floor. Move the sprite at 180 px/s. |
 | Slide start | `movement/slide-start` | one-shot 0.27s | 80×56 | He coils, drops onto both knees and throws his chest, head and arms back into a comedic knee slide, dust kicking up under him. Play slide-loop. |
 | Stand up | `movement/stand-up` | one-shot 0.67s | 80×56 | He leans forward out of the crouch, pushes up off his boots and settles upright, arms swinging back down to his sides. A little dust lifts as he rises. |
-| Tall Knight run | `movement/tall-knight-run` | loop 1s | 320×240 | The native-scale dual-cleaver knight charges in a wide-striding run: both cleavers rock back into a high V, then cross and overlap as the arms swing forward. One-second loop. |
+| Tall Knight run | `movement/tall-knight-run` | loop 1s | 320×280 | The tall dual-cleaver knight charges in a wide-striding run: both cleavers rock back into a high V, then cross and overlap as the arms swing forward. One-second loop. |
 | Walk | `movement/walk` | loop 0.53s | 80×56 | A walk cycle on the spot: heel down, weight down, the back leg swings through, the toe pushes off, then the other side. Move the sprite at 41.25 px/s. |
 
 ## fire

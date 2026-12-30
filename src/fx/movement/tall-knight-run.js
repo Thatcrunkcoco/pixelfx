@@ -1,8 +1,8 @@
-// Tall Knight run: the 10 traced GIF key drawings at native 1:1 scale, played as a one-second cycle. This is the
-// pixel-perfect key-drawing foundation; the articulated part rig and 60 fps in-betweens come next.
+// Tall Knight run: 60 drawings in a one-second loop at 60 fps. The 10 traced GIF key drawings stay pixel-exact on
+// frames 0, 6, ... 54; five in-between drawings fill each key interval so every frame moves.
 import { TRACE_NAMES } from "./_tall-knight-traced.js";
 
-const FPS = 60, FRAMES = 60, D = FRAMES / FPS, KEY_EVERY = 6;
+const FPS = 60, FRAMES = 60, D = FRAMES / FPS;
 
 export const meta = {
   name: "Tall Knight run",
@@ -21,13 +21,13 @@ export const meta = {
 
 export const keyframes = TRACE_NAMES.map((name, i) => ({
   name,
-  t: (i * KEY_EVERY) / FPS,
-  pose: { frame: i },
+  t: (i * 6) / FPS,
+  pose: { frame: i * 6 },
 }));
 
 export const act = {
   poses: [
-    ...TRACE_NAMES.map((_, i) => [i === 0 ? 0 : (i * KEY_EVERY) / FPS, { frame: i }, "snap"]),
+    ...Array.from({ length: FRAMES }, (_, i) => [i / FPS, { frame: i }, i === 0 ? "smooth" : "snap"]),
     [D, { frame: 0 }, "snap"],
   ],
 };
