@@ -1,6 +1,6 @@
 # Catalog
 
-313 effects in 26 categories. Every one is a file in
+314 effects in 26 categories. Every one is a file in
 `src/fx/<category>/<name>.js`; render any of them with `node tools/render.mjs <id> --gif`.
 
 ## moves
@@ -31,6 +31,7 @@ standing, walking, jumping and sliding: the basics of getting around.
 
 | effect | id | | size | what it does |
 |---|---|---|---|---|
+| Cleaver stance | `movement/cleaver-stance` | loop 1s | 80×56 | Dual-wield neutral stance: feet planted wide, knees loose, torso at a three-quarter angle, both dragon cleavers held forward across the waist. Base keyframe for the cleaver set. |
 | Crouch | `movement/crouch` | one-shot 0.67s | 80×56 | He stands easy and drops into a low ready crouch: hips sink, knees fold, hands come forward to brace, and a little dust kicks off his boots. Holds the crouch. |
 | Crouch idle | `movement/crouch-idle` | loop 2s | 80×56 | Held low in the ready crouch, he breathes: hips and braced hands lift a pixel, chest opens a touch, then he settles back down. The held state between crouch and stand-up. |
 | Crouch walk | `movement/crouch-walk` | loop 0.4s | 80×56 | A low crouch-walk on the spot: he stays sunk in the ready crouch and takes short, flat-footed steps, hands braced, hips swaying as the weight passes. Move the sprite at 25 px/s. |
