@@ -60,25 +60,33 @@ export function drawCleaver(p, x, y, angle, pal) {
 // body's centre plane) and converted back to the pose's pre-yaw coordinates, so the pose reads clearly at 3/4.
 const YAW = Math.PI / 3, C = Math.cos(YAW), S = Math.sin(YAW);
 const poseHand = (sx, sy, depth) => [C * sx + S * depth, sy, -S * sx + C * depth];
-const [nX, nY, nZ] = poseHand(-4, -12, 4.5); // near hand at the left hip, in front of the body
-const [fX, fY, fZ] = poseHand(13, -12, -2.5); // far hand extended right, behind the body's centre plane
+
+/** Pose fields placing the two hands at screen positions [x, y], keeping the stance's near-front / far-back depth. */
+export function cleaverHandTargets(near, far, nearDepth = 4.5, farDepth = -2.5) {
+  const [nx, ny, nz] = poseHand(near[0], near[1], nearDepth);
+  const [fx, fy, fz] = poseHand(far[0], far[1], farDepth);
+  return { fx: +nx.toFixed(3), fy: ny, fz: +nz.toFixed(3), bx: +fx.toFixed(3), by: fy, bz: +fz.toFixed(3) };
+}
 
 export const CLEAVER_STANCE = {
   ...READY,
   yaw: YAW, look: 0, neck: 0, hy: 0,
   ffx: 0, fbx: 0, ffy: -4, fby: -4, fzz: 8, bzz: -8,
   crouch: 4, ffstretch: 1.15, fbstretch: 1.15, turn: 0.15, lean: 4, hipX: 0,
-  fx: +nX.toFixed(3), fy: nY, fz: +nZ.toFixed(3),
-  bx: +fX.toFixed(3), by: fY, bz: +fZ.toFixed(3),
+  ...cleaverHandTargets([-4, -12], [13, -12]), // near hand at the left hip, far hand extended right
   ffyaw: -0.9, fbyaw: 0.9,
 };
 
 /** Screen-space cleaver angles for the neutral stance: near blade slightly up, far slightly down. */
 export const CLEAVER_ANGLES = { near: 0.05, far: -0.05 };
 
-const J = skeleton(CLEAVER_STANCE).joints;
-/** Whole-pixel hand positions in local space; the far hand is behind the body, the near hand in front. */
-export const CLEAVER_HANDS = {
-  near: [Math.round(J.handN[0]), Math.round(J.handN[1])],
-  far: [Math.round(J.handF[0]), Math.round(J.handF[1])],
-};
+/** Whole-pixel hand positions in local space for a pose; the far hand is behind the body, the near hand in front. */
+export function cleaverHands(pose = CLEAVER_STANCE) {
+  const J = skeleton(pose).joints;
+  return {
+    near: [Math.round(J.handN[0]), Math.round(J.handN[1])],
+    far: [Math.round(J.handF[0]), Math.round(J.handF[1])],
+  };
+}
+
+export const CLEAVER_HANDS = cleaverHands();
