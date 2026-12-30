@@ -5,11 +5,12 @@ import {
   CLEAVER_BLADE, CLEAVER_HILT, cleaverHands, cleaverPalette, drawCleaver,
 } from "./_cleaver.js";
 
-// The dual-wield cleaver set's combat run: a hunched, heavy charge with both dragon cleavers held across the chest
-// in a controlled guard. Where movement/run is a tall sprint with a long rear extension, this keeps the stride
-// compact and under the body — the foot never reaches far behind the hip, the knee drives forward, and the guard
-// rides the chest instead of pumping. The run plays on the spot, so an engine moves the sprite at
-// `meta.locomotion.speed` (86.25 px/s at 60 fps) and the planted foot does not skate.
+// The dual-wield cleaver set's combat run: a forward-hunched, heavy charge with both dragon cleavers carried low
+// on nearly straight arms and swung across each other like a runner's arms. Where movement/run is a tall sprint
+// with a long rear extension and high knees, this keeps the stride compact and under the body — the foot never
+// reaches far behind the hip, the knee lift stays below hip height, and the body stands taller so the forward
+// lean reads. The run plays on the spot, so an engine moves the sprite at `meta.locomotion.speed` (86.25 px/s at
+// 60 fps) and the planted foot does not skate.
 //
 // One full loop is one stride (two steps) over 32 frames at 60 fps (0.533 s), the same cadence as movement/run.
 const FPS = 60;
@@ -18,8 +19,8 @@ const D = FRAMES / FPS;
 const FRONT = 6.0; // how far in front of the hip a foot lands at touchdown
 const BACK = 5.5; // how far behind the hip the leg reaches at toe-off — much shorter than the sprint's 10
 // The figure is turned three-quarters to us, so the far hip sits ahead of the near one. Nudging the near foot back
-// and the far foot forward gives both legs the same reach; a little wider than the sprint's offset for a planted,
-// grounded base.
+// and the far foot forward gives both legs the same reach; slightly tighter than the sprint's offset so both steps
+// land evenly.
 const FOOT_OFFSET = 1.5;
 const STANCE_FRAMES = 8; // frames a foot is planted per step: 8 on the ground, then 8 of flight
 const STANCE = STANCE_FRAMES / FRAMES;
@@ -30,7 +31,7 @@ const STEP = STRIDE / 2; // px in one step (half a stride): 23
 
 export const meta = {
   name: "Cleaver run",
-  desc: `A hunched, heavy combat run with both dragon cleavers held across the chest: compact stride under the body, no rear extension, guard steady. Move at ${SPEED} px/s.`,
+  desc: `A forward-hunched combat run with two dragon cleavers carried low and swung across each other: compact stride, low knees, straight arms. Move at ${SPEED} px/s.`,
   tags: ["movement", "run", "combat", "charge", "gait", "locomotion", "cleaver", "dragon", "dual-wield", "character", "cycle", "loop", "directional"],
   size: [80, 56],
   origin: [40, 56], // the feet, same pivot as the rest of the movement set
@@ -49,9 +50,9 @@ export const meta = {
 
 // ---- the gait
 // The combat run keeps the feet under the body: a planted foot travels only 11.5 px from FRONT to BACK, the swing
-// folds the boot up under the trailing thigh instead of kicking the heel to the butt, the knee drives high in front
-// and the foot paws down under the hip. With 8 stance frames and 8 flight frames per step the ground contact is
-// long and the flight short — heavy and grounded rather than floaty.
+// folds the boot up under the trailing thigh instead of kicking the heel to the butt, the knee drives through in
+// front without rising above the hip, and the foot paws down under the hip. With 8 stance frames and 8 flight
+// frames per step the ground contact is long and the flight short — heavy and grounded rather than floaty.
 const DEG = Math.PI / 180;
 const SOLE = -4; // the rig's own standing foot height, so the leg keeps its length instead of folding up
 const smooth = (u) => u * u * (3 - 2 * u);
@@ -66,16 +67,18 @@ function stanceToe(k) {
 // The swing, toe-off to touchdown: [x from the hip, height above the floor, toe angle]. The leg holds its
 // extension for a beat after toe-off, folds up under the trailing thigh, passes under the hip at its highest, then
 // the knee drives through: the foot sweeps forward and down continuously (no hanging at the top), reaches slightly
-// ahead of the landing spot and paws back into the forefoot landing. Resampled smoothly to the 24 airborne frames.
+// ahead of the landing spot and paws back into the forefoot landing. The lift is kept low — a grounded running
+// knee that stays under hip height, not the sprint's high knee — since a fighter carrying two cleavers cannot
+// sprint at full knee lift. Resampled smoothly to the 24 airborne frames.
 const SWING_KEYS = [
   [-BACK, 1.2, 30], // toe-off: boot rolling off the toe, still low behind the hip
-  [-BACK - 0.1, 2.6, 34], // drive: the leg holds its extension for a beat as the boot leaves
-  [-4.2, 5.2, 32], // fold: knee folds, boot tucks up under the trailing thigh
-  [-1.4, 6.8, 22], // passing: foot under the hip, at its highest
-  [1.8, 6.8, 12], // knee drive: thigh comes through, foot starts forward
-  [4.0, 6.0, 6], // knee high in front, shin unfolding
-  [5.4, 5.0, 10], // foot opens forward and down
-  [6.4, 4.2, 12], // reach: foot ahead of the landing spot
+  [-BACK - 0.1, 2.4, 34], // drive: the leg holds its extension for a beat as the boot leaves
+  [-4.2, 3.8, 32], // fold: knee folds, boot tucks up under the trailing thigh
+  [-1.4, 4.6, 22], // passing: foot under the hip, at its highest
+  [1.8, 4.6, 12], // knee drive: thigh comes through, foot starts forward
+  [4.0, 4.5, 6], // knee in front, shin unfolding, still below the hip
+  [5.4, 4.3, 10], // foot opens forward and down
+  [6.4, 4.0, 12], // reach: foot ahead of the landing spot
   [6.8, 3.4, 14], // paw: foot starts back toward the landing spot
   [6.4, 1.6, 16], // last airborne pose: dropping in
   [FRONT, 0, TOUCHDOWN_TOE], // touchdown: the next stance begins
@@ -98,17 +101,18 @@ function foot(u) {
 }
 
 // ---- the body
-// Hunched and heavy: the chest is pitched forward about 25-28 degrees, the neck is sunk so the head sits low
-// between the shoulders, and the torso heaves and rocks with every step while the guard stays level. The stride
-// drives the upper body: shoulders sway over the planted side, the shoulder line rolls, the chest twists against
-// the counter-rotating hips, and the head counter-rolls a little behind them.
+// Hunched and heavy, but standing tall enough that the forward lean reads: the chest is pitched forward about
+// 26-30 degrees from a taller, straighter-legged stance (crouch 1.85-3.75 px instead of a squat), the neck is sunk
+// so the head sits low between the shoulders, and the torso heaves and rocks with every step. The stride drives
+// the upper body: shoulders sway over the planted side, the shoulder line rolls, the chest twists against the
+// counter-rotating hips, and the head counter-rolls a little behind them.
 const LEAN_KEYS = [
-  [0, 6.1], // contact: ~25 degrees
-  [0.25, 5.8], // compression: chest dips over the planted leg
-  [0.5, 6.7], // toe-off: chest drives forward
-  [0.625, 7.1], // early flight
-  [0.75, 7.2], // flight peak
-  [0.9, 6.6], // late flight: chest eases back for the next contact
+  [0, 6.4], // contact: ~26 degrees
+  [0.25, 6.1], // compression: chest dips over the planted leg
+  [0.5, 7.0], // toe-off: chest drives forward
+  [0.625, 7.4], // early flight
+  [0.75, 7.5], // flight peak
+  [0.9, 6.9], // late flight: chest eases back for the next contact
 ];
 const TURN = 0.55; // chest facing, a little more open than the sprint's 36 degrees
 const SWAY = 0.30; // px the hips shift over the planted foot
@@ -119,8 +123,8 @@ const ROLL = 0.09; // radians the shoulder line rolls with the stride
 const HEAD_ROLL = 0.22; // how much the head counter-rolls to stay level, delayed behind the shoulders
 const NECK = -1.2; // px the neck sinks the head into the hunched shoulders
 const HY = 0.45; // chin tipped down, glaring forward from under the brow
-const BOB_MID = 4.1; // px of base crouch: lower than a run, nowhere near a crouch-walk
-const BOB_AMP = 1.05; // px the hips sink at mid-stance and rise through flight
+const BOB_MID = 2.8; // px of base crouch: taller than before so the legs straighten and the forward lean reads
+const BOB_AMP = 0.95; // px the hips sink at mid-stance and rise through flight
 const BODY_LAG = 1 / FRAMES; // one 60 fps frame of follow-through
 
 function bodyAt(u) {
@@ -146,34 +150,12 @@ function bodyAt(u) {
   };
 }
 
-// ---- the guard
-// The cross-chest carry: both hands are anchored to the chest joint in screen space, so the cleavers ride the torso
-// as one controlled load instead of swinging with the arms. The near hand sits at the left of the belly and the
-// near blade runs diagonally up across the chest; the far hand sits right of the ribs and its blade points forward
-// and slightly up behind the near one. On top of that anchor the arms and blades carry their own small, lagged
-// secondary motion — the guard rocks with the stride, bounces a beat behind the chest, and the blade tips pitch a
-// few degrees with the hands' weight, so the carry feels alive without ever looking loose.
-const GUARD = { near: [-2.4, 5.1, 6.0], far: [6.6, 6.1, -5.0] }; // offsets from the chest joint: [dx, dy, depth]
-const GUARD_ANGLES = { near: 0.60, far: 0.25 };
-
-/** Guard offsets and blade angles at stride phase u (0..1): chest anchor plus the small lagged arm/cleaver motion. */
-function guardAt(u) {
-  const phase = u * Math.PI * 2, stepP = phase * 2;
-  return {
-    // hands drift with the stride (the far hand trailing the near one), so the guard rocks and opens a hair
-    near: [GUARD.near[0] + 0.35 * Math.cos(phase - 0.3), GUARD.near[1] + 0.45 * Math.sin(stepP - 0.8)],
-    far: [GUARD.far[0] + 0.35 * Math.cos(phase - 0.9), GUARD.far[1] + 0.40 * Math.sin(stepP - 1.2)],
-    // blade tips lag the hands by a couple of frames: they droop as the hands come up and lift as they drop
-    aNear: GUARD_ANGLES.near + 0.05 * Math.sin(stepP - 1.5),
-    aFar: GUARD_ANGLES.far + 0.045 * Math.sin(stepP - 1.9),
-  };
-}
-
-function poseAt(u) {
-  const near = foot(u), far = foot((u + 0.5) % 1), body = bodyAt(u), guard = guardAt(u);
+// The body and legs without the guard hands: the torso is solved from this alone, then the hands are placed.
+function bodyPose(u) {
+  const near = foot(u), far = foot((u + 0.5) % 1), body = bodyAt(u);
   // The boots follow the hips, but only partly, and are planted wider and turned out a touch more than the sprint.
   const footTurn = body.hipTurn * 0.6, BOOT_ALIGN = 0.9;
-  const q = {
+  return {
     ...STAND_POSE,
     clean: true, // three-frame despike across the loop: removes 1-frame pixel flicker at 60 fps
     ...body,
@@ -183,13 +165,60 @@ function poseAt(u) {
     toeF: near.toe,
     toeB: far.toe,
   };
-  // The torso is solved from the body alone; the guard hands then follow the chest joint in screen space, so they
-  // stay level while the shoulders heave and rock underneath them.
+}
+
+// Loop-average chest x: the guard hands follow only part of the chest's side-to-side sway, so the torso rock does
+// not cancel the horizontal arm swing and both hands travel evenly.
+const CHEST_X = (() => {
+  let s = 0;
+  for (let i = 0; i < FRAMES; i++) s += skeleton(bodyPose(i / FRAMES)).joints.chest[0];
+  return s / FRAMES;
+})();
+
+// ---- the guard
+// A low cross-body carry with nearly straight arms, swung like a runner's arms: the hands are anchored to the chest
+// joint in screen space, but carried at hip height so both arms reach long and straight (walk-like, elbows about
+// 100-130 degrees) instead of folding the cleavers against the ribs. The near hand sits at the near hip and its
+// blade runs diagonally up across the body; the far hand sits at the far hip and its blade points forward and
+// slightly up behind the near one. The hands then swing horizontally in opposite phase at the scale of the sprint's
+// arm pump (a walk is ~7 px each way, a sprint ~12-14 px): near hand back when the near leg is forward, far hand
+// forward — and the reverse half a stride later — so the hands cross over each other by a few pixels at far
+// contact and the two cleavers sweep across each other in an X. The hands bounce a beat behind the chest, and the
+// blade tips lag the hands both vertically and horizontally, so the blades carry weight as they pass.
+const GUARD = { near: [-2.5, 10.5, 6.0], far: [6.0, 11.0, -5.0] }; // offsets from the chest joint: [dx, dy, depth]
+const GUARD_ANGLES = { near: 0.60, far: 0.25 };
+const HAND_SWING = 6.0; // px each hand swings horizontally in opposite phase (sprint pump scale; a walk is ~7 px)
+const SWING_LAG_N = 0.04; // cycles the near hand trails the stride
+const SWING_LAG_F = 0.08; // the far hand trails the near one by a little over a frame
+const CHEST_X_FOLLOW = 0.35; // how much of the chest's x sway the hands ride along with
+const SWING_YAW_N = 0.11; // radians the near blade tip lags the near hand's horizontal motion
+const SWING_YAW_F = 0.10; // radians the far blade tip lags the far hand's horizontal motion
+
+/** Guard offsets and blade angles at stride phase u (0..1): chest anchor plus the lagged arm/cleaver motion. */
+function guardAt(u) {
+  const phase = u * Math.PI * 2, stepP = phase * 2;
+  const pN = phase - SWING_LAG_N * Math.PI * 2, pF = phase - SWING_LAG_F * Math.PI * 2;
+  return {
+    // opposite horizontal swing: near hand back at near contact, far hand forward (and swapped at far contact)
+    near: [GUARD.near[0] - HAND_SWING * Math.cos(pN), GUARD.near[1] + 0.45 * Math.sin(stepP - 0.8)],
+    far: [GUARD.far[0] + HAND_SWING * Math.cos(pF), GUARD.far[1] + 0.40 * Math.sin(stepP - 1.2)],
+    // blade tips lag the hands vertically (droop as the hands come up, lift as they drop) and horizontally (they
+    // trail behind the hand's swing), so the two blades scissor past each other once per stride
+    aNear: GUARD_ANGLES.near + 0.05 * Math.sin(stepP - 1.5) + SWING_YAW_N * Math.sin(pN),
+    aFar: GUARD_ANGLES.far + 0.045 * Math.sin(stepP - 1.9) - SWING_YAW_F * Math.sin(pF),
+  };
+}
+
+function poseAt(u) {
+  const q = bodyPose(u), guard = guardAt(u);
+  // The torso is solved from the body alone; the guard hands then follow the chest joint (only part of its x sway)
+  // and carry their own horizontal swing, so the guard stays level while the arms do the passing.
   const chest = skeleton(q).joints.chest;
-  q.fx = +(chest[0] + guard.near[0]).toFixed(3);
+  const chestX = CHEST_X + CHEST_X_FOLLOW * (chest[0] - CHEST_X);
+  q.fx = +(chestX + guard.near[0]).toFixed(3);
   q.fy = +(chest[1] + guard.near[1]).toFixed(3);
   q.fz = GUARD.near[2];
-  q.bx = +(chest[0] + guard.far[0]).toFixed(3);
+  q.bx = +(chestX + guard.far[0]).toFixed(3);
   q.by = +(chest[1] + guard.far[1]).toFixed(3);
   q.bz = GUARD.far[2];
   return q;
