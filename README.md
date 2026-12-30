@@ -31,7 +31,7 @@ the idea at library scale, with a skill to keep going.
 | category | effects | some of them |
 |---|---|---|
 | **moves** | 15 | arrow shot, boogie woogie, card throw, dash strike, earth stomp, fireball throw... |
-| **movement** | 20 | cleaver idle, cleaver run, cleaver stance, crouch, crouch idle, crouch walk... |
+| **movement** | 21 | cleaver idle, cleaver run, cleaver stance, crouch, crouch idle, crouch walk... |
 | **fire** | 12 | brazier, campfire, candle, fire breath, fire ring, fire tornado... |
 | **explosions** | 13 | barrel explosion, big explosion, cartoon pow, dirt explosion, firework burst, firework rocket... |
 | **water** | 12 | bubbles, drip, fountain, geyser, rain splash, ripples... |

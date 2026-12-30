@@ -28,6 +28,7 @@ import * as movement_jump from "./movement/jump.js";
 import * as movement_land from "./movement/land.js";
 import * as movement_rise from "./movement/rise.js";
 import * as movement_run from "./movement/run.js";
+import * as movement_tall_knight_run from "./movement/tall-knight-run.js";
 import * as movement_shadow_box from "./movement/shadow-box.js";
 import * as movement_skid from "./movement/skid.js";
 import * as movement_slide_end from "./movement/slide-end.js";
@@ -348,6 +349,7 @@ export const effects = {
   "movement/land": movement_land,
   "movement/rise": movement_rise,
   "movement/run": movement_run,
+  "movement/tall-knight-run": movement_tall_knight_run,
   "movement/shadow-box": movement_shadow_box,
   "movement/skid": movement_skid,
   "movement/slide-end": movement_slide_end,

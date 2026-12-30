@@ -10,7 +10,7 @@
 // Exit code: 1 if any effect fails, 0 otherwise.
 
 import { readFileSync } from "node:fs";
-import { shortfall, skeleton } from "../src/core/rig.js";
+import { rigFor } from "../src/core/rigs.js";
 import { resolveIds, allIds, loadEffect } from "./lib/fxlib.mjs";
 import { note, parseFlags, statusOf, finish, progress } from "./lib/verdict.mjs";
 import { createFrame, clearFrame, painterFor, createFx, createAct, poseAt, stockActor, resolveOptions, Painter, BACKDROPS } from "../src/core/index.js";
@@ -30,19 +30,23 @@ function drawAt(fx, t, frame, opts) {
   mod.draw(p, t, opts);
 }
 // an act: its data makes sense, and the body doesn't teleport when no key asked it to
-const POSE_KEYS = new Set("x y crouch hipX hipTurn sway roll neck clean cleanKeep lean twist turn yaw hx hy look fx fy fz bx by bz ffx ffy fbx fby fzz bzz ffyaw fbyaw ffroll fbroll ffknee fbknee ffkneeUp fbkneeUp ffstretch fbstretch ffboot fbboot weapon sa two offWeapon sb armsFront toeF toeB face ghost wl wz pull nocked".split(" "));
-const hands = (q) => [q.fx ?? 7, q.fy ?? -14, q.bx ?? -8, q.by ?? -14];
+const POSE_KEYS = new Set("x y crouch hipX hipTurn sway roll neck clean cleanKeep lean twist turn yaw hx hy look fx fy fz bx by bz ffx ffy fbx fby fzz bzz ffyaw fbyaw ffroll fbroll ffknee fbknee ffkneeUp fbkneeUp ffstretch fbstretch ffboot fbboot ffthick fbthick weapon sa two offWeapon sb armsFront toeF toeB face ghost wl wz pull nocked".split(" "));
+const TALL_KEYS = new Set("pelX pelY chestX chestY headX headY handNX handNY handFX handFY cleaverN cleaverF footNX footNY footFX footFY".split(" "));
+const TRACED_KEYS = new Set(["frame"]);
 function checkAct(fx, errs, notes) {
   const { mod, meta } = fx, a = mod.act, k = a.poses;
+  const rig = rigFor(meta), tall = meta.rig === "tall-knight", traced = meta.rig === "tall-knight-traced";
+  const poseKeys = traced ? TRACED_KEYS : tall ? TALL_KEYS : POSE_KEYS;
+  const hands = (q) => traced ? [0, 0, 0, 0] : tall ? [q.handNX ?? 0, q.handNY ?? 0, q.handFX ?? 0, q.handFY ?? 0] : [q.fx ?? 7, q.fy ?? -14, q.bx ?? -8, q.by ?? -14];
   if (!Array.isArray(k) || !k.length) return errs.push(note("act-empty", "act.poses is empty"));
   k.forEach(([t, pose], i) => {
     if (typeof t !== "number") errs.push(note("act-key-time", `act key ${i}: no time`, { key: i }));
     if (i && t < k[i - 1][0]) errs.push(note("act-key-order", `act keys out of order at ${t}`, { t }));
-    for (const n of Object.keys(pose)) if (!POSE_KEYS.has(n)) errs.push(note("act-pose-field", `act key at ${t}: unknown pose field "${n}"`, { t, field: n }));
+    for (const n of Object.keys(pose)) if (!poseKeys.has(n)) errs.push(note("act-pose-field", `act key at ${t}: unknown pose field "${n}"`, { t, field: n }));
   });
   // arms don't stretch: a hand asked to go further than it can falls short of where the effect needs it
   for (const [t, pose] of k) {
-    const short = shortfall(pose);
+    const short = rig.shortfall(pose);
     if (short > 3.5) { notes.push(note("act-hand-short", `act: at t = ${t} a hand falls ${short.toFixed(0)} px short of where the pose wants it: step the body in`, { t, px: +short.toFixed(1) })); break; }
   }
   // the upper arm should swing too. If the elbow stays put relative to its shoulder while the hand travels, the
@@ -54,7 +58,7 @@ function checkAct(fx, errs, notes) {
     for (const side of ["N", "F"]) {
       const elbows = [], hands = [];
       for (const [, pose] of k) {
-        const J = skeleton(pose).joints;
+        const J = rig.skeleton(pose).joints;
         elbows.push(J["elbow" + side][0] - J["shoulder" + side][0]);
         hands.push(J["hand" + side][0]);
       }
@@ -114,7 +118,7 @@ function checkKeyframes(fx, errs, notes) {
     }
     if (k.pose !== undefined) {
       if (!k.pose || typeof k.pose !== "object") errs.push(note("keyframe-pose", `keyframes[${i}] pose must be an object`, { key: i }));
-      else for (const n of Object.keys(k.pose)) if (!POSE_KEYS.has(n)) errs.push(note("keyframe-pose", `keyframes[${i}] pose has unknown field "${n}"`, { key: i, field: n }));
+      else for (const n of Object.keys(k.pose)) if (!((meta.rig === "tall-knight-traced" ? TRACED_KEYS : meta.rig === "tall-knight" ? TALL_KEYS : POSE_KEYS)).has(n)) errs.push(note("keyframe-pose", `keyframes[${i}] pose has unknown field "${n}"`, { key: i, field: n }));
     }
   });
 }

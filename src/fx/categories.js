@@ -10,6 +10,7 @@ export const categories = [
     groups: [
       { name: "Stance", blurb: "standing, crouching, weapon stances and the way between", ids: ["idle", "crouch", "crouch-idle", "stand-up", "cleaver-stance", "cleaver-idle"] },
       { name: "Walk & run", blurb: "ground loops, the crouch-walk, the cleaver combat run and the skid stop", ids: ["walk", "run", "cleaver-run", "crouch-walk", "skid"] },
+      { name: "Tall Knight", blurb: "the native-scale dual-cleaver knight on his own 2D part rig", ids: ["tall-knight-run"] },
       { name: "Jump & land", blurb: "takeoff, the rise and fall loops, and touching down", ids: ["jump", "rise", "fall", "land", "hard-land"] },
       { name: "Slide", blurb: "the comedic knee slide, start to loop to crouch", ids: ["slide-start", "slide-loop", "slide-end"] },
     ],
