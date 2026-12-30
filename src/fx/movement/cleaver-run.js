@@ -102,18 +102,31 @@ function foot(u) {
 
 // ---- the body
 // Hunched and predatory on a tall, nearly straight-legged stride: the body rides at sprint height (crouch
-// 0.35-1.65 px, knee ~127-152 degrees through stance), the chest holds a steady forward pitch of about 26-28
-// degrees, and the neck is sunk so the head sits low between the shoulders. The torso stays calm over the legs —
-// the lean barely changes through the stride and the shoulders only sway/roll/twist a little — because pitching
-// the chest further forward on top of an upright pelvis is what makes the hips read as sticking out behind the
-// back. The motion comes from the legs, the bob and the arms; the head counter-rolls a touch behind the shoulders.
+// 0.35-1.65 px, knee ~127-152 degrees through stance), the chest carries a forward pitch of about 24-28 degrees
+// that stays elastic through the stride, and the head is carried up and forward of the shoulders on a live neck —
+// chin level, eyes ahead — so the hunch comes from the driving torso, not a tucked head. The torso stays calm over
+// the legs (small sway/roll/twist) because pitching the chest further forward on top of an upright pelvis is what
+// makes the hips read as sticking out behind the back. The bob is keyed rather than a pure cosine — a quick drop
+// into the low, a float at the top — so the stride doesn't tick like a metronome, and the head floats and
+// counter-rolls a beat behind the shoulders.
 const LEAN_KEYS = [
-  [0, 6.5], // contact: ~26.5 degrees
-  [0.25, 6.3], // compression: chest dips a hair over the planted leg
-  [0.5, 6.5], // toe-off
-  [0.625, 6.7], // early flight
-  [0.75, 6.8], // flight peak
-  [0.9, 6.6], // late flight: chest eases back for the next contact
+  [0, 6.2], // contact: ~25 degrees
+  [0.25, 5.8], // compression: chest dips over the planted leg
+  [0.5, 6.3], // toe-off
+  [0.625, 6.6], // early flight: chest drives forward
+  [0.75, 6.6], // flight peak
+  [0.9, 6.3], // late flight: chest eases back for the next contact
+];
+// Vertical bob over one step, +1 at the low and -1 at the flight peak: drops quickly into compression, holds a
+// beat, rises through toe-off, floats at the top, then falls into the next contact.
+const BOB_KEYS = [
+  [0, 0.0], // contact: mid height
+  [0.18, 1.0], // compression: quick drop onto the planted leg
+  [0.32, 0.85], // hold the low through mid-stance
+  [0.5, 0.1], // toe-off: rising
+  [0.7, -1.0], // flight peak
+  [0.82, -0.85], // float at the top
+  [0.93, -0.25], // falling into the next contact
 ];
 const TURN = 0.55; // chest facing, a little more open than the sprint's 36 degrees
 const SWAY = 0.30; // px the hips shift over the planted foot
@@ -121,21 +134,21 @@ const SHOULDER_SWAY = 0.25; // px the shoulders rock with the stride (kept small
 const TWIST = 0.09; // radians the chest turns against the hips
 const HIP_TWIST = 0.11; // radians the hips turn with the legs, opposite the chest
 const ROLL = 0.07; // radians the shoulder line rolls with the stride
-const HEAD_ROLL = 0.22; // how much the head counter-rolls to stay level, delayed behind the shoulders
-const NECK = -1.2; // px the neck sinks the head into the hunched shoulders
-const HY = 0.45; // chin tipped down, glaring forward from under the brow
+const HEAD_ROLL = 0.24; // how much the head counter-rolls to stay level, delayed behind the shoulders
+const NECK = 0.35; // px the neck carries the head up and forward of the shoulders
+const HY = -0.15; // chin level, eyes ahead
 const BOB_MID = 1.0; // px of base crouch: sprint height, so the stance legs straighten nearly like movement/run
 const BOB_AMP = 0.65; // px the hips sink at mid-stance and rise through flight (1.3 px, the sprint's bob)
 const BODY_LAG = 1.5 / FRAMES; // frames the chest twist/sway/roll trails the hips
+const HEAD_LAG = 2.2 / FRAMES; // the head trails the shoulders so the gaze stays steady
 
 function bodyAt(u) {
   const phase = u * Math.PI * 2;
   const v = (u * 2) % 1; // step phase, 0 at touchdown
-  // Lowest at mid-stance (v = 0.25) as the weight comes onto the planted leg, highest at mid-flight (v = 0.75).
-  const wave = Math.cos((v - 0.25) * Math.PI * 2); // +1 at compression, -1 at flight peak
+  const wave = periodicCurve(v, BOB_KEYS); // +1 at compression, -1 at flight peak
   const lean = periodicCurve(v, LEAN_KEYS);
-  const stride = Math.cos((u - BODY_LAG) * Math.PI * 2); // +1 at near contact, lagged one frame
-  const headStride = Math.cos((u - BODY_LAG * 1.7) * Math.PI * 2);
+  const stride = Math.cos((u - BODY_LAG) * Math.PI * 2); // +1 at near contact, lagged behind the hips
+  const headStride = Math.cos((u - HEAD_LAG) * Math.PI * 2);
   return {
     crouch: BOB_MID + BOB_AMP * wave,
     lean,
@@ -144,9 +157,9 @@ function bodyAt(u) {
     roll: stride * ROLL,
     hipTurn: TURN - Math.cos(phase) * HIP_TWIST,
     turn: TURN + stride * TWIST,
-    hy: HY + 0.15 * Math.sin(phase - 0.4),
+    hy: HY + 0.15 * Math.sin(phase - 0.5),
     hx: -HEAD_ROLL * headStride,
-    neck: NECK + 0.35 * wave,
+    neck: NECK + 0.12 * wave,
     x: 0,
   };
 }
@@ -189,12 +202,13 @@ const CHEST_X = (() => {
 // slide past.
 const GUARD = { near: [-2.5, 10.5, 6.0], far: [6.0, 11.0, -5.0] }; // offsets from the chest joint: [dx, dy, depth]
 const GUARD_ANGLES = { near: 0.16, far: 0.10 }; // base blade angles: nearly level (about 9 and 6 degrees up)
-const HAND_SWING = 6.0; // px each hand swings horizontally in opposite phase (sprint pump scale; a walk is ~7 px)
+const SWING_NEAR = 6.2; // px the near hand swings horizontally (sprint pump scale; a walk is ~7 px)
+const SWING_FAR = 5.6; // px the far hand swings — a little shorter, so the two steps aren't identical mirrors
 const SWING_LAG_N = 0.04; // cycles the near hand trails the stride
 const SWING_LAG_F = 0.08; // the far hand trails the near one by a little over a frame
 const CHEST_X_FOLLOW = 0.35; // how much of the chest's x sway the hands ride along with
 const SWING_YAW_N = 0.10; // radians the near blade tip lags the near hand's horizontal motion
-const SWING_YAW_F = 0.09; // radians the far blade tip lags the far hand's horizontal motion
+const SWING_YAW_F = 0.085; // radians the far blade tip lags the far hand's horizontal motion
 
 /** Guard offsets and blade angles at stride phase u (0..1): chest anchor plus the lagged arm/cleaver motion. */
 function guardAt(u) {
@@ -202,8 +216,8 @@ function guardAt(u) {
   const pN = phase - SWING_LAG_N * Math.PI * 2, pF = phase - SWING_LAG_F * Math.PI * 2;
   return {
     // opposite horizontal swing: near hand back at near contact, far hand forward (and swapped at far contact)
-    near: [GUARD.near[0] - HAND_SWING * Math.cos(pN), GUARD.near[1] + 0.45 * Math.sin(stepP - 0.8)],
-    far: [GUARD.far[0] + HAND_SWING * Math.cos(pF), GUARD.far[1] + 0.40 * Math.sin(stepP - 1.2)],
+    near: [GUARD.near[0] - SWING_NEAR * Math.cos(pN), GUARD.near[1] + 0.45 * Math.sin(stepP - 0.8)],
+    far: [GUARD.far[0] + SWING_FAR * Math.cos(pF), GUARD.far[1] + 0.40 * Math.sin(stepP - 1.2)],
     // blade tips lag the hands vertically (droop as the hands come up, lift as they drop) and horizontally (they
     // trail behind the hand's swing), so the level blades rock a few degrees and slide across each other
     aNear: GUARD_ANGLES.near + 0.045 * Math.sin(stepP - 1.5) + SWING_YAW_N * Math.sin(pN),
