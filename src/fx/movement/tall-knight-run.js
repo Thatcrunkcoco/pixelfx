@@ -1,6 +1,7 @@
-// Tall Knight run: 60 frames in a one-second loop at 60 fps, posed from the canonical 12-part rig
-// (src/core/rig-tall-knight.js). The 10 traced GIF key drawings are the reference poses; the rig sprites keep
-// one consistent shape for every frame, so the cycle moves smoothly with no per-key pops or fragmented parts.
+// Tall Knight run: 60 frames in a one-second loop at 60 fps, posed from the canonical 17-part rigid rig
+// (src/core/rig-tall-knight.js). The 10 traced GIF key drawings are the reference poses; both legs play one full
+// stride half a cycle apart, the gauntlets follow the forearms and the cleavers pivot inside the fists, so the
+// cycle alternates like a real run with no telescoping limbs, per-key pops or fragmented parts.
 import { TRACE_NAMES } from "./_tall-knight-traced.js";
 
 const FPS = 60, FRAMES = 60, D = FRAMES / FPS, KEY_EVERY = 6;
