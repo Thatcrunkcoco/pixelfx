@@ -208,20 +208,21 @@ const CHEST_X = (() => {
 // ---- the carry
 // Natural bent-arm jog: the hands ride at waist/lower-rib height, the elbows stay bent around 65-110 degrees, and
 // each hand travels on a shallow arc from behind the hip to in front of it opposite the legs. The cleavers are
-// staggered so they never merge into one horizontal bar: the near cleaver is carried low, angled down-forward
-// across the front of the stride, while the far cleaver is raised diagonally up-forward behind the body, so the
-// two blades stay apart as the arms pass. Each blade tilts with its hand's swing and its tip lags the hand's
-// motion horizontally and vertically, so the heavy blades rock and follow through as the arms pump.
+// staggered so they never merge into one horizontal bar: the near cleaver is carried near level, tipped a little
+// up-forward across the front of the stride like a staff held in the fist, while the far cleaver is raised
+// diagonally up-forward behind the body, so the two blades stay apart as the arms pass. Each blade tilts with its
+// hand's swing and its tip lags the hand's motion horizontally and vertically, so the heavy blades rock and follow
+// through as the arms pump.
 const CARRY = { near: { x: 0.5, y: 7.8, z: 4.8 }, far: { x: 4.6, y: 6.1, z: -4.2 } }; // offsets from the chest joint
 const SWING_NEAR = 4.6; // px the near hand swings forward/back on the arc
-const SWING_FAR = 4.2; // px the far hand swings — a little shorter, so the two steps aren't identical mirrors
+const SWING_FAR = 5.0; // px the far hand swings — a touch longer than the near, matching the sprint's arm symmetry
 const LIFT_NEAR = 1.8; // px the near hand rises as it drives forward
-const LIFT_FAR = 1.2; // px the far hand rises — the far arm is carried a touch higher, so its blade clears the near one
+const LIFT_FAR = 1.5; // px the far hand rises — the far arm is carried a touch higher, so its blade clears the near one
 const ARC_DIP = 0.6; // px the hand dips as it passes through the middle of the swing
 const ARM_LAG_N = 0.03; // cycles the near hand trails the leg phase
 const ARM_LAG_F = 0.07; // the far hand trails the near one by a little over a frame
 const CHEST_X_FOLLOW = 0.4; // how much of the chest's x sway the hands ride along with
-const BLADE_NEAR = -0.28; // radians: near blade carried low, angled down-forward
+const BLADE_NEAR = 0.06; // radians: near blade carried near level, tipped slightly up-forward (about +3 degrees)
 const BLADE_FAR = 0.68; // radians: far blade raised diagonally up-forward, clear of the near blade
 const TILT_NEAR = 0.15; // radians the near blade tilts up as the near hand drives forward (and down as it goes back)
 const TILT_FAR = 0.14; // radians the far blade tilts up as the far hand drives forward
