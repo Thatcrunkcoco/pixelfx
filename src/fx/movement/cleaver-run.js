@@ -206,21 +206,21 @@ const CHEST_X = (() => {
 })();
 
 // ---- the carry
-// Natural bent-arm jog: the hands ride at waist/lower-rib height, the elbows stay bent around 80-135 degrees, and
-// each hand travels on a shallow arc from behind the hip to in front of it opposite the legs. The cleavers are
-// staggered so they never merge into one horizontal bar: the near cleaver is carried near level at the waist, tipped
-// slightly up-forward like a staff held in the fist, while the far cleaver is raised diagonally up-forward behind
-// the body, and the far hand rides a little higher so the two hands pass in separate lanes and the blades never
-// cross. Both blades rock together with the stride, keeping a steady gap between them, and their tips lag the
-// motion horizontally and vertically so the heavy blades follow through as the arms pump.
-const CARRY = { near: { x: 0.5, y: 10.8, z: 4.8 }, far: { x: 4.6, y: 7.4, z: -4.2 } }; // offsets from the chest joint
-const SWING_NEAR = 4.6; // px the near hand swings forward/back on the arc
-const SWING_FAR = 5.0; // px the far hand swings — a touch longer than the near, matching the sprint's arm symmetry
-const LIFT_NEAR = 1.2; // px the near hand rises as it drives forward
-const LIFT_FAR = 1.2; // px the far hand rises — the far arm is carried a touch higher, so its blade clears the near one
+// Natural bent-arm jog: the arms swing in opposite phase and mirror each other like the sprint's, both hands riding
+// at waist/lower-rib height with the elbows bent around 80-115 degrees and each hand travelling on a shallow arc
+// from behind the hip to in front of it opposite the legs. The far hand sits a little ahead of the near one for the
+// three-quarter view. The cleavers are staggered in angle so they read as two weapons: the near cleaver is carried
+// near level, tipped slightly up-forward like a staff held in the fist, while the far cleaver is raised diagonally
+// up-forward behind the body. Both blades rock together with the stride, keeping a steady gap between them, and
+// their tips lag the motion horizontally and vertically so the heavy blades follow through as the arms pump.
+const CARRY = { near: { x: 0.5, y: 8.6, z: 4.8 }, far: { x: 3.2, y: 8.6, z: -4.2 } }; // offsets from the chest joint
+const SWING_NEAR = 5.0; // px the near hand swings forward/back on the arc
+const SWING_FAR = 5.0; // px the far hand swings — the same as the near, so the two arms pump symmetrically
+const LIFT_NEAR = 1.6; // px the near hand rises as it drives forward
+const LIFT_FAR = 1.6; // px the far hand rises — the same as the near, so the two arms pump symmetrically
 const ARC_DIP = 0.6; // px the hand dips as it passes through the middle of the swing
 const ARM_LAG_N = 0.03; // cycles the near hand trails the leg phase
-const ARM_LAG_F = 0.07; // the far hand trails the near one by a little over a frame
+const ARM_LAG_F = 0.03; // the far hand trails the same, so the two arms stay exact mirrors
 const CHEST_X_FOLLOW = 0.4; // how much of the chest's x sway the hands ride along with
 const BLADE_NEAR = 0.06; // radians: near blade carried near level, tipped slightly up-forward (about +3 degrees)
 const BLADE_FAR = 0.78; // radians: far blade raised diagonally up-forward, clear of the near blade
