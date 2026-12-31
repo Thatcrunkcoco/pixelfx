@@ -62,6 +62,101 @@ export function drawCleaver(p, x, y, angle, pal) {
   for (const [dx, dy, i] of rotated(angle)) p.px(x + dx, y + dy, pal[i]);
 }
 
+// ---- clean rotation and loop despike for animated cleavers
+// The compact sprite is only 24 x 11, so nearest-neighbour rotation can leave single stray pixels and 1px notches
+// in the silhouette as the blade turns. cleanRotated() rotates into a pixel map, drops isolated pixels and fills
+// 1px notches (an empty cell with at least three filled 4-neighbours takes their majority tone), then returns the
+// cleaned list. makeCleanSprite() builds a cached pixel function for any sprite sheet, so a smaller held asset can
+// share the same pipeline.
+function cleanRotated(rows, gx, gy, angle, cache) {
+  const key = Math.round(angle * 1e4);
+  let list = cache.get(key);
+  if (list) return list;
+  const c = Math.cos(angle), s = Math.sin(angle), W = rows[0].length, H = rows.length, R = Math.max(W, H) + 12;
+  const map = new Map(), off = 256, stride = 512;
+  for (let Y = -R; Y <= R; Y++)
+    for (let X = -R; X <= R; X++) {
+      const sx = c * X - s * Y + gx - 0.5, sy = s * X + c * Y + gy - 0.5;
+      const col = Math.floor(sx), row = Math.floor(sy);
+      if (col < 0 || col >= W || row < 0 || row >= H) continue;
+      const i = CHARS[rows[row][col]];
+      if (i !== undefined) map.set((Y + off) * stride + (X + off), i);
+    }
+  const at = (x, y) => (y + off) * stride + (x + off);
+  for (const key of [...map.keys()]) {
+    const X = (key % stride) - off, Y = Math.floor(key / stride) - off;
+    let n = 0;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (map.has(at(X + dx, Y + dy))) n++;
+    if (n === 0) map.delete(key);
+  }
+  const xs = [...map.keys()].map((k) => (k % stride) - off), ys = [...map.keys()].map((k) => Math.floor(k / stride) - off);
+  const x0 = Math.min(...xs) - 1, x1 = Math.max(...xs) + 1, y0 = Math.min(...ys) - 1, y1 = Math.max(...ys) + 1;
+  const fill = new Map();
+  for (let Y = y0; Y <= y1; Y++)
+    for (let X = x0; X <= x1; X++) {
+      if (map.has(at(X, Y))) continue;
+      const votes = new Map();
+      let n = 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const v = map.get(at(X + dx, Y + dy));
+        if (v !== undefined) { n++; votes.set(v, (votes.get(v) ?? 0) + 1); }
+      }
+      if (n < 3) continue;
+      let best = -1, bestN = -1;
+      for (const [v, cnt] of votes) if (cnt > bestN || (cnt === bestN && v < best)) { best = v; bestN = cnt; }
+      fill.set(at(X, Y), best);
+    }
+  for (const [k, v] of fill) map.set(k, v);
+  list = [...map].map(([k, i]) => [(k % stride) - off, Math.floor(k / stride) - off, i]);
+  cache.set(key, list);
+  return list;
+}
+
+/** A cached (angle) -> cleaned [dx, dy, paletteIndex] pixel list function for any sprite sheet using CHARS. */
+export function makeCleanSprite(rows, gx, gy) {
+  const cache = new Map();
+  return (angle) => cleanRotated(rows, gx, gy, angle, cache);
+}
+
+const cleanCleaver = makeCleanSprite(ROWS, GX, GY);
+
+/** Clean pixel offsets of the held cleaver at `angle`, as [dx, dy, paletteIndex] around the grip. */
+export function cleaverPixels(angle) {
+  return cleanCleaver(angle);
+}
+
+/**
+ * Three-frame cyclic despike of cleaver pixel layers for a loop. Each frame is an array of [x, y, paletteIndex];
+ * a pixel that differs for one frame from two matching neighbours settles to the neighbours, the same rule the rig
+ * body's `clean` uses, so 1-frame blade flicker disappears while real motion passes untouched.
+ */
+export function despikeCleaverFrames(frames) {
+  const n = frames.length, off = 256, stride = 512, at = (x, y) => (y + off) * stride + (x + off);
+  const maps = frames.map((px) => {
+    const m = new Map();
+    for (const [x, y, i] of px) m.set(at(x, y), i);
+    return m;
+  });
+  return maps.map((cur, k) => {
+    const prev = maps[(k + n - 1) % n], next = maps[(k + 1) % n], out = [];
+    const keys = new Set([...cur.keys(), ...prev.keys(), ...next.keys()]);
+    for (const key of keys) {
+      const a = prev.get(key) ?? -1, b = cur.get(key) ?? -1, c = next.get(key) ?? -1, v = a === c ? a : b;
+      if (v >= 0) out.push([(key % stride) - off, Math.floor(key / stride) - off, v]);
+    }
+    return out;
+  });
+}
+
+/** Three-frame cyclic despike of a loop of values (e.g. whole-pixel hand anchors): a lone value between two equal neighbours settles. */
+export function despikeLoop(values) {
+  const n = values.length;
+  return values.map((v, i) => {
+    const prev = values[(i + n - 1) % n], next = values[(i + 1) % n];
+    return prev === next ? prev : v;
+  });
+}
+
 /** Local point where a chain meets the pommel: `back` px behind the grip along the blade's axis. */
 export function cleaverPommel(hand, angle, back = 3.5) {
   return [hand[0] - Math.cos(angle) * back, hand[1] + Math.sin(angle) * back];

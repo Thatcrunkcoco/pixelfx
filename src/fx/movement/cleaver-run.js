@@ -2,7 +2,7 @@ import { hex, skeleton, poseAt as poseAtTrack } from "../../core/index.js";
 import { STAND_POSE } from "./_poses.js";
 import { periodicCurve, resampleSwing } from "./_motion.js";
 import {
-  CLEAVER_BLADE, CLEAVER_HILT, cleaverHands, cleaverPalette, drawCleaver,
+  CLEAVER_BLADE, CLEAVER_HILT, cleaverHands, cleaverPalette, cleaverPixels, despikeCleaverFrames, despikeLoop,
 } from "./_cleaver.js";
 
 // The dual-wield cleaver set's combat run: a grounded jog with both dragon cleavers carried in a natural bent-arm
@@ -227,6 +227,8 @@ const BLADE_FAR = 0.78; // radians: far blade raised diagonally up-forward, clea
 const TILT = 0.1; // radians both blades rock up and down together with the stride, keeping a steady gap between them
 const YAW = 0.05; // radians both blade tips lag the swing's horizontal motion
 const DROOP = 0.04; // radians both blade tips rock with the body's vertical bounce
+const ANGLE_STEP = 0.05; // radians (~2.9 degrees): blades snap to a few cleaned sprites, held for several frames
+const snapAngle = (a) => Math.round(a / ANGLE_STEP) * ANGLE_STEP;
 
 /** Hand offsets and blade angles at stride phase u (0..1): chest anchor plus the lagged arm/cleaver motion. */
 function carryAt(u) {
@@ -287,6 +289,34 @@ const pal = (o) => cleaverPalette(o.blade ?? CLEAVER_BLADE, o.hilt ?? CLEAVER_HI
 const handsAt = (t) => cleaverHands(poseAtTrack(act.poses, t));
 const phaseOf = (t) => (((t % D) + D) % D) / D;
 
+// ---- clean cleaver layers
+// The rig body gets a three-frame despike from `clean: true`, but the cleavers are drawn here, outside that pass.
+// Pre-render each loop frame's two cleavers as cleaned pixel lists (notches filled, stray pixels dropped, blade
+// angles snapped to ANGLE_STEP) at despiked whole-pixel hand anchors, then apply the same cyclic three-frame
+// despike to the pixels. On exact frames the cleaned lists are replayed so the blades stay crisp and still; off-grid
+// times fall back to the same cleaned sprites drawn live.
+const CLEAN = (() => {
+  const hands = Array.from({ length: FRAMES }, (_, i) => cleaverHands(poseAt(i / FRAMES)));
+  const anchor = (get) => despikeLoop(hands.map(get));
+  const nearX = anchor((h) => h.near[0]), nearY = anchor((h) => h.near[1]);
+  const farX = anchor((h) => h.far[0]), farY = anchor((h) => h.far[1]);
+  const layer = (side) => despikeCleaverFrames(Array.from({ length: FRAMES }, (_, i) => {
+    const c = carryAt(i / FRAMES);
+    const x = side === "near" ? nearX[i] : farX[i], y = side === "near" ? nearY[i] : farY[i];
+    const a = snapAngle(side === "near" ? c.aNear : c.aFar);
+    return cleaverPixels(a).map(([dx, dy, idx]) => [x + dx, y + dy, idx]);
+  }));
+  return { near: layer("near"), far: layer("far") };
+})();
+const frameOf = (t) => {
+  const at = phaseOf(t) * FRAMES, fi = Math.round(at);
+  return Math.abs(at - fi) < 1e-3 ? ((fi % FRAMES) + FRAMES) % FRAMES : -1;
+};
+const drawLayer = (p, pixels, C) => { for (const [x, y, i] of pixels) p.px(x, y, C[i]); };
+const drawLive = (p, hand, angle, C) => {
+  for (const [dx, dy, i] of cleaverPixels(snapAngle(angle))) p.px(hand[0] + dx, hand[1] + dy, C[i]);
+};
+
 // A little dust kicked off each boot at touchdown and again as the toe drives off the floor: short-lived specks
 // that drift back and die. Every puff is a function of the loop's phase, so t and t + D draw the same pixels and
 // the loop has no seam.
@@ -320,12 +350,16 @@ function drawDust(p, t, o) {
 // The run itself is the act; the effect's own art is the far cleaver behind the body, the near cleaver in front
 // (anchored to the current pose's hands) and the dust off the boots.
 export function drawBack(p, t, o) {
+  const C = pal(o), fi = frameOf(t);
+  if (fi >= 0) { drawLayer(p, CLEAN.far[fi], C); return; }
   const h = handsAt(t);
-  drawCleaver(p, h.far[0], h.far[1], carryAt(phaseOf(t)).aFar, pal(o));
+  drawLive(p, h.far, carryAt(phaseOf(t)).aFar, C);
 }
 
 export function draw(p, t, o) {
   drawDust(p, t, o);
+  const C = pal(o), fi = frameOf(t);
+  if (fi >= 0) { drawLayer(p, CLEAN.near[fi], C); return; }
   const h = handsAt(t);
-  drawCleaver(p, h.near[0], h.near[1], carryAt(phaseOf(t)).aNear, pal(o));
+  drawLive(p, h.near, carryAt(phaseOf(t)).aNear, C);
 }
