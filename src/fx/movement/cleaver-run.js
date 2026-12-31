@@ -206,38 +206,34 @@ const CHEST_X = (() => {
 })();
 
 // ---- the carry
-// Natural bent-arm jog: the hands ride at waist/lower-rib height, the elbows stay bent around 65-110 degrees, and
+// Natural bent-arm jog: the hands ride at waist/lower-rib height, the elbows stay bent around 80-135 degrees, and
 // each hand travels on a shallow arc from behind the hip to in front of it opposite the legs. The cleavers are
-// staggered so they never merge into one horizontal bar: the near cleaver is carried near level, tipped a little
-// up-forward across the front of the stride like a staff held in the fist, while the far cleaver is raised
-// diagonally up-forward behind the body, so the two blades stay apart as the arms pass. Each blade tilts with its
-// hand's swing and its tip lags the hand's motion horizontally and vertically, so the heavy blades rock and follow
-// through as the arms pump.
-const CARRY = { near: { x: 0.5, y: 7.8, z: 4.8 }, far: { x: 4.6, y: 6.1, z: -4.2 } }; // offsets from the chest joint
+// staggered so they never merge into one horizontal bar: the near cleaver is carried near level at the waist, tipped
+// slightly up-forward like a staff held in the fist, while the far cleaver is raised diagonally up-forward behind
+// the body, and the far hand rides a little higher so the two hands pass in separate lanes and the blades never
+// cross. Both blades rock together with the stride, keeping a steady gap between them, and their tips lag the
+// motion horizontally and vertically so the heavy blades follow through as the arms pump.
+const CARRY = { near: { x: 0.5, y: 10.8, z: 4.8 }, far: { x: 4.6, y: 7.4, z: -4.2 } }; // offsets from the chest joint
 const SWING_NEAR = 4.6; // px the near hand swings forward/back on the arc
 const SWING_FAR = 5.0; // px the far hand swings — a touch longer than the near, matching the sprint's arm symmetry
-const LIFT_NEAR = 1.8; // px the near hand rises as it drives forward
-const LIFT_FAR = 1.5; // px the far hand rises — the far arm is carried a touch higher, so its blade clears the near one
+const LIFT_NEAR = 1.2; // px the near hand rises as it drives forward
+const LIFT_FAR = 1.2; // px the far hand rises — the far arm is carried a touch higher, so its blade clears the near one
 const ARC_DIP = 0.6; // px the hand dips as it passes through the middle of the swing
 const ARM_LAG_N = 0.03; // cycles the near hand trails the leg phase
 const ARM_LAG_F = 0.07; // the far hand trails the near one by a little over a frame
 const CHEST_X_FOLLOW = 0.4; // how much of the chest's x sway the hands ride along with
 const BLADE_NEAR = 0.06; // radians: near blade carried near level, tipped slightly up-forward (about +3 degrees)
-const BLADE_FAR = 0.68; // radians: far blade raised diagonally up-forward, clear of the near blade
-const TILT_NEAR = 0.15; // radians the near blade tilts up as the near hand drives forward (and down as it goes back)
-const TILT_FAR = 0.14; // radians the far blade tilts up as the far hand drives forward
-const YAW_NEAR = 0.1; // radians the near blade tip lags the near hand's horizontal motion
-const YAW_FAR = 0.08; // radians the far blade tip lags the far hand's horizontal motion
-const DROOP_NEAR = 0.07; // radians the near blade tip rocks with the hand's vertical bounce
-const DROOP_FAR = 0.06; // radians the far blade tip rocks with the far hand's vertical bounce
+const BLADE_FAR = 0.78; // radians: far blade raised diagonally up-forward, clear of the near blade
+const TILT = 0.1; // radians both blades rock up and down together with the stride, keeping a steady gap between them
+const YAW = 0.05; // radians both blade tips lag the swing's horizontal motion
+const DROOP = 0.04; // radians both blade tips rock with the body's vertical bounce
 
 /** Hand offsets and blade angles at stride phase u (0..1): chest anchor plus the lagged arm/cleaver motion. */
 function carryAt(u) {
   const phase = u * Math.PI * 2;
   const sN = armSwing(u - ARM_LAG_N), sF = -armSwing(u - ARM_LAG_F);
   const arcN = Math.max(0, 1 - sN * sN), arcF = Math.max(0, 1 - sF * sF);
-  const velN = Math.sin(phase - ARM_LAG_N * Math.PI * 2); // near hand's forward speed through the swing
-  const velF = -Math.sin(phase - ARM_LAG_F * Math.PI * 2); // far hand's forward speed (opposite phase)
+  const velN = Math.sin(phase - ARM_LAG_N * Math.PI * 2); // the swing's forward speed, shared by both blades
   const rise = Math.sin(phase * 2 - 0.9); // the body's bounce, used to make the blade tips droop a beat behind
   return {
     near: [
@@ -248,8 +244,8 @@ function carryAt(u) {
       CARRY.far.x + SWING_FAR * sF,
       CARRY.far.y - LIFT_FAR * sF + ARC_DIP * arcF,
     ],
-    aNear: BLADE_NEAR + TILT_NEAR * sN + YAW_NEAR * velN + DROOP_NEAR * rise,
-    aFar: BLADE_FAR + TILT_FAR * sF + YAW_FAR * velF + DROOP_FAR * Math.sin(phase * 2 - 1.3),
+    aNear: BLADE_NEAR + TILT * sN + YAW * velN + DROOP * rise,
+    aFar: BLADE_FAR + TILT * sN + YAW * velN + DROOP * rise,
   };
 }
 
